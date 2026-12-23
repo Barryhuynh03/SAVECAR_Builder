@@ -1,0 +1,183 @@
+// SAVECAR_builder - Copyright (C) 2026 Barryhuynh03 - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// SAVECAR_builder: the 3D view of high-quality (mm-hq) cars, drawn by Save Garage's own viewer (ui/viewer3d.js loadHQ).
+// This file only decides what is asked of it and when: one load at a time, and always the last thing asked for.
+import * as THREE from 'three';
+import {makeCar, buildSpec, buildKey, panelCat, LAYER} from './hqspec.js';
+
+const VIEWS = {front34: [-0.62, 0.28, -1], side: [-1, 0.16, 0], rear34: [0.62, 0.28, 1], top: [0, 1, -0.001]};
+const getJson = async (url, optional = false) => {
+  const r = await fetch(url);
+  if (r.ok) return r.json();
+  if (optional && r.status === 404) return null;
+  throw new Error(`${url}: HTTP ${r.status}`);
+};
+
+export class HQView {
+  // Showroom: the class of Save Garage's viewer. on: {status(text, details), state(state, extra), paint(hex), spin(on)}
+  constructor(host, Showroom, on) {
+    this.host = host; this.Showroom = Showroom; this.on = on;
+    this.viewer = null; this.quality = 'web';
+    this.want = null;            // {model, picks}: what the page asked for last
+    this.shown = null;           // {model, key}: what is on screen
+    this.paint = null; this.spinning = false;
+    this.version = 0; this.running = null; this.ctl = null;
+    this.shared = null; this.cars = new Map();
+    host.addEventListener('sg-spin', e => { this.spinning = !!e.detail; this.on.spin(this.spinning); });
+    host.addEventListener('sg-3d-lost', () => this.lost());
+  }
+
+  // ---- what the page asks
+  load(model, picks) { this.want = {model, picks}; return this.request(); }
+  apply(picks) { if (!this.want) return null; this.want = {...this.want, picks}; return this.request(); }
+  setPaint(paint) { this.paint = paint; return this.want ? this.request() : null; }
+  sourcesChanged() { this.shared = null; this.cars.clear(); if (this.shown) this.shown.key = ''; }
+  close() { this.want = null; this.version++; this.ctl?.abort(); }
+
+  request() {
+    this.version++;
+    this.ctl?.abort();
+    return this.running ||= this.run().finally(() => { this.running = null; });
+  }
+  async run() {
+    let ok = false, retries = 0;
+    while (this.want) {
+      const v = this.version, ctl = this.ctl = new AbortController();
+      try { ok = await this.draw(this.want, ctl.signal, () => v === this.version); }
+      catch (e) {
+        ok = false;
+        if (v === this.version) {
+          // a file two loads share stops with the first of them: asked again
+          if (e?.name === 'AbortError' && retries++ < 3) { await new Promise(r => setTimeout(r, 20)); continue; }
+          console.error(e);
+          this.shown = null;
+          const message = String(e?.message || e);
+          this.on.status(`Lỗi đọc 3D ${this.want.model}: ${message}`);
+          this.on.state('error', {model: this.want.model, message});
+        }
+      }
+      if (v === this.version) return ok;
+      retries = 0;
+    }
+    return false;
+  }
+
+  async draw({model, picks}, signal, current) {
+    const same = this.shown?.model === model;
+    if (!same) { this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
+    const data = await this.data(model), donors = {};
+    // the cars that lend a part; one whose files are not here only means that its part is not drawn
+    await Promise.all([...new Set((picks || []).map(p => p.from).filter(Boolean))].map(async m => { donors[m] = await this.data(m).catch(() => null); }));
+    if (!current()) return false;
+    const spec = buildSpec(data, picks, this.paint, donors), key = buildKey(spec);
+    const view = this.view();
+    if (same && this.shown.key === key) view.mmRelook(spec.look);
+    else {
+      if (same) this.on.status(`${model} · Đang gắn ${spec.pieces.length} chi tiết 3D...`);
+      await view.loadHQ(spec, {signal, keepView: same});
+      this.shown = {model, key};
+      if (!current()) return false;
+      this.failed = this.lostPieces(spec);
+      this.strays = this.findStrays();
+    }
+    this.now = {spec, data};
+    this.on.paint('#' + spec.look.colours[LAYER.P]);
+    this.report(model, spec);
+    this.on.state('ready', {model, format: 'mm-hq', strays: this.strays || []});
+    return true;
+  }
+  // the viewer leaves out a piece whose file it can't read: counted here from what hangs on the car
+  lostPieces(spec) {
+    const n = new Map();
+    this.drawn = 0;              // a piece listed on a bone this car lacks is loaded but not on show: not counted
+    this.viewer.vehicle.root.traverse(o => { const a = o.userData.mmAsset; if (a) { n.set(a, (n.get(a) || 0) + 1); if (o.visible) this.drawn++; } });
+    const out = new Set();
+    for (const p of spec.pieces) { const k = n.get(p.asset) || 0; if (k) n.set(p.asset, k - 1); else out.add(p.asset + '.glb'); }
+    return [...out];
+  }
+  // parts that hang clear of the car, as the game would draw them: [{from, word, asset}]. The game puts a part on the
+  // bone of its name with no offset, so one made for a car with that bone elsewhere lands beside this one
+  findStrays() {
+    const root = this.viewer.vehicle.root, body = root.children.find(o => o.userData.sgRole === 'body'), w = {};
+    if (!body) return [];
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(body.matrixWorld).invert();
+    for (const k of ['lf', 'rf', 'lr', 'rr']) { const o = body.getObjectByName('wheel_' + k); if (o) w[k] = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv); }
+    if (!w.lf || !w.rf || !w.lr || !w.rr) return [];
+    const mid = (w.lf.x + w.rf.x + w.lr.x + w.rr.x) / 4, half = Math.max(Math.abs(w.lf.x - w.rf.x), Math.abs(w.lr.x - w.rr.x)) / 2;
+    const z = [w.lf.z, w.lr.z], lo = Math.min(...z), hi = Math.max(...z), ground = w.lf.y, out = new Map();
+    const box = new THREE.Box3(), c = new THREE.Vector3();
+    root.traverseVisible(o => {
+      if (!o.userData.mmAsset || o.userData.mmRim || o.userData.sgRole !== 'part') return;
+      o.traverse(x => { if (x.isSkinnedMesh) x.skeleton.update(); });
+      if (box.setFromObject(o).isEmpty()) return;
+      box.applyMatrix4(inv).getCenter(c);
+      if (Math.abs(c.x - mid) < half + 0.3 && c.z > lo - 2.2 && c.z < hi + 2.2 && c.y > ground - 0.8 && c.y < ground + 2.6) return;
+      const [from, word] = (o.userData.mmHq?.grp || '').split(':'), key = word || o.userData.mmAsset;
+      out.set(key, {from: from || '', word: word ? (+word >>> 0).toString(16).padStart(8, '0') : '', asset: o.userData.mmAsset});
+    });
+    return [...out.values()];
+  }
+  // ---- for a click on the car (viewer-pick.js)
+  scene() { const v = this.viewer; return v?.vehicle ? {root: v.vehicle.root, scene: v.scene, camera: v.camera, canvas: v.renderer.domElement, render: () => v.render()} : null; }
+  // the part of the build that a node of the scene stands for: {cat, word, from}, words as the page has them
+  partOf(p) {
+    const {spec, data} = this.now || {}, hex = n => n == null ? '' : (Number(n) >>> 0).toString(16).padStart(8, '0');
+    if (!spec) return {};
+    if (p.lent) { const [from, w] = p.lent.split(':'); return {from, cat: '', word: hex(w)}; }
+    const rim = p.key === 'stock_rim' ? spec.rims.f : p.corner ? spec.rims[p.corner[1]] : null;
+    const o = rim || spec.owners[p.asset];
+    if (o) return {cat: hex(o.cat), word: hex(o.word)};
+    const c = p.asset ? null : panelCat(data, p.key === 'stock_tyre' ? 'wheel_lf_stock_tyre' : p.key);
+    return c == null ? {} : {cat: hex(c), word: hex(spec.on.get(c)), panel: true};
+  }
+  report(model, spec) {
+    const missing = [...new Set([...spec.missing, ...(this.failed || [])])];
+    let text = `${model} · ${this.drawn} phụ tùng 3D`;
+    if (missing.length) text += ` · Thiếu ${missing.length} chi tiết 3D`;
+    if (spec.unknown.length) text += ` · ${spec.unknown.length} món chưa xem được 3D`;
+    this.on.status(text, [...missing.map(f => 'Thiếu file: ' + f), ...spec.unknown.map(n => 'Chưa có hình 3D: ' + n)]);
+  }
+
+  // ---- data, read once per car until the 3D sources change
+  data(model) {
+    if (!this.cars.has(model)) {
+      const p = this.readCar(model);
+      this.cars.set(model, p);
+      p.catch(() => { if (this.cars.get(model) === p) this.cars.delete(model); });
+      if (this.cars.size > 16) this.cars.delete(this.cars.keys().next().value);
+    }
+    return this.cars.get(model);
+  }
+  async readCar(model) {
+    const shared = this.shared ||= Promise.all([getJson('/api/3d/index'), getJson('/mm-hq/game.json', true).catch(e => { console.warn(e); return null; })]);
+    shared.catch(() => { if (this.shared === shared) this.shared = null; });
+    const [[index, game], opts, parts] = await Promise.all([shared, getJson(`/mm-hq/${model}.opts.json`, true), getJson(`/mm-hq/${model}_parts.opts.json`, true)]);
+    return makeCar({asset: model, opts, parts, index, game});
+  }
+
+  // ---- the viewer
+  view() {
+    if (this.viewer) return this.viewer;
+    const v = this.viewer = new this.Showroom(this.host, {quality: this.quality, backdrop: null, backdropButton: false});
+    v.setSpin(this.spinning);
+    return v;
+  }
+  // the graphics memory ran out: once more, on the lightest setting
+  lost() {
+    const again = this.quality !== 'simple' && this.want;
+    this.quality = 'simple';
+    this.dispose();
+    if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
+  }
+  dispose() { this.ctl?.abort(); this.viewer?.dispose(); this.viewer = null; this.shown = null; }
+  setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
+  setCamera(name) {
+    const v = this.viewer, d = VIEWS[name];
+    if (!v?.home || !d) return;
+    const len = v.home.position.distanceTo(v.home.target), k = len / Math.hypot(...d);
+    v.controls.target.copy(v.home.target);
+    v.camera.position.copy(v.home.target).add({x: d[0] * k, y: d[1] * k, z: d[2] * k});
+    v.controls.update();
+    v.render();
+  }
+}

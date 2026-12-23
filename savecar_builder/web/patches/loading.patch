@@ -1,0 +1,50 @@
+--- viewer3d.js
++++ viewer3d.js
+@@ -168,4 +168,5 @@
+ }
+ export const disposeTree = root => root?.traverse(o => {
++  if (o.isSkinnedMesh) o.skeleton?.dispose();   // the rig's bone texture belongs to the copy, outside its materials
+   if (o.geometry) disposeGeometry(o.geometry);
+   for (const m of [].concat(o.material || [])) {
+@@ -2051,5 +2052,8 @@
+     if (look?.off?.length) { const off = new Set(look.off); b.traverse(o => { if (off.has(o.isMesh ? o.name.split('@')[1] : o.name)) o.visible = false; }); }
+     // EXPCODES' FORK: the rims' paint zones (valve cap, bolts, barrel...): a zone per vertex from the rim's own zone file
+-    if (look?.rimZones) await this.mmLoadRimZones(b, look, signal);
++    if (look?.rimZones) {
++      try { await this.mmLoadRimZones(b, look, signal); }
++      catch (e) { disposeTree(car); throw e; }
++    }
+     // EXPCODES' FORK: ONE-CLICK LOOKS ON A HIGH-QUALITY CAR (mmAddLooks)
+     if (extras.length) {
+@@ -2057,4 +2061,5 @@
+       catch (e) { if (e?.name === 'AbortError' || signal?.aborted) { disposeTree(car); throw e; } }
+     }
++    if (signal?.aborted) { disposeTree(car); throw new DOMException('aborted', 'AbortError'); }
+     // the body paint: the files name it paint_P (dress() takes a material ending in #paint for the paint)
+     car.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^paint_P/.test(m.name || '') && !m.name.endsWith('#paint')) m.name += '#paint'; });
+@@ -2245,12 +2250,20 @@
+     root.traverse(o => { if (o.isMesh && look.rimZones[zn(o)]) want.push(o); });
+     this.mmRimFiles ||= new Map();
++    const missed = new Set();
+     for (const o of want) {
+       const f = look.rimZones[zn(o)];
+-      if (!this.mmRimFiles.has(f)) this.mmRimFiles.set(f, fetch('mm-hq/' + f, {signal}).then(r => r.ok ? r.json() : null).catch(() => null));
+-      const d = await this.mmRimFiles.get(f);
+-      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+-      const b64 = d?.meshes?.[zn(o)];
++      if (missed.has(f)) continue;
++      let d = this.mmRimFiles.get(f);
++      if (!d) {
++        d = await fetch('mm-hq/' + f, {signal}).then(r => r.ok ? r.json() : null).catch(() => null);
++        if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
++        if (!d?.meshes) { missed.add(f); continue; }   // retry on the next load, not once per wheel
++        this.mmRimFiles.set(f, d);
++      }
++      const b64 = d.meshes[zn(o)];
+       if (!b64) continue;
+-      const bin = atob(b64), z = new Uint8Array(bin.length);
++      let bin;
++      try { bin = atob(b64); } catch { this.mmRimFiles.delete(f); missed.add(f); continue; }
++      const z = new Uint8Array(bin.length);
+       for (let i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+       if (z.length !== o.geometry.getAttribute('position').count) continue;

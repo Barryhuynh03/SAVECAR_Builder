@@ -1,0 +1,103 @@
+--- viewer3d.js
++++ viewer3d.js
+@@ -2896,5 +2896,10 @@
+       return {c, y: Math.min(lo.y, hi.y), z: (lo.z + hi.z) / 2};
+     });
+-    const ground = Math.min(...bottoms().map(x => x.y));
++    // Lateral translations preserve contact. Levelling them would pitch
++    // a factory car whose front and rear tyre bottoms differ slightly.
++    const lateral = fx.every(x => x?.property === 'spacing' || x?.property === 'rimOffset');
++    const lateralOnly = !fit.f?.rideHeight && !fit.r?.rideHeight && lateral;
++    const rest = lateralOnly ? [] : bottoms();
++    const ground = Math.min(...rest.map(x => x.y));
+     // move a node by an offset given in the car's space
+     const shift = (o, off) => { const wp = o.getWorldPosition(V()); const tp = car.localToWorld(inCar(wp).add(off)); o.position.copy(o.parent.worldToLocal(tp)); o.updateMatrixWorld(true); };
+@@ -2962,6 +2967,19 @@
+       const pos = V().setFromMatrixPosition(w.matrixWorld).applyMatrix4(inv), side = Math.abs(pos.x) < 0.02 ? 0 : Math.sign(pos.x);
+       const T = (x, y, z) => M().makeTranslation(x, y, z);
++      // Stock wheels can already be tilted. Scale in the plane normal to the
++      // wheel's actual axle, keeping axial rim width and bead position intact.
++      const axleDir = rs !== 1 ? V().setFromMatrixColumn(M().multiplyMatrices(inv, w.matrixWorld), 0).normalize() : null;
+       if (rs !== 1 || rimOffset) {
+-        const m = T(side * rimOffset, 0, 0).multiply(T(pos.x, pos.y, pos.z)).multiply(M().makeScale(1, rs, rs)).multiply(T(-pos.x, -pos.y, -pos.z));
++        const m = T(side * rimOffset, 0, 0);
++        if (axleDir) {
++          const {x, y, z} = axleDir, q = 1 - rs;
++          // Scale only the radial component of each hub-relative vertex.
++          const scale = M().set(
++            rs + q*x*x, q*x*y, q*x*z, 0,
++            q*x*y, rs + q*y*y, q*y*z, 0,
++            q*x*z, q*y*z, rs + q*z*z, 0,
++            0, 0, 0, 1);
++          m.multiply(T(pos.x, pos.y, pos.z)).multiply(scale).multiply(T(-pos.x, -pos.y, -pos.z));
++        }
+         for (const r of rims) put(r, m);
+       }
+@@ -2969,4 +2987,5 @@
+       if (rs !== 1 && rim0 > 0 && rim0 < r0) {
+         const edge = Math.max(rim0 + 0.85 * (r0 - rim0), Math.min(r0, rim0 * rs) + 0.0001), p = V();
++        const radial = V();
+         w.traverse(o => {
+           if (!o.isMesh || o.isSkinnedMesh || !isTyre(o) || !shown(o, w) || !o.geometry?.attributes?.position) return;
+@@ -2975,10 +2994,11 @@
+           for (let i = 0; i < at.count; i++) {
+             p.fromBufferAttribute(at, i).applyMatrix4(to);
+-            const y = p.y - pos.y, z = p.z - pos.z, r = Math.hypot(y, z);
++            radial.subVectors(p, pos);
++            radial.addScaledVector(axleDir, -radial.dot(axleDir));
++            const r = radial.length();
+             const t = Math.min(1, Math.max(0, (edge - r) / (edge - rim0)));
+             const k = r <= rim0 ? rs : 1 + rim0 * (rs - 1) * t / Math.max(r, 1e-8);
+             if (k === 1) continue;
+-            p.y = pos.y + y * k; p.z = pos.z + z * k;
+-            p.applyMatrix4(from);
++            p.addScaledVector(radial, k - 1).applyMatrix4(from);
+             at.setXYZ(i, p.x, p.y, p.z);
+           }
+@@ -2997,16 +3017,34 @@
+       w.updateMatrixWorld(true);
+     }
+-    // back on the ground: both axles touching it
+-    const bt = bottoms(), fr = bt.filter(x => x.c[1] === 'f'), rr = bt.filter(x => x.c[1] !== 'f');
+-    if (fr.length && rr.length) {
+-      const yf = Math.min(...fr.map(x => x.y)), yr = Math.min(...rr.map(x => x.y));
+-      const zf = fr.reduce((a, x) => a + x.z, 0) / fr.length, zr = rr.reduce((a, x) => a + x.z, 0) / rr.length;
+-      if (Math.abs(zf - zr) > 0.1) {
+-        const slope = (yf - yr) / (zf - zr);            // the tilt that makes both bottoms level
+-        car.rotation.x += Math.atan(slope);
+-        car.updateMatrixWorld(true);
+-      }
+-    }
+-    const now = Math.min(...bottoms().map(x => x.y));
++    if (lateralOnly) return;
++    // On a height change keep the stock contact at each axle. The front and rear
++    // tyre meshes can already have different bottoms. Levelling those as well
++    // can turn a small lift into a drop. Size and camber retain their own levelling.
++    const split = rows => {
++      const front = rows.filter(x => x.c[1] === 'f'), rear = rows.filter(x => x.c[1] !== 'f');
++      if (!front.length || !rear.length) return null;
++      const low = axle => Math.min(...axle.map(x => x.y));
++      const centre = axle => axle.reduce((a, x) => a + x.z, 0) / axle.length;
++      return {dy: low(front) - low(rear), dz: centre(front) - centre(rear)};
++    };
++    // Rim edits move the bead but leave the tread in place. Keep the
++    // factory difference between axle contacts, including on an explicit
++    // factory ratio. Tyre size and camber still use their own levelling.
++    const keepContacts = fx.every(x => ['spacing', 'rimOffset', 'rimRatio', 'rimRatioDelta', 'rimScale'].includes(x?.property));
++    const baseline = keepContacts ? split(rest)?.dy ?? 0 : 0;
++    let contact = bottoms();
++    // A pitched tyre can touch on a different vertex. Refine the tilt using
++    // the measured residual. Equal front and rear lifts need no rotation.
++    // Unequal tyre sizes at opposite height limits can need two more passes.
++    for (let i = 0; i < 5; i++) {
++      const axles = split(contact);
++      if (!axles || Math.abs(axles.dz) <= 0.1) break;
++      const residual = axles.dy - baseline;
++      if (Math.abs(residual) < 1e-7) break;
++      car.rotation.x += Math.atan(residual / axles.dz);
++      car.updateMatrixWorld(true);
++      contact = bottoms();
++    }
++    const now = Math.min(...contact.map(x => x.y));
+     car.position.y += ground - now;
+     car.updateMatrixWorld(true);

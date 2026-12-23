@@ -1,0 +1,3589 @@
+{
+ "cars": {
+  "drag": 5,
+  "drift": 1,
+  "offroad": 1,
+  "ratrod": 1,
+  "showcar": 6,
+  "street": 10
+ },
+ "lists": {
+  "drag": {
+   "accent 2 respray": [
+    2,
+    1
+   ],
+   "aerials": [
+    2,
+    0
+   ],
+   "air filter casing respray": [
+    2,
+    2
+   ],
+   "ait filter element respray": [
+    2,
+    1
+   ],
+   "all doors respray": [
+    5,
+    0
+   ],
+   "arch cover respray": [
+    2,
+    0
+   ],
+   "body kit": [
+    5,
+    0
+   ],
+   "body shell finish": [
+    3,
+    0
+   ],
+   "body wear": [
+    1,
+    0
+   ],
+   "bodywork wear": [
+    4,
+    1
+   ],
+   "bonnet": [
+    4,
+    0
+   ],
+   "bonnet respray": [
+    5,
+    1
+   ],
+   "bonnet_catches": [
+    5,
+    1
+   ],
+   "boot respray": [
+    5,
+    0
+   ],
+   "braided fittings respray": [
+    1,
+    0
+   ],
+   "braided hose respray": [
+    2,
+    1
+   ],
+   "brake reservior respray": [
+    5,
+    0
+   ],
+   "brake resovior cap respray": [
+    5,
+    0
+   ],
+   "brakediscs": [
+    4,
+    2
+   ],
+   "bullbars": [
+    2,
+    0
+   ],
+   "bullbars respray": [
+    2,
+    0
+   ],
+   "bumper_f": [
+    1,
+    0
+   ],
+   "bumper_f_canards": [
+    3,
+    0
+   ],
+   "bumper_r": [
+    1,
+    0
+   ],
+   "butterfly valve respray": [
+    2,
+    1
+   ],
+   "calipers": [
+    3,
+    1
+   ],
+   "calipers front": [
+    1,
+    1
+   ],
+   "calipers rear": [
+    4,
+    2
+   ],
+   "canard respray": [
+    3,
+    0
+   ],
+   "chassis frame respray": [
+    5,
+    0
+   ],
+   "chassis underbody respray": [
+    5,
+    1
+   ],
+   "diffuser": [
+    3,
+    0
+   ],
+   "dirt pattern": [
+    5,
+    0
+   ],
+   "distributor respray": [
+    1,
+    0
+   ],
+   "door handle respray": [
+    3,
+    2
+   ],
+   "engine belt respray": [
+    2,
+    1
+   ],
+   "engine block respray": [
+    3,
+    2
+   ],
+   "engine cables respray": [
+    4,
+    3
+   ],
+   "engine cover respray": [
+    2,
+    1
+   ],
+   "engine cylinder head cover respray": [
+    5,
+    5
+   ],
+   "engine dressings respray": [
+    1,
+    1
+   ],
+   "engine fan respray": [
+    2,
+    1
+   ],
+   "engine hoses 1 respray": [
+    3,
+    1
+   ],
+   "engine hoses 2 respray": [
+    3,
+    2
+   ],
+   "engine pullies respray": [
+    2,
+    2
+   ],
+   "engine wear": [
+    4,
+    1
+   ],
+   "exhaust": [
+    5,
+    2
+   ],
+   "exhaust wear": [
+    5,
+    2
+   ],
+   "exhaust_vfx": [
+    3,
+    0
+   ],
+   "exterior front splitter respray": [
+    5,
+    4
+   ],
+   "exterior lip spoiler respray": [
+    2,
+    0
+   ],
+   "exterior rear splitter respray": [
+    4,
+    1
+   ],
+   "exterior roof accessories": [
+    5,
+    0
+   ],
+   "exterior roof accessory base": [
+    5,
+    0
+   ],
+   "exterior roof attachments": [
+    5,
+    0
+   ],
+   "exterior roof scoop": [
+    3,
+    0
+   ],
+   "exterior side skirt respray": [
+    4,
+    0
+   ],
+   "exterior side splitter respray": [
+    4,
+    3
+   ],
+   "exterior skirt detail respray": [
+    2,
+    0
+   ],
+   "exterior vinyl roof material": [
+    1,
+    1
+   ],
+   "exterior wing mirror detail respray": [
+    2,
+    0
+   ],
+   "front bumper trim detail respray": [
+    4,
+    0
+   ],
+   "front bumpers": [
+    2,
+    0
+   ],
+   "front doors": [
+    5,
+    0
+   ],
+   "front indicator tint": [
+    5,
+    2
+   ],
+   "front mud flaps": [
+    2,
+    0
+   ],
+   "front tow decorations": [
+    4,
+    0
+   ],
+   "fuel tank respray": [
+    5,
+    0
+   ],
+   "grill detail respray": [
+    5,
+    4
+   ],
+   "grill respray": [
+    5,
+    2
+   ],
+   "hood": [
+    1,
+    0
+   ],
+   "induction": [
+    2,
+    0
+   ],
+   "induction base respray": [
+    2,
+    2
+   ],
+   "induction cast base respray": [
+    2,
+    0
+   ],
+   "intakes": [
+    5,
+    1
+   ],
+   "left fender": [
+    5,
+    0
+   ],
+   "light_tint_front": [
+    3,
+    1
+   ],
+   "light_tint_rear": [
+    5,
+    4
+   ],
+   "lights_front": [
+    2,
+    0
+   ],
+   "lights_roof": [
+    2,
+    0
+   ],
+   "main body stickers": [
+    1,
+    0
+   ],
+   "radiator housing respray": [
+    4,
+    3
+   ],
+   "rear bumper stickers": [
+    1,
+    0
+   ],
+   "rear bumper trim detail respray": [
+    2,
+    0
+   ],
+   "rear bumpers": [
+    2,
+    0
+   ],
+   "rear diffuser respray": [
+    4,
+    2
+   ],
+   "rear indicator tint": [
+    5,
+    2
+   ],
+   "respray_eng_exh_tips": [
+    5,
+    2
+   ],
+   "respray_ext_bonnet": [
+    5,
+    2
+   ],
+   "respray_ext_bumper_f": [
+    5,
+    0
+   ],
+   "respray_ext_bumper_r": [
+    5,
+    0
+   ],
+   "respray_ext_mirrors": [
+    5,
+    1
+   ],
+   "respray_ext_roof": [
+    4,
+    1
+   ],
+   "respray_ext_spoiler_body": [
+    5,
+    4
+   ],
+   "respray_ext_trim1": [
+    5,
+    2
+   ],
+   "respray_int_stitching": [
+    5,
+    3
+   ],
+   "respray_wheel_brake_caliper": [
+    5,
+    0
+   ],
+   "right fender": [
+    5,
+    0
+   ],
+   "roll cage respray": [
+    5,
+    0
+   ],
+   "roof light bar": [
+    4,
+    0
+   ],
+   "roof lights": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    5,
+    0
+   ],
+   "roof_scoops": [
+    3,
+    0
+   ],
+   "secondary trim respray": [
+    2,
+    0
+   ],
+   "shifter arm": [
+    1,
+    0
+   ],
+   "side windows stickers": [
+    2,
+    0
+   ],
+   "skirt_splitter": [
+    3,
+    3
+   ],
+   "splitter": [
+    4,
+    3
+   ],
+   "spoiler": [
+    5,
+    2
+   ],
+   "spoiler blade tips respray": [
+    5,
+    2
+   ],
+   "spoiler struts respray": [
+    5,
+    0
+   ],
+   "steering": [
+    4,
+    2
+   ],
+   "strutbrace bar respray": [
+    2,
+    2
+   ],
+   "strutbrace mount respray": [
+    2,
+    2
+   ],
+   "sunstrip": [
+    5,
+    0
+   ],
+   "tow hook": [
+    4,
+    0
+   ],
+   "towing": [
+    4,
+    0
+   ],
+   "trunk": [
+    5,
+    0
+   ],
+   "wash cap respray": [
+    5,
+    0
+   ],
+   "wash reservior respray": [
+    3,
+    0
+   ],
+   "windscreen front stickers": [
+    5,
+    0
+   ],
+   "windscreen rear stickers": [
+    5,
+    1
+   ],
+   "windscreen wiper respray": [
+    5,
+    1
+   ],
+   "wings respray": [
+    5,
+    1
+   ]
+  },
+  "drift": {
+   "all doors respray": [
+    1,
+    0
+   ],
+   "body kit": [
+    1,
+    0
+   ],
+   "body wear": [
+    1,
+    1
+   ],
+   "bonnet": [
+    1,
+    1
+   ],
+   "bonnet respray": [
+    1,
+    0
+   ],
+   "bonnet_catches": [
+    1,
+    0
+   ],
+   "boot respray": [
+    1,
+    0
+   ],
+   "brake reservior respray": [
+    1,
+    0
+   ],
+   "brake resovior cap respray": [
+    1,
+    0
+   ],
+   "brakediscs": [
+    1,
+    0
+   ],
+   "bumper_f_canards": [
+    1,
+    0
+   ],
+   "calipers": [
+    1,
+    1
+   ],
+   "calipers rear": [
+    1,
+    0
+   ],
+   "canard respray": [
+    1,
+    0
+   ],
+   "chassis frame respray": [
+    1,
+    0
+   ],
+   "chassis underbody respray": [
+    1,
+    0
+   ],
+   "diffuser": [
+    1,
+    0
+   ],
+   "dirt pattern": [
+    1,
+    0
+   ],
+   "engine belt respray": [
+    1,
+    0
+   ],
+   "engine cables respray": [
+    1,
+    1
+   ],
+   "engine cover respray": [
+    1,
+    1
+   ],
+   "engine cylinder head cover respray": [
+    1,
+    1
+   ],
+   "engine fan respray": [
+    1,
+    1
+   ],
+   "engine hoses 1 respray": [
+    1,
+    1
+   ],
+   "engine pullies respray": [
+    1,
+    1
+   ],
+   "exhaust": [
+    1,
+    1
+   ],
+   "exhaust wear": [
+    1,
+    1
+   ],
+   "exterior front splitter respray": [
+    1,
+    1
+   ],
+   "exterior rear splitter respray": [
+    1,
+    1
+   ],
+   "exterior roof accessories": [
+    1,
+    0
+   ],
+   "exterior roof accessory base": [
+    1,
+    0
+   ],
+   "exterior roof attachments": [
+    1,
+    0
+   ],
+   "exterior roof scoop": [
+    1,
+    0
+   ],
+   "exterior side splitter respray": [
+    1,
+    1
+   ],
+   "exterior skirt detail respray": [
+    1,
+    0
+   ],
+   "exterior wing mirror detail respray": [
+    1,
+    0
+   ],
+   "front bumper trim detail respray": [
+    1,
+    0
+   ],
+   "front doors": [
+    1,
+    0
+   ],
+   "front indicator tint": [
+    1,
+    0
+   ],
+   "front tow decorations": [
+    1,
+    1
+   ],
+   "grill detail respray": [
+    1,
+    0
+   ],
+   "intakes": [
+    1,
+    0
+   ],
+   "left fender": [
+    1,
+    0
+   ],
+   "radiator housing respray": [
+    1,
+    1
+   ],
+   "rear bumper trim detail respray": [
+    1,
+    0
+   ],
+   "rear diffuser respray": [
+    1,
+    1
+   ],
+   "rear indicator tint": [
+    1,
+    0
+   ],
+   "respray_eng_exh_tips": [
+    1,
+    0
+   ],
+   "respray_ext_bonnet": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_f": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_r": [
+    1,
+    0
+   ],
+   "respray_ext_mirrors": [
+    1,
+    0
+   ],
+   "respray_ext_roof": [
+    1,
+    0
+   ],
+   "respray_ext_trim1": [
+    1,
+    0
+   ],
+   "respray_int_stitching": [
+    1,
+    0
+   ],
+   "respray_wheel_brake_caliper": [
+    1,
+    0
+   ],
+   "right fender": [
+    1,
+    0
+   ],
+   "roof": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    1,
+    0
+   ],
+   "roof_scoops": [
+    1,
+    0
+   ],
+   "secondary trim respray": [
+    1,
+    0
+   ],
+   "shifter arm": [
+    1,
+    0
+   ],
+   "skirt_splitter": [
+    1,
+    1
+   ],
+   "splitter": [
+    1,
+    0
+   ],
+   "spoiler": [
+    1,
+    0
+   ],
+   "spoiler blade respray": [
+    1,
+    0
+   ],
+   "spoiler blade tips respray": [
+    1,
+    0
+   ],
+   "spoiler struts respray": [
+    1,
+    0
+   ],
+   "tow hook": [
+    1,
+    0
+   ],
+   "towing": [
+    1,
+    0
+   ],
+   "trunk": [
+    1,
+    0
+   ],
+   "wash cap respray": [
+    1,
+    0
+   ],
+   "wash reservior respray": [
+    1,
+    0
+   ],
+   "windscreen front stickers": [
+    1,
+    0
+   ],
+   "windscreen rear stickers": [
+    1,
+    1
+   ],
+   "windscreen wiper respray": [
+    1,
+    0
+   ],
+   "wings respray": [
+    1,
+    0
+   ]
+  },
+  "offroad": {
+   "all doors respray": [
+    1,
+    0
+   ],
+   "body kit": [
+    1,
+    0
+   ],
+   "body shell finish": [
+    1,
+    0
+   ],
+   "body wear": [
+    1,
+    0
+   ],
+   "bodywork wear": [
+    1,
+    1
+   ],
+   "bonnet": [
+    1,
+    0
+   ],
+   "bonnet respray": [
+    1,
+    0
+   ],
+   "bonnet_catches": [
+    1,
+    0
+   ],
+   "boot respray": [
+    1,
+    0
+   ],
+   "brake reservior respray": [
+    1,
+    0
+   ],
+   "brake resovior cap respray": [
+    1,
+    0
+   ],
+   "brakediscs": [
+    1,
+    1
+   ],
+   "bumper_f_canards": [
+    1,
+    0
+   ],
+   "calipers": [
+    1,
+    0
+   ],
+   "calipers rear": [
+    1,
+    0
+   ],
+   "canard respray": [
+    1,
+    0
+   ],
+   "chassis frame respray": [
+    1,
+    0
+   ],
+   "chassis underbody respray": [
+    1,
+    0
+   ],
+   "diffuser": [
+    1,
+    0
+   ],
+   "dirt pattern": [
+    1,
+    0
+   ],
+   "door handle respray": [
+    1,
+    1
+   ],
+   "engine belt respray": [
+    1,
+    0
+   ],
+   "engine block respray": [
+    1,
+    0
+   ],
+   "engine cables respray": [
+    1,
+    1
+   ],
+   "engine cover respray": [
+    1,
+    1
+   ],
+   "engine hoses 1 respray": [
+    1,
+    0
+   ],
+   "engine hoses 2 respray": [
+    1,
+    0
+   ],
+   "engine pullies respray": [
+    1,
+    0
+   ],
+   "engine wear": [
+    1,
+    1
+   ],
+   "exhaust": [
+    1,
+    0
+   ],
+   "exhaust wear": [
+    1,
+    1
+   ],
+   "exhaust_vfx": [
+    1,
+    0
+   ],
+   "exterior front splitter respray": [
+    1,
+    0
+   ],
+   "exterior rear splitter respray": [
+    1,
+    0
+   ],
+   "exterior roof accessories": [
+    1,
+    0
+   ],
+   "exterior roof accessory base": [
+    1,
+    0
+   ],
+   "exterior roof attachments": [
+    1,
+    1
+   ],
+   "exterior roof scoop": [
+    1,
+    0
+   ],
+   "exterior side skirt respray": [
+    1,
+    0
+   ],
+   "exterior side splitter respray": [
+    1,
+    0
+   ],
+   "front bumper trim detail respray": [
+    1,
+    0
+   ],
+   "front doors": [
+    1,
+    0
+   ],
+   "front indicator tint": [
+    1,
+    0
+   ],
+   "front tow decorations": [
+    1,
+    0
+   ],
+   "fuel tank respray": [
+    1,
+    0
+   ],
+   "grill detail respray": [
+    1,
+    0
+   ],
+   "grill respray": [
+    1,
+    0
+   ],
+   "induction cast base respray": [
+    1,
+    0
+   ],
+   "intakes": [
+    1,
+    0
+   ],
+   "left fender": [
+    1,
+    0
+   ],
+   "light_tint_front": [
+    1,
+    1
+   ],
+   "light_tint_rear": [
+    1,
+    1
+   ],
+   "main body stickers": [
+    1,
+    0
+   ],
+   "rear bumper stickers": [
+    1,
+    0
+   ],
+   "rear diffuser respray": [
+    1,
+    0
+   ],
+   "rear doors": [
+    1,
+    0
+   ],
+   "rear indicator tint": [
+    1,
+    0
+   ],
+   "respray_eng_exh_tips": [
+    1,
+    0
+   ],
+   "respray_ext_bonnet": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_f": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_r": [
+    1,
+    1
+   ],
+   "respray_ext_mirrors": [
+    1,
+    0
+   ],
+   "respray_ext_roof": [
+    1,
+    0
+   ],
+   "respray_ext_spoiler_body": [
+    1,
+    1
+   ],
+   "respray_ext_trim1": [
+    1,
+    0
+   ],
+   "respray_int_stitching": [
+    1,
+    0
+   ],
+   "respray_wheel_brake_caliper": [
+    1,
+    0
+   ],
+   "right fender": [
+    1,
+    0
+   ],
+   "roll cage respray": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    1,
+    1
+   ],
+   "roof_scoops": [
+    1,
+    0
+   ],
+   "side windows stickers": [
+    1,
+    0
+   ],
+   "skirt_splitter": [
+    1,
+    0
+   ],
+   "splitter": [
+    1,
+    0
+   ],
+   "spoiler": [
+    1,
+    1
+   ],
+   "spoiler blade tips respray": [
+    1,
+    0
+   ],
+   "spoiler struts respray": [
+    1,
+    0
+   ],
+   "steering": [
+    1,
+    0
+   ],
+   "sticker mods": [
+    1,
+    0
+   ],
+   "sunstrip": [
+    1,
+    0
+   ],
+   "tow hook": [
+    1,
+    0
+   ],
+   "towing": [
+    1,
+    0
+   ],
+   "trunk": [
+    1,
+    0
+   ],
+   "wash cap respray": [
+    1,
+    0
+   ],
+   "wash reservior respray": [
+    1,
+    0
+   ],
+   "windscreen front stickers": [
+    1,
+    0
+   ],
+   "windscreen rear stickers": [
+    1,
+    0
+   ],
+   "windscreen wiper respray": [
+    1,
+    1
+   ],
+   "wings respray": [
+    1,
+    0
+   ]
+  },
+  "ratrod": {
+   "accent 1 respray": [
+    1,
+    0
+   ],
+   "aerials": [
+    1,
+    0
+   ],
+   "air filter casing respray": [
+    1,
+    1
+   ],
+   "ait filter element respray": [
+    1,
+    0
+   ],
+   "all doors respray": [
+    1,
+    0
+   ],
+   "body kit": [
+    1,
+    0
+   ],
+   "body shell finish": [
+    1,
+    0
+   ],
+   "body wear": [
+    1,
+    1
+   ],
+   "bodywork wear": [
+    1,
+    1
+   ],
+   "bonnet": [
+    1,
+    0
+   ],
+   "bonnet respray": [
+    1,
+    0
+   ],
+   "bonnet_catches": [
+    1,
+    0
+   ],
+   "boot respray": [
+    1,
+    0
+   ],
+   "brake reservior respray": [
+    1,
+    0
+   ],
+   "brake resovior cap respray": [
+    1,
+    0
+   ],
+   "brakediscs": [
+    1,
+    0
+   ],
+   "bumper_f": [
+    1,
+    0
+   ],
+   "bumper_r": [
+    1,
+    0
+   ],
+   "butterfly valve respray": [
+    1,
+    0
+   ],
+   "calipers": [
+    1,
+    0
+   ],
+   "calipers rear": [
+    1,
+    0
+   ],
+   "chassis frame respray": [
+    1,
+    0
+   ],
+   "chassis underbody respray": [
+    1,
+    0
+   ],
+   "dirt pattern": [
+    1,
+    0
+   ],
+   "door handle respray": [
+    1,
+    0
+   ],
+   "engine belt respray": [
+    1,
+    0
+   ],
+   "engine block respray": [
+    1,
+    1
+   ],
+   "engine cables respray": [
+    1,
+    0
+   ],
+   "engine cylinder head cover respray": [
+    1,
+    0
+   ],
+   "engine dressings respray": [
+    1,
+    0
+   ],
+   "engine fan respray": [
+    1,
+    0
+   ],
+   "engine hoses 1 respray": [
+    1,
+    0
+   ],
+   "engine hoses 2 respray": [
+    1,
+    0
+   ],
+   "engine pullies respray": [
+    1,
+    0
+   ],
+   "engine wear": [
+    1,
+    1
+   ],
+   "exhaust": [
+    1,
+    0
+   ],
+   "exhaust wear": [
+    1,
+    1
+   ],
+   "exhaust_vfx": [
+    1,
+    0
+   ],
+   "exterior front splitter respray": [
+    1,
+    1
+   ],
+   "exterior roof accessories": [
+    1,
+    0
+   ],
+   "exterior roof accessory base": [
+    1,
+    0
+   ],
+   "exterior roof attachments": [
+    1,
+    0
+   ],
+   "exterior side skirt respray": [
+    1,
+    1
+   ],
+   "front doors": [
+    1,
+    0
+   ],
+   "front indicator tint": [
+    1,
+    0
+   ],
+   "fuel cap respray": [
+    1,
+    0
+   ],
+   "fuel tank respray": [
+    1,
+    0
+   ],
+   "grill detail respray": [
+    1,
+    0
+   ],
+   "grill respray": [
+    1,
+    0
+   ],
+   "induction": [
+    1,
+    0
+   ],
+   "induction base respray": [
+    1,
+    0
+   ],
+   "induction cast base respray": [
+    1,
+    1
+   ],
+   "intakes": [
+    1,
+    0
+   ],
+   "left fender": [
+    1,
+    0
+   ],
+   "light_tint_front": [
+    1,
+    0
+   ],
+   "lights_roof": [
+    1,
+    0
+   ],
+   "main body stickers": [
+    1,
+    0
+   ],
+   "radiator housing respray": [
+    1,
+    0
+   ],
+   "rear bumper stickers": [
+    1,
+    0
+   ],
+   "rear indicator tint": [
+    1,
+    0
+   ],
+   "respray_eng_exh_tips": [
+    1,
+    0
+   ],
+   "respray_ext_bonnet": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_f": [
+    1,
+    0
+   ],
+   "respray_ext_bumper_r": [
+    1,
+    0
+   ],
+   "respray_ext_mirrors": [
+    1,
+    0
+   ],
+   "respray_ext_roof": [
+    1,
+    0
+   ],
+   "respray_ext_trim1": [
+    1,
+    0
+   ],
+   "respray_int_stitching": [
+    1,
+    0
+   ],
+   "respray_wheel_brake_caliper": [
+    1,
+    0
+   ],
+   "right fender": [
+    1,
+    0
+   ],
+   "roll cage respray": [
+    1,
+    0
+   ],
+   "roof": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    1,
+    0
+   ],
+   "secondary trim respray": [
+    1,
+    0
+   ],
+   "skirts": [
+    1,
+    0
+   ],
+   "splitter": [
+    1,
+    0
+   ],
+   "spoiler": [
+    1,
+    0
+   ],
+   "spoiler blade respray": [
+    1,
+    1
+   ],
+   "spoiler blade tips respray": [
+    1,
+    0
+   ],
+   "spoiler struts respray": [
+    1,
+    0
+   ],
+   "sunstrip": [
+    1,
+    0
+   ],
+   "trunk": [
+    1,
+    0
+   ],
+   "wash cap respray": [
+    1,
+    0
+   ],
+   "wash reservior respray": [
+    1,
+    0
+   ],
+   "windscreen front stickers": [
+    1,
+    0
+   ],
+   "windscreen rear stickers": [
+    1,
+    0
+   ],
+   "windscreen wiper respray": [
+    1,
+    0
+   ],
+   "wings respray": [
+    1,
+    0
+   ]
+  },
+  "showcar": {
+   "accent 1 respray": [
+    2,
+    0
+   ],
+   "aerial_mounts": [
+    1,
+    0
+   ],
+   "aerials": [
+    1,
+    0
+   ],
+   "air filter casing respray": [
+    1,
+    1
+   ],
+   "ait filter element respray": [
+    1,
+    1
+   ],
+   "all doors respray": [
+    6,
+    0
+   ],
+   "arch cover respray": [
+    1,
+    0
+   ],
+   "body kit": [
+    6,
+    2
+   ],
+   "body shell finish": [
+    5,
+    0
+   ],
+   "body wear": [
+    3,
+    3
+   ],
+   "bodywork wear": [
+    3,
+    1
+   ],
+   "bonnet": [
+    6,
+    1
+   ],
+   "bonnet respray": [
+    6,
+    0
+   ],
+   "bonnet_catches": [
+    3,
+    0
+   ],
+   "boot lip spoiler": [
+    1,
+    0
+   ],
+   "boot respray": [
+    6,
+    0
+   ],
+   "braided hose respray": [
+    4,
+    4
+   ],
+   "brake reservior respray": [
+    4,
+    1
+   ],
+   "brake resovior cap respray": [
+    4,
+    1
+   ],
+   "brakediscs": [
+    4,
+    3
+   ],
+   "bumper_f": [
+    1,
+    0
+   ],
+   "bumper_f_canards": [
+    6,
+    0
+   ],
+   "calipers": [
+    4,
+    2
+   ],
+   "calipers rear": [
+    4,
+    2
+   ],
+   "canard respray": [
+    6,
+    0
+   ],
+   "chassis frame respray": [
+    6,
+    3
+   ],
+   "chassis underbody respray": [
+    6,
+    3
+   ],
+   "diffuser": [
+    6,
+    1
+   ],
+   "dirt pattern": [
+    5,
+    0
+   ],
+   "distributor respray": [
+    2,
+    2
+   ],
+   "door handle respray": [
+    6,
+    4
+   ],
+   "engine belt respray": [
+    6,
+    0
+   ],
+   "engine block respray": [
+    6,
+    4
+   ],
+   "engine cables respray": [
+    6,
+    6
+   ],
+   "engine cover respray": [
+    5,
+    3
+   ],
+   "engine cylinder head cover respray": [
+    1,
+    0
+   ],
+   "engine dressings respray": [
+    4,
+    4
+   ],
+   "engine fan respray": [
+    4,
+    4
+   ],
+   "engine hoses 1 respray": [
+    6,
+    6
+   ],
+   "engine hoses 2 respray": [
+    6,
+    6
+   ],
+   "engine pullies respray": [
+    6,
+    6
+   ],
+   "engine wear": [
+    3,
+    1
+   ],
+   "exhaust": [
+    6,
+    1
+   ],
+   "exhaust wear": [
+    4,
+    2
+   ],
+   "exhaust_vfx": [
+    6,
+    2
+   ],
+   "exterior front splitter respray": [
+    6,
+    3
+   ],
+   "exterior lip spoiler respray": [
+    1,
+    0
+   ],
+   "exterior rear splitter respray": [
+    6,
+    5
+   ],
+   "exterior roof accessories": [
+    6,
+    1
+   ],
+   "exterior roof accessory base": [
+    6,
+    0
+   ],
+   "exterior roof attachments": [
+    6,
+    1
+   ],
+   "exterior roof scoop": [
+    6,
+    0
+   ],
+   "exterior side skirt respray": [
+    3,
+    0
+   ],
+   "exterior side splitter respray": [
+    6,
+    4
+   ],
+   "exterior skirt detail respray": [
+    2,
+    0
+   ],
+   "exterior wing mirror detail respray": [
+    4,
+    1
+   ],
+   "front bumper trim detail respray": [
+    6,
+    3
+   ],
+   "front doors": [
+    6,
+    0
+   ],
+   "front indicator tint": [
+    6,
+    2
+   ],
+   "front tow decorations": [
+    6,
+    1
+   ],
+   "fuel tank respray": [
+    6,
+    3
+   ],
+   "grill": [
+    1,
+    0
+   ],
+   "grill detail respray": [
+    4,
+    1
+   ],
+   "grill respray": [
+    4,
+    1
+   ],
+   "hood accessories": [
+    3,
+    0
+   ],
+   "hood catches": [
+    3,
+    0
+   ],
+   "induction cast base respray": [
+    5,
+    1
+   ],
+   "intakes": [
+    6,
+    3
+   ],
+   "left fender": [
+    6,
+    0
+   ],
+   "light_tint_front": [
+    6,
+    2
+   ],
+   "light_tint_rear": [
+    4,
+    3
+   ],
+   "lights_roof": [
+    1,
+    0
+   ],
+   "main body stickers": [
+    2,
+    0
+   ],
+   "radiator housing respray": [
+    4,
+    4
+   ],
+   "rear bumper stickers": [
+    2,
+    0
+   ],
+   "rear bumper trim detail respray": [
+    4,
+    0
+   ],
+   "rear diffuser respray": [
+    6,
+    0
+   ],
+   "rear doors": [
+    3,
+    0
+   ],
+   "rear indicator tint": [
+    6,
+    2
+   ],
+   "respray_eng_exh_tips": [
+    6,
+    0
+   ],
+   "respray_ext_bonnet": [
+    6,
+    0
+   ],
+   "respray_ext_bumper_f": [
+    6,
+    3
+   ],
+   "respray_ext_bumper_r": [
+    6,
+    4
+   ],
+   "respray_ext_mirrors": [
+    6,
+    0
+   ],
+   "respray_ext_roof": [
+    4,
+    0
+   ],
+   "respray_ext_spoiler_body": [
+    5,
+    1
+   ],
+   "respray_ext_trim1": [
+    6,
+    2
+   ],
+   "respray_int_stitching": [
+    6,
+    2
+   ],
+   "respray_wheel_brake_caliper": [
+    6,
+    1
+   ],
+   "right fender": [
+    6,
+    0
+   ],
+   "roll cage respray": [
+    5,
+    4
+   ],
+   "roof extras": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    6,
+    1
+   ],
+   "roof_scoops": [
+    6,
+    0
+   ],
+   "roof_spoiler": [
+    1,
+    0
+   ],
+   "secondary trim respray": [
+    4,
+    0
+   ],
+   "side windows stickers": [
+    5,
+    1
+   ],
+   "skirt_splitter": [
+    6,
+    1
+   ],
+   "splitter": [
+    6,
+    1
+   ],
+   "spoiler": [
+    6,
+    3
+   ],
+   "spoiler blade respray": [
+    1,
+    0
+   ],
+   "spoiler blade tips respray": [
+    3,
+    2
+   ],
+   "spoiler struts respray": [
+    3,
+    1
+   ],
+   "steering": [
+    3,
+    2
+   ],
+   "sticker mods": [
+    3,
+    1
+   ],
+   "strutbrace bar respray": [
+    1,
+    1
+   ],
+   "strutbrace mount respray": [
+    1,
+    1
+   ],
+   "sunstrip": [
+    3,
+    1
+   ],
+   "tow hook": [
+    6,
+    0
+   ],
+   "towing": [
+    6,
+    0
+   ],
+   "trunk": [
+    6,
+    0
+   ],
+   "trunk accessories": [
+    1,
+    0
+   ],
+   "wash cap respray": [
+    6,
+    1
+   ],
+   "wash reservior respray": [
+    4,
+    1
+   ],
+   "wind deflectors": [
+    1,
+    0
+   ],
+   "windscreen front stickers": [
+    6,
+    2
+   ],
+   "windscreen rear stickers": [
+    6,
+    4
+   ],
+   "windscreen wiper respray": [
+    6,
+    0
+   ],
+   "wing mirrors": [
+    2,
+    0
+   ],
+   "wings respray": [
+    6,
+    1
+   ]
+  },
+  "street": {
+   "accent 1 respray": [
+    2,
+    0
+   ],
+   "accent 2 respray": [
+    2,
+    1
+   ],
+   "aerial_mounts": [
+    1,
+    0
+   ],
+   "aerials": [
+    3,
+    0
+   ],
+   "air filter casing respray": [
+    3,
+    2
+   ],
+   "ait filter element respray": [
+    2,
+    0
+   ],
+   "all doors respray": [
+    10,
+    0
+   ],
+   "arch cover respray": [
+    1,
+    0
+   ],
+   "body kit": [
+    10,
+    1
+   ],
+   "body shell finish": [
+    8,
+    0
+   ],
+   "body wear": [
+    6,
+    2
+   ],
+   "bodywork wear": [
+    8,
+    3
+   ],
+   "bonnet": [
+    10,
+    1
+   ],
+   "bonnet respray": [
+    10,
+    4
+   ],
+   "bonnet_catches": [
+    9,
+    0
+   ],
+   "boot lip spoiler": [
+    1,
+    0
+   ],
+   "boot respray": [
+    10,
+    0
+   ],
+   "braided hose respray": [
+    3,
+    2
+   ],
+   "brake reservior respray": [
+    4,
+    0
+   ],
+   "brake resovior cap respray": [
+    5,
+    0
+   ],
+   "brakediscs": [
+    9,
+    3
+   ],
+   "bumper_f": [
+    1,
+    0
+   ],
+   "bumper_f_canards": [
+    10,
+    0
+   ],
+   "bumper_r": [
+    1,
+    0
+   ],
+   "calipers": [
+    8,
+    2
+   ],
+   "calipers rear": [
+    8,
+    4
+   ],
+   "canard respray": [
+    10,
+    4
+   ],
+   "chassis frame respray": [
+    7,
+    3
+   ],
+   "chassis underbody respray": [
+    10,
+    2
+   ],
+   "diffuser": [
+    10,
+    0
+   ],
+   "dirt pattern": [
+    10,
+    1
+   ],
+   "distributor respray": [
+    1,
+    1
+   ],
+   "door handle respray": [
+    9,
+    4
+   ],
+   "engine belt respray": [
+    7,
+    0
+   ],
+   "engine block respray": [
+    6,
+    1
+   ],
+   "engine cables respray": [
+    10,
+    8
+   ],
+   "engine cover respray": [
+    7,
+    6
+   ],
+   "engine cylinder head cover respray": [
+    9,
+    5
+   ],
+   "engine dressings respray": [
+    4,
+    3
+   ],
+   "engine fan respray": [
+    7,
+    4
+   ],
+   "engine hoses 1 respray": [
+    8,
+    6
+   ],
+   "engine hoses 2 respray": [
+    6,
+    4
+   ],
+   "engine plastic respray": [
+    2,
+    1
+   ],
+   "engine pullies respray": [
+    6,
+    5
+   ],
+   "engine wear": [
+    8,
+    3
+   ],
+   "exhaust": [
+    10,
+    3
+   ],
+   "exhaust wear": [
+    9,
+    6
+   ],
+   "exhaust_vfx": [
+    8,
+    0
+   ],
+   "exterior front splitter respray": [
+    10,
+    5
+   ],
+   "exterior lip spoiler respray": [
+    3,
+    0
+   ],
+   "exterior rear splitter respray": [
+    8,
+    5
+   ],
+   "exterior roof accessories": [
+    10,
+    0
+   ],
+   "exterior roof accessory base": [
+    10,
+    0
+   ],
+   "exterior roof attachments": [
+    10,
+    0
+   ],
+   "exterior roof scoop": [
+    10,
+    2
+   ],
+   "exterior side skirt respray": [
+    5,
+    0
+   ],
+   "exterior side splitter respray": [
+    10,
+    5
+   ],
+   "exterior skirt detail respray": [
+    5,
+    0
+   ],
+   "exterior wing mirror detail respray": [
+    8,
+    4
+   ],
+   "front bumper trim detail respray": [
+    8,
+    3
+   ],
+   "front bumpers": [
+    4,
+    0
+   ],
+   "front doors": [
+    10,
+    0
+   ],
+   "front indicator tint": [
+    10,
+    2
+   ],
+   "front tow decorations": [
+    7,
+    2
+   ],
+   "fuel cap respray": [
+    1,
+    0
+   ],
+   "fuel tank respray": [
+    7,
+    2
+   ],
+   "full body graffiti": [
+    1,
+    0
+   ],
+   "grill": [
+    1,
+    0
+   ],
+   "grill detail respray": [
+    5,
+    2
+   ],
+   "grill respray": [
+    5,
+    4
+   ],
+   "headlight covers respray": [
+    2,
+    0
+   ],
+   "hood accessories": [
+    2,
+    0
+   ],
+   "hood catches": [
+    1,
+    0
+   ],
+   "induction cast base respray": [
+    5,
+    1
+   ],
+   "intakes": [
+    10,
+    2
+   ],
+   "left fender": [
+    9,
+    0
+   ],
+   "light_tint_front": [
+    8,
+    1
+   ],
+   "light_tint_rear": [
+    7,
+    1
+   ],
+   "lights_front": [
+    3,
+    0
+   ],
+   "lights_roof": [
+    4,
+    0
+   ],
+   "main body stickers": [
+    1,
+    0
+   ],
+   "plaques": [
+    1,
+    0
+   ],
+   "radiator housing respray": [
+    7,
+    5
+   ],
+   "rear bumper stickers": [
+    1,
+    0
+   ],
+   "rear bumper trim detail respray": [
+    8,
+    3
+   ],
+   "rear bumpers": [
+    3,
+    0
+   ],
+   "rear diffuser respray": [
+    10,
+    4
+   ],
+   "rear doors": [
+    1,
+    0
+   ],
+   "rear indicator tint": [
+    10,
+    2
+   ],
+   "respray_eng_exh_tips": [
+    10,
+    2
+   ],
+   "respray_ext_bonnet": [
+    10,
+    0
+   ],
+   "respray_ext_bumper_f": [
+    10,
+    1
+   ],
+   "respray_ext_bumper_r": [
+    10,
+    1
+   ],
+   "respray_ext_mirrors": [
+    10,
+    1
+   ],
+   "respray_ext_roof": [
+    9,
+    1
+   ],
+   "respray_ext_spoiler_body": [
+    7,
+    1
+   ],
+   "respray_ext_trim1": [
+    10,
+    0
+   ],
+   "respray_int_stitching": [
+    10,
+    3
+   ],
+   "respray_wheel_brake_caliper": [
+    9,
+    2
+   ],
+   "right fender": [
+    9,
+    0
+   ],
+   "roll cage respray": [
+    7,
+    4
+   ],
+   "roof": [
+    1,
+    0
+   ],
+   "roof extras": [
+    1,
+    0
+   ],
+   "roof_attachments": [
+    10,
+    0
+   ],
+   "roof_scoops": [
+    10,
+    1
+   ],
+   "roof_spoiler": [
+    1,
+    0
+   ],
+   "secondary trim respray": [
+    6,
+    0
+   ],
+   "shifter arm": [
+    1,
+    0
+   ],
+   "side windows stickers": [
+    5,
+    1
+   ],
+   "skirt_splitter": [
+    10,
+    1
+   ],
+   "splitter": [
+    10,
+    0
+   ],
+   "spoiler": [
+    10,
+    1
+   ],
+   "spoiler blade respray": [
+    3,
+    1
+   ],
+   "spoiler blade tips respray": [
+    9,
+    5
+   ],
+   "spoiler struts respray": [
+    9,
+    6
+   ],
+   "steering": [
+    4,
+    1
+   ],
+   "sticker mods": [
+    1,
+    0
+   ],
+   "strutbrace bar respray": [
+    4,
+    2
+   ],
+   "strutbrace mount respray": [
+    4,
+    1
+   ],
+   "sunstrip": [
+    4,
+    0
+   ],
+   "tow hook": [
+    10,
+    3
+   ],
+   "towing": [
+    10,
+    0
+   ],
+   "trunk": [
+    10,
+    0
+   ],
+   "wash cap respray": [
+    5,
+    0
+   ],
+   "wash reservior respray": [
+    5,
+    0
+   ],
+   "wind deflectors": [
+    1,
+    0
+   ],
+   "windscreen front stickers": [
+    9,
+    1
+   ],
+   "windscreen rear stickers": [
+    10,
+    3
+   ],
+   "windscreen wiper respray": [
+    10,
+    1
+   ],
+   "wing mirrors": [
+    1,
+    0
+   ],
+   "wings respray": [
+    9,
+    0
+   ]
+  }
+ },
+ "random": {
+  "donk": {
+   "accent 1 respray": 0.97,
+   "accent 2 respray": 0.81,
+   "air filter casing respray": 0.76,
+   "body kit": 0.77,
+   "bonnet respray": 1.0,
+   "braided hose respray": 1.0,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 1.0,
+   "brakediscs": 0.7,
+   "bumper_f": 0.31,
+   "bumper_r": 0.41,
+   "butterfly valve respray": 1.0,
+   "calipers": 0.84,
+   "calipers rear": 0.8,
+   "chassis frame respray": 0.98,
+   "chassis underbody respray": 0.55,
+   "curbfeelers": 0.79,
+   "distributor respray": 1.0,
+   "door handle respray": 0.83,
+   "engine block respray": 1.0,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 1.0,
+   "engine dressings respray": 1.0,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 0.29,
+   "engine hoses 2 respray": 0.28,
+   "engine plastic respray": 0.42,
+   "engine pullies respray": 1.0,
+   "exhaust": 0.87,
+   "exterior rollbars": 0.79,
+   "exterior roof accessories": 0.75,
+   "exterior roof accessory base": 0.53,
+   "exterior side skirt respray": 1.0,
+   "exterior skirt detail respray": 1.0,
+   "front tow decorations": 0.79,
+   "fuel tank respray": 0.93,
+   "grill detail respray": 0.74,
+   "grill respray": 0.48,
+   "hood": 0.83,
+   "induction": 0.84,
+   "induction base respray": 1.0,
+   "induction cast base respray": 1.0,
+   "intakes": 0.78,
+   "left fender": 0.7,
+   "light_tint_front": 0.96,
+   "light_tint_rear": 0.91,
+   "main body stickers": 0.79,
+   "radiator housing respray": 1.0,
+   "respray_eng_exh_tips": 0.96,
+   "respray_ext_bedliner": 0.69,
+   "respray_ext_bumper_f": 0.13,
+   "respray_ext_bumper_r": 0.12,
+   "respray_ext_trim1": 0.56,
+   "respray_int_stitching": 0.94,
+   "respray_wheel_brake_caliper": 0.82,
+   "right fender": 0.7,
+   "secondary trim respray": 0.93,
+   "side steps": 0.71,
+   "side windows stickers": 0.77,
+   "steering": 0.98,
+   "strutbrace bar respray": 1.0,
+   "strutbrace mount respray": 0.85,
+   "sunstrip": 0.84,
+   "tow hook": 0.66,
+   "towhook physics prop": 0.79,
+   "truckbed lights": 0.68,
+   "truckbed_accessories": 0.21,
+   "trunk": 0.71,
+   "wash cap respray": 1.0,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.85,
+   "windscreen rear stickers": 0.76
+  },
+  "drag": {
+   "accent 1 respray": 0.62,
+   "air filter casing respray": 0.62,
+   "body kit": 0.79,
+   "bonnet respray": 1.0,
+   "braided hose respray": 0.43,
+   "brake reservior respray": 0.6,
+   "brake resovior cap respray": 0.61,
+   "brakediscs": 0.78,
+   "bumper_f": 0.38,
+   "bumper_r": 0.35,
+   "calipers": 0.74,
+   "calipers rear": 0.77,
+   "chassis frame respray": 0.58,
+   "chassis underbody respray": 0.45,
+   "diffuser": 0.29,
+   "distributor respray": 0.5,
+   "door handle respray": 0.87,
+   "engine block respray": 0.8,
+   "engine cables respray": 0.38,
+   "engine cover respray": 0.61,
+   "engine cylinder head cover respray": 0.83,
+   "engine dressings respray": 0.87,
+   "engine fan respray": 0.67,
+   "engine hoses 1 respray": 0.52,
+   "engine hoses 2 respray": 0.62,
+   "engine plastic respray": 0.59,
+   "engine pullies respray": 0.99,
+   "exhaust": 0.81,
+   "exterior front splitter respray": 0.74,
+   "exterior lip spoiler respray": 0.82,
+   "exterior rear splitter respray": 0.72,
+   "exterior roof accessories": 0.78,
+   "exterior roof accessory base": 0.48,
+   "exterior side skirt respray": 0.99,
+   "exterior side splitter respray": 0.69,
+   "exterior skirt detail respray": 0.66,
+   "front tow decorations": 0.71,
+   "fuel cap respray": 0.68,
+   "fuel tank respray": 0.6,
+   "grill detail respray": 0.83,
+   "grill respray": 0.7,
+   "induction": 0.92,
+   "induction base respray": 0.71,
+   "induction cast base respray": 0.81,
+   "intakes": 0.87,
+   "left fender": 0.61,
+   "light_tint_front": 0.96,
+   "main body stickers": 0.77,
+   "radiator housing respray": 0.72,
+   "rear diffuser respray": 0.45,
+   "respray_eng_exh_tips": 0.99,
+   "respray_ext_bumper_f": 0.14,
+   "respray_ext_bumper_r": 0.13,
+   "respray_ext_mirrors": 0.14,
+   "respray_ext_spoiler_body": 0.73,
+   "respray_ext_trim1": 0.49,
+   "respray_int_stitching": 0.95,
+   "respray_wheel_brake_caliper": 0.96,
+   "right fender": 0.61,
+   "roll cage respray": 0.73,
+   "secondary trim respray": 0.99,
+   "side windows stickers": 0.8,
+   "skirt_splitter": 0.67,
+   "splitter": 0.68,
+   "spoiler": 0.65,
+   "spoiler blade respray": 0.72,
+   "spoiler blade tips respray": 0.74,
+   "spoiler struts respray": 0.74,
+   "steering": 0.95,
+   "strutbrace bar respray": 0.46,
+   "strutbrace mount respray": 0.48,
+   "sunstrip": 0.77,
+   "tow hook": 0.73,
+   "towing": 0.67,
+   "trunk": 0.76,
+   "wash cap respray": 0.59,
+   "wash reservior respray": 0.58,
+   "windscreen front stickers": 0.79,
+   "windscreen rear stickers": 0.75
+  },
+  "drift": {
+   "accent 1 respray": 0.41,
+   "air filter casing respray": 0.35,
+   "body kit": 0.38,
+   "bonnet respray": 1.0,
+   "brake reservior respray": 0.49,
+   "brake resovior cap respray": 0.47,
+   "brakediscs": 0.83,
+   "bumper_f_canards": 0.65,
+   "bumper_r": 0.27,
+   "calipers": 0.8,
+   "calipers rear": 0.8,
+   "canard respray": 0.73,
+   "chassis frame respray": 0.51,
+   "diffuser": 0.72,
+   "distributor respray": 0.23,
+   "door handle respray": 1.0,
+   "engine block respray": 0.61,
+   "engine cables respray": 0.45,
+   "engine cover respray": 0.36,
+   "engine cylinder head cover respray": 0.64,
+   "engine dressings respray": 0.87,
+   "engine fan respray": 0.7,
+   "engine hoses 1 respray": 0.45,
+   "engine hoses 2 respray": 0.4,
+   "engine pullies respray": 1.0,
+   "exhaust": 0.83,
+   "exterior front splitter respray": 0.79,
+   "exterior rear splitter respray": 0.8,
+   "exterior roof accessories": 0.79,
+   "exterior roof accessory base": 0.53,
+   "exterior side skirt respray": 0.76,
+   "exterior side splitter respray": 0.79,
+   "exterior skirt detail respray": 0.56,
+   "exterior soft top material": 0.89,
+   "front tow decorations": 0.77,
+   "fuel cap respray": 0.61,
+   "fuel tank respray": 0.22,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "hood": 0.88,
+   "induction": 0.94,
+   "induction base respray": 0.17,
+   "induction cast base respray": 0.61,
+   "intakes": 0.84,
+   "left fender": 0.66,
+   "light_tint_front": 0.95,
+   "main body stickers": 0.79,
+   "radiator housing respray": 0.27,
+   "rear diffuser respray": 0.97,
+   "respray_eng_exh_tips": 0.98,
+   "respray_ext_bumper_f": 0.13,
+   "respray_ext_bumper_r": 0.12,
+   "respray_ext_mirrors": 0.16,
+   "respray_ext_spoiler_body": 0.91,
+   "respray_ext_trim1": 0.97,
+   "respray_int_stitching": 0.96,
+   "respray_wheel_brake_caliper": 0.96,
+   "right fender": 0.66,
+   "roll cage respray": 0.79,
+   "roof": 0.16,
+   "secondary trim respray": 1.0,
+   "side windows stickers": 0.82,
+   "skirt_splitter": 0.78,
+   "splitter": 0.69,
+   "spoiler": 0.91,
+   "spoiler blade respray": 1.0,
+   "spoiler blade tips respray": 1.0,
+   "spoiler struts respray": 1.0,
+   "steering": 0.98,
+   "sunstrip": 0.82,
+   "tow hook": 0.79,
+   "towing": 0.74,
+   "trunk": 0.79,
+   "wash cap respray": 0.46,
+   "wash reservior respray": 0.42,
+   "windscreen front stickers": 0.74,
+   "windscreen rear stickers": 0.81
+  },
+  "lowrider": {
+   "accent 1 respray": 1.0,
+   "air filter casing respray": 0.92,
+   "body kit": 0.74,
+   "bonnet respray": 1.0,
+   "braided hose respray": 0.64,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 1.0,
+   "brakediscs": 0.78,
+   "bumper_f": 0.44,
+   "bumper_r": 0.51,
+   "calipers": 0.79,
+   "calipers rear": 0.76,
+   "chassis frame respray": 0.79,
+   "chassis underbody respray": 0.61,
+   "curbfeelers": 0.78,
+   "distributor respray": 1.0,
+   "door handle respray": 0.7,
+   "engine block respray": 0.76,
+   "engine cables respray": 0.25,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 0.94,
+   "engine dressings respray": 1.0,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 0.49,
+   "engine hoses 2 respray": 0.45,
+   "engine plastic respray": 0.67,
+   "engine pullies respray": 0.97,
+   "exhaust": 0.74,
+   "exterior roof accessories": 0.82,
+   "exterior roof accessory base": 0.43,
+   "exterior side skirt respray": 0.95,
+   "exterior skirt detail respray": 0.78,
+   "exterior soft top material": 0.75,
+   "front tow decorations": 0.8,
+   "fuel cap respray": 0.61,
+   "fuel tank respray": 0.84,
+   "grill detail respray": 0.62,
+   "grill respray": 0.43,
+   "hood": 0.83,
+   "induction": 0.93,
+   "induction base respray": 1.0,
+   "induction cast base respray": 0.7,
+   "intakes": 0.86,
+   "left fender": 0.68,
+   "light_tint_front": 0.92,
+   "light_tint_rear": 0.94,
+   "main body stickers": 0.78,
+   "radiator housing respray": 1.0,
+   "respray_eng_exh_tips": 0.97,
+   "respray_ext_bumper_f": 0.2,
+   "respray_ext_bumper_r": 0.19,
+   "respray_ext_mirrors": 0.23,
+   "respray_ext_trim1": 0.85,
+   "respray_int_stitching": 0.91,
+   "respray_wheel_brake_caliper": 0.47,
+   "right fender": 0.68,
+   "secondary trim respray": 0.93,
+   "side windows stickers": 0.79,
+   "steering": 0.93,
+   "strutbrace bar respray": 1.0,
+   "strutbrace mount respray": 0.79,
+   "sunstrip": 0.69,
+   "tow hook": 0.81,
+   "trunk": 0.77,
+   "wash cap respray": 1.0,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.83,
+   "windscreen rear stickers": 0.79
+  },
+  "luxury": {
+   "accent 1 respray": 1.0,
+   "air filter casing respray": 1.0,
+   "body kit": 0.79,
+   "bonnet respray": 1.0,
+   "braided hose respray": 0.3,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 1.0,
+   "brakediscs": 0.78,
+   "bumper_f": 0.16,
+   "bumper_r": 0.26,
+   "calipers": 0.77,
+   "calipers rear": 0.81,
+   "chassis frame respray": 1.0,
+   "chassis underbody respray": 0.36,
+   "distributor respray": 1.0,
+   "door handle respray": 0.89,
+   "engine block respray": 1.0,
+   "engine cables respray": 1.0,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 1.0,
+   "engine dressings respray": 1.0,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 1.0,
+   "engine hoses 2 respray": 1.0,
+   "engine plastic respray": 0.29,
+   "engine pullies respray": 1.0,
+   "exhaust": 0.81,
+   "exterior rollbars": 0.88,
+   "exterior roof accessories": 0.82,
+   "exterior roof accessory base": 0.61,
+   "exterior side skirt respray": 0.59,
+   "exterior skirt detail respray": 0.66,
+   "fuel tank respray": 1.0,
+   "grill detail respray": 0.81,
+   "grill respray": 0.61,
+   "hood": 0.78,
+   "induction": 0.81,
+   "induction base respray": 1.0,
+   "induction cast base respray": 1.0,
+   "intakes": 0.82,
+   "left fender": 0.65,
+   "light_tint_front": 0.94,
+   "light_tint_rear": 0.93,
+   "lights_front": 0.4,
+   "main body stickers": 0.75,
+   "radiator housing respray": 1.0,
+   "respray_eng_exh_tips": 0.98,
+   "respray_ext_bedliner": 0.66,
+   "respray_ext_trim1": 0.38,
+   "respray_int_stitching": 0.78,
+   "respray_wheel_brake_caliper": 0.96,
+   "right fender": 0.65,
+   "secondary trim respray": 0.98,
+   "side steps": 0.83,
+   "side windows stickers": 0.71,
+   "sidesteps": 0.28,
+   "steering": 0.98,
+   "strutbrace bar respray": 1.0,
+   "strutbrace mount respray": 1.0,
+   "truckbed lights": 0.79,
+   "truckbed lights 2": 0.73,
+   "trunk": 0.75,
+   "wash cap respray": 1.0,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.78,
+   "windscreen rear stickers": 0.79
+  },
+  "murdered": {
+   "accent 1 respray": 1.0,
+   "air filter casing respray": 1.0,
+   "arch cover respray": 1.0,
+   "body kit": 0.48,
+   "bonnet respray": 0.3,
+   "boot respray": 1.0,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 1.0,
+   "brakediscs": 0.78,
+   "bumper_f": 0.3,
+   "bumper_f_canards": 0.64,
+   "bumper_r": 0.43,
+   "calipers": 0.75,
+   "calipers front": 0.13,
+   "calipers rear": 0.79,
+   "canard respray": 0.73,
+   "chassis frame respray": 1.0,
+   "diffuser": 0.39,
+   "distributor respray": 1.0,
+   "door handle respray": 1.0,
+   "engine block respray": 1.0,
+   "engine cables respray": 1.0,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 1.0,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 0.98,
+   "engine hoses 2 respray": 0.97,
+   "engine plastic respray": 0.12,
+   "engine pullies respray": 0.98,
+   "exhaust": 0.83,
+   "exterior front splitter respray": 0.69,
+   "exterior rear splitter respray": 0.78,
+   "exterior rollbars": 0.87,
+   "exterior roof accessories": 0.56,
+   "exterior roof accessory base": 0.17,
+   "exterior roof scoop": 0.26,
+   "exterior side skirt respray": 0.66,
+   "exterior side splitter respray": 0.73,
+   "exterior skirt detail respray": 0.8,
+   "exterior wing mirror detail respray": 1.0,
+   "front bumper trim detail respray": 1.0,
+   "front bumpers": 0.84,
+   "front tow decorations": 0.77,
+   "fuel tank respray": 0.98,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "hood": 0.83,
+   "induction": 0.93,
+   "induction base respray": 1.0,
+   "induction cast base respray": 1.0,
+   "intakes": 0.81,
+   "left fender": 0.63,
+   "light_tint_front": 0.94,
+   "light_tint_rear": 0.96,
+   "lights_front": 0.42,
+   "main body stickers": 0.79,
+   "radiator housing respray": 1.0,
+   "rear bumper trim detail respray": 1.0,
+   "rear bumpers": 0.84,
+   "rear diffuser respray": 0.74,
+   "respray_eng_exh_tips": 0.99,
+   "respray_ext_bedliner": 0.67,
+   "respray_ext_bonnet": 0.98,
+   "respray_ext_bumper_f": 0.86,
+   "respray_ext_bumper_r": 0.86,
+   "respray_ext_mirrors": 0.69,
+   "respray_ext_roof": 0.92,
+   "respray_ext_spoiler_body": 0.72,
+   "respray_ext_trim1": 0.97,
+   "respray_int_stitching": 0.95,
+   "respray_wheel_brake_caliper": 0.95,
+   "right fender": 0.63,
+   "roll cage respray": 1.0,
+   "secondary trim respray": 1.0,
+   "side steps": 0.86,
+   "side windows stickers": 0.77,
+   "skirt_splitter": 0.72,
+   "splitter": 0.53,
+   "spoiler": 0.6,
+   "spoiler blade respray": 0.66,
+   "spoiler blade tips respray": 0.69,
+   "spoiler struts respray": 0.69,
+   "steering": 0.94,
+   "strutbrace bar respray": 1.0,
+   "strutbrace mount respray": 0.26,
+   "sunstrip": 0.85,
+   "tow hook": 0.78,
+   "towhook physics prop": 0.76,
+   "towing": 0.42,
+   "truckbed lights": 0.74,
+   "truckbed lights 2": 0.8,
+   "truckbed_accessories": 0.92,
+   "trunk": 0.86,
+   "wash cap respray": 1.0,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.8,
+   "windscreen rear stickers": 0.79,
+   "wings respray": 1.0
+  },
+  "offroad": {
+   "accent 2 respray": 1.0,
+   "air filter casing respray": 1.0,
+   "bed liner material": 0.9,
+   "body kit": 0.76,
+   "bonnet respray": 1.0,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 1.0,
+   "brakediscs": 0.76,
+   "bullbars": 0.93,
+   "bullbars respray": 1.0,
+   "bumper_f": 0.83,
+   "bumper_r": 0.88,
+   "calipers": 0.81,
+   "calipers front": 0.13,
+   "calipers rear": 0.69,
+   "chassis frame respray": 1.0,
+   "door handle respray": 1.0,
+   "engine block respray": 1.0,
+   "engine cables respray": 1.0,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 1.0,
+   "engine dressings respray": 0.94,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 1.0,
+   "engine hoses 2 respray": 1.0,
+   "engine pullies respray": 1.0,
+   "exhaust": 0.91,
+   "exterior rollbars": 0.64,
+   "exterior roof accessories": 0.83,
+   "exterior roof accessory base": 0.71,
+   "front lights": 0.89,
+   "fuel cap respray": 1.0,
+   "fuel tank respray": 1.0,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "hood": 0.82,
+   "induction cast base respray": 1.0,
+   "intakes": 0.82,
+   "left fender": 0.71,
+   "light_tint_front": 0.96,
+   "main body stickers": 0.78,
+   "radiator housing respray": 1.0,
+   "respray_eng_exh_tips": 0.96,
+   "respray_ext_bedliner": 0.55,
+   "respray_ext_bumper_f": 0.11,
+   "respray_ext_bumper_r": 0.11,
+   "respray_ext_mirrors": 0.1,
+   "respray_ext_trim1": 0.95,
+   "respray_int_stitching": 0.96,
+   "respray_wheel_brake_caliper": 0.97,
+   "right fender": 0.71,
+   "secondary trim respray": 1.0,
+   "side steps": 0.73,
+   "side windows stickers": 0.74,
+   "sidesteps": 0.69,
+   "snorkel": 0.34,
+   "steering": 1.0,
+   "sunstrip": 0.72,
+   "towhook physics prop": 0.79,
+   "truckbed": 0.3,
+   "truckbed extras": 0.78,
+   "truckbed lights": 0.91,
+   "truckbed lights 2": 0.84,
+   "truckbed_accessories": 0.26,
+   "trunk": 0.8,
+   "wash cap respray": 1.0,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.79,
+   "windscreen rear stickers": 0.78
+  },
+  "rally": {
+   "accent 1 respray": 0.42,
+   "air filter casing respray": 0.45,
+   "body kit": 0.56,
+   "bonnet respray": 1.0,
+   "brake reservior respray": 0.41,
+   "brake resovior cap respray": 0.44,
+   "brakediscs": 0.76,
+   "bumper_f": 0.19,
+   "bumper_f_canards": 0.66,
+   "bumper_r": 0.28,
+   "calipers": 0.74,
+   "calipers rear": 0.7,
+   "canard respray": 0.67,
+   "chassis frame respray": 0.51,
+   "diffuser": 0.53,
+   "distributor respray": 0.22,
+   "door handle respray": 1.0,
+   "engine block respray": 0.49,
+   "engine cables respray": 0.39,
+   "engine cover respray": 0.37,
+   "engine cylinder head cover respray": 0.49,
+   "engine dressings respray": 0.83,
+   "engine fan respray": 0.73,
+   "engine hoses 1 respray": 0.39,
+   "engine hoses 2 respray": 0.35,
+   "engine pullies respray": 0.98,
+   "exhaust": 0.8,
+   "exterior front splitter respray": 0.68,
+   "exterior lip spoiler respray": 1.0,
+   "exterior rear splitter respray": 0.65,
+   "exterior roof accessories": 0.79,
+   "exterior roof accessory base": 0.52,
+   "exterior side skirt respray": 0.96,
+   "exterior side splitter respray": 0.65,
+   "exterior skirt detail respray": 0.73,
+   "exterior soft top material": 0.79,
+   "front tow decorations": 0.78,
+   "fuel cap respray": 0.71,
+   "fuel tank respray": 0.14,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "hood": 0.8,
+   "induction": 0.92,
+   "induction base respray": 0.23,
+   "induction cast base respray": 0.54,
+   "intakes": 0.85,
+   "left fender": 0.61,
+   "light_tint_front": 0.97,
+   "main body stickers": 0.85,
+   "radiator housing respray": 0.13,
+   "rear diffuser respray": 0.66,
+   "respray_eng_exh_tips": 0.95,
+   "respray_ext_bumper_f": 0.18,
+   "respray_ext_bumper_r": 0.17,
+   "respray_ext_mirrors": 0.2,
+   "respray_ext_roof": 0.12,
+   "respray_ext_spoiler_body": 0.93,
+   "respray_ext_trim1": 0.98,
+   "respray_int_stitching": 0.94,
+   "respray_wheel_brake_caliper": 0.95,
+   "right fender": 0.61,
+   "roll cage respray": 0.77,
+   "roof": 0.14,
+   "secondary trim respray": 1.0,
+   "side windows stickers": 0.8,
+   "skirt_splitter": 0.66,
+   "splitter": 0.62,
+   "spoiler": 0.85,
+   "spoiler blade respray": 1.0,
+   "spoiler blade tips respray": 1.0,
+   "spoiler struts respray": 1.0,
+   "steering": 0.98,
+   "sunstrip": 0.7,
+   "tow hook": 0.79,
+   "towing": 0.74,
+   "trunk": 0.84,
+   "wash cap respray": 0.44,
+   "wash reservior respray": 0.39,
+   "windscreen front stickers": 0.84,
+   "windscreen rear stickers": 0.77
+  },
+  "ratrod": {
+   "accent 1 respray": 0.88,
+   "air filter casing respray": 0.86,
+   "body kit": 0.78,
+   "bonnet respray": 1.0,
+   "braided hose respray": 0.56,
+   "brake reservior respray": 0.84,
+   "brake resovior cap respray": 0.81,
+   "brakediscs": 0.71,
+   "bumper_f": 0.39,
+   "bumper_r": 0.39,
+   "calipers": 0.79,
+   "calipers front": 0.13,
+   "calipers rear": 0.78,
+   "chassis frame respray": 0.36,
+   "chassis underbody respray": 0.63,
+   "curbfeelers": 0.78,
+   "distributor respray": 0.84,
+   "door handle respray": 0.91,
+   "engine block respray": 0.83,
+   "engine cables respray": 0.69,
+   "engine cover respray": 0.78,
+   "engine cylinder head cover respray": 0.8,
+   "engine dressings respray": 0.79,
+   "engine fan respray": 0.84,
+   "engine hoses 1 respray": 0.78,
+   "engine hoses 2 respray": 0.73,
+   "engine plastic respray": 0.59,
+   "engine pullies respray": 0.99,
+   "exhaust": 0.82,
+   "exterior roof accessories": 0.78,
+   "exterior roof accessory base": 0.37,
+   "exterior side skirt respray": 0.97,
+   "exterior skirt detail respray": 0.78,
+   "exterior soft top material": 0.8,
+   "front tow decorations": 0.74,
+   "fuel cap respray": 0.74,
+   "fuel tank respray": 0.82,
+   "grill detail respray": 0.92,
+   "grill respray": 0.84,
+   "hood": 0.81,
+   "induction": 0.98,
+   "induction base respray": 0.86,
+   "induction cast base respray": 0.86,
+   "intakes": 0.85,
+   "left fender": 0.63,
+   "light_tint_front": 0.95,
+   "main body stickers": 0.83,
+   "radiator housing respray": 0.84,
+   "respray_eng_exh_tips": 0.95,
+   "respray_ext_bumper_f": 0.17,
+   "respray_ext_bumper_r": 0.16,
+   "respray_ext_mirrors": 0.18,
+   "respray_ext_spoiler_body": 0.97,
+   "respray_ext_trim1": 0.63,
+   "respray_int_stitching": 0.97,
+   "respray_wheel_brake_caliper": 0.97,
+   "right fender": 0.63,
+   "roll cage respray": 0.86,
+   "secondary trim respray": 0.96,
+   "side windows stickers": 0.72,
+   "spoiler": 0.9,
+   "spoiler blade respray": 0.84,
+   "spoiler blade tips respray": 0.77,
+   "spoiler struts respray": 0.85,
+   "steering": 1.0,
+   "strutbrace bar respray": 0.72,
+   "strutbrace mount respray": 0.67,
+   "sunstrip": 0.7,
+   "tow hook": 0.83,
+   "towing": 0.53,
+   "trunk": 0.78,
+   "wash cap respray": 0.85,
+   "wash reservior respray": 0.84,
+   "windscreen front stickers": 0.82,
+   "windscreen rear stickers": 0.79
+  },
+  "retro": {
+   "accent 1 respray": 1.0,
+   "air filter casing respray": 0.85,
+   "body kit": 0.52,
+   "bonnet respray": 1.0,
+   "brake reservior respray": 1.0,
+   "brake resovior cap respray": 0.99,
+   "brakediscs": 0.8,
+   "bumper_f": 0.45,
+   "bumper_f_canards": 0.9,
+   "bumper_r": 0.51,
+   "calipers": 0.77,
+   "calipers rear": 0.85,
+   "canard respray": 0.83,
+   "chassis frame respray": 0.93,
+   "chassis underbody respray": 0.11,
+   "curbfeelers": 0.65,
+   "diffuser": 0.47,
+   "distributor respray": 0.98,
+   "door handle respray": 0.66,
+   "engine block respray": 0.47,
+   "engine cables respray": 0.39,
+   "engine cover respray": 1.0,
+   "engine cylinder head cover respray": 0.93,
+   "engine dressings respray": 0.98,
+   "engine fan respray": 0.99,
+   "engine hoses 1 respray": 0.47,
+   "engine hoses 2 respray": 0.48,
+   "engine plastic respray": 0.19,
+   "engine pullies respray": 0.97,
+   "exhaust": 0.78,
+   "exterior front splitter respray": 0.75,
+   "exterior rear splitter respray": 0.73,
+   "exterior roof accessories": 0.72,
+   "exterior roof accessory base": 0.4,
+   "exterior side skirt respray": 0.69,
+   "exterior side splitter respray": 0.69,
+   "exterior skirt detail respray": 0.65,
+   "front tow decorations": 0.84,
+   "fuel cap respray": 0.92,
+   "fuel tank respray": 0.97,
+   "grill detail respray": 0.6,
+   "grill respray": 0.41,
+   "hood": 0.68,
+   "induction": 0.94,
+   "induction base respray": 1.0,
+   "induction cast base respray": 0.99,
+   "intakes": 0.87,
+   "left fender": 0.66,
+   "light_tint_front": 0.96,
+   "light_tint_rear": 0.91,
+   "main body stickers": 0.81,
+   "radiator housing respray": 1.0,
+   "rear diffuser respray": 0.69,
+   "respray_eng_exh_tips": 0.97,
+   "respray_ext_bumper_f": 0.27,
+   "respray_ext_bumper_r": 0.27,
+   "respray_ext_mirrors": 0.26,
+   "respray_ext_spoiler_body": 0.82,
+   "respray_ext_trim1": 0.17,
+   "respray_int_stitching": 0.9,
+   "respray_wheel_brake_caliper": 0.8,
+   "right fender": 0.66,
+   "roll cage respray": 1.0,
+   "secondary trim respray": 0.98,
+   "side steps": 0.88,
+   "side windows stickers": 0.68,
+   "skirt_splitter": 0.71,
+   "splitter": 0.59,
+   "spoiler": 0.65,
+   "spoiler blade respray": 0.73,
+   "spoiler blade tips respray": 0.79,
+   "spoiler struts respray": 0.79,
+   "steering": 0.97,
+   "strutbrace bar respray": 1.0,
+   "strutbrace mount respray": 1.0,
+   "sunstrip": 0.88,
+   "tow hook": 0.78,
+   "towing": 0.48,
+   "trunk": 0.74,
+   "wash cap respray": 0.99,
+   "wash reservior respray": 1.0,
+   "windscreen front stickers": 0.81,
+   "windscreen rear stickers": 0.76
+  },
+  "showcar": {
+   "accent 1 respray": 0.48,
+   "accent 2 respray": 0.5,
+   "air filter casing respray": 0.69,
+   "body kit": 0.77,
+   "bonnet respray": 1.0,
+   "braided hose respray": 1.0,
+   "brake reservior respray": 0.45,
+   "brake resovior cap respray": 0.48,
+   "brakediscs": 0.71,
+   "bumper_f_canards": 0.67,
+   "butterfly valve respray": 1.0,
+   "calipers": 0.77,
+   "calipers rear": 0.82,
+   "canard respray": 0.38,
+   "chassis frame respray": 1.0,
+   "chassis underbody respray": 0.19,
+   "diffuser": 0.61,
+   "distributor respray": 0.19,
+   "door handle respray": 0.99,
+   "engine block respray": 1.0,
+   "engine cables respray": 0.44,
+   "engine cover respray": 0.67,
+   "engine cylinder head cover respray": 1.0,
+   "engine dressings respray": 1.0,
+   "engine fan respray": 0.66,
+   "engine hoses 1 respray": 0.38,
+   "engine hoses 2 respray": 0.28,
+   "engine plastic respray": 0.25,
+   "engine pullies respray": 1.0,
+   "exhaust": 0.85,
+   "exterior front splitter respray": 0.47,
+   "exterior lip spoiler respray": 0.29,
+   "exterior rear splitter respray": 0.46,
+   "exterior roof accessories": 0.82,
+   "exterior roof accessory base": 0.61,
+   "exterior roof scoop": 0.28,
+   "exterior side skirt respray": 0.78,
+   "exterior side splitter respray": 0.46,
+   "exterior skirt detail respray": 0.71,
+   "exterior wing mirror detail respray": 0.43,
+   "front bumpers": 0.87,
+   "front tow decorations": 0.8,
+   "fuel tank respray": 1.0,
+   "grill detail respray": 0.95,
+   "grill respray": 0.9,
+   "hood": 0.83,
+   "induction": 1.0,
+   "induction base respray": 1.0,
+   "induction cast base respray": 1.0,
+   "intakes": 0.79,
+   "left fender": 0.66,
+   "light_tint_front": 0.93,
+   "lights_front": 0.93,
+   "main body stickers": 0.84,
+   "radiator housing respray": 1.0,
+   "rear bumpers": 0.91,
+   "rear diffuser respray": 0.44,
+   "respray_eng_exh_tips": 0.96,
+   "respray_ext_bonnet": 0.39,
+   "respray_ext_mirrors": 0.41,
+   "respray_ext_roof": 0.41,
+   "respray_ext_spoiler_body": 0.61,
+   "respray_ext_trim1": 0.97,
+   "respray_int_stitching": 0.97,
+   "respray_wheel_brake_caliper": 0.58,
+   "right fender": 0.66,
+   "roll cage respray": 0.73,
+   "secondary trim respray": 1.0,
+   "side windows stickers": 0.73,
+   "skirt_splitter": 0.74,
+   "splitter": 0.75,
+   "spoiler": 0.72,
+   "spoiler blade respray": 0.61,
+   "spoiler blade tips respray": 0.39,
+   "spoiler struts respray": 0.74,
+   "steering": 1.0,
+   "strutbrace bar respray": 0.17,
+   "strutbrace mount respray": 0.13,
+   "sunstrip": 0.85,
+   "tow hook": 0.76,
+   "towing": 0.73,
+   "trunk": 0.85,
+   "wash cap respray": 0.46,
+   "wash reservior respray": 0.44,
+   "windscreen front stickers": 0.76,
+   "windscreen rear stickers": 0.79
+  },
+  "street": {
+   "accent 1 respray": 0.53,
+   "accent 2 respray": 0.47,
+   "air filter casing respray": 0.48,
+   "body kit": 0.45,
+   "bonnet respray": 1.0,
+   "brake reservior respray": 0.3,
+   "brake resovior cap respray": 0.34,
+   "brakediscs": 0.74,
+   "bumper_f": 0.24,
+   "bumper_f_canards": 0.2,
+   "bumper_r": 0.38,
+   "calipers": 0.8,
+   "calipers rear": 0.74,
+   "canard respray": 0.23,
+   "chassis frame respray": 1.0,
+   "diffuser": 0.21,
+   "distributor respray": 0.1,
+   "door handle respray": 1.0,
+   "engine block respray": 0.63,
+   "engine cables respray": 0.54,
+   "engine cover respray": 0.52,
+   "engine cylinder head cover respray": 0.73,
+   "engine dressings respray": 0.89,
+   "engine fan respray": 1.0,
+   "engine hoses 1 respray": 0.66,
+   "engine hoses 2 respray": 0.47,
+   "engine pullies respray": 0.98,
+   "exhaust": 0.82,
+   "exterior front splitter respray": 0.33,
+   "exterior lip spoiler respray": 0.6,
+   "exterior rear splitter respray": 0.31,
+   "exterior roof accessories": 0.79,
+   "exterior roof accessory base": 0.59,
+   "exterior side skirt respray": 0.31,
+   "exterior side splitter respray": 0.3,
+   "exterior skirt detail respray": 0.3,
+   "front bumpers": 0.88,
+   "fuel cap respray": 1.0,
+   "fuel tank respray": 0.14,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "hood": 0.86,
+   "induction": 0.86,
+   "induction base respray": 0.16,
+   "induction cast base respray": 0.65,
+   "intakes": 0.84,
+   "left fender": 0.65,
+   "light_tint_front": 0.96,
+   "light_tint_rear": 0.96,
+   "main body stickers": 0.77,
+   "radiator housing respray": 0.14,
+   "rear bumpers": 0.87,
+   "rear diffuser respray": 0.26,
+   "respray_eng_exh_tips": 0.96,
+   "respray_ext_bumper_f": 0.2,
+   "respray_ext_bumper_r": 0.19,
+   "respray_ext_mirrors": 0.23,
+   "respray_ext_spoiler_body": 0.51,
+   "respray_ext_trim1": 0.95,
+   "respray_int_stitching": 0.94,
+   "respray_wheel_brake_caliper": 0.98,
+   "right fender": 0.65,
+   "secondary trim respray": 1.0,
+   "side windows stickers": 0.82,
+   "skirt_splitter": 0.12,
+   "splitter": 0.29,
+   "spoiler": 0.49,
+   "spoiler blade respray": 0.56,
+   "spoiler blade tips respray": 0.55,
+   "spoiler struts respray": 0.55,
+   "steering": 1.0,
+   "sunstrip": 0.81,
+   "trunk": 0.75,
+   "wash cap respray": 0.55,
+   "wash reservior respray": 0.36,
+   "windscreen front stickers": 0.8,
+   "windscreen rear stickers": 0.83
+  },
+  "track": {
+   "accent 1 respray": 0.86,
+   "accent 2 respray": 0.63,
+   "air filter casing respray": 0.95,
+   "all doors respray": 0.69,
+   "body kit": 0.56,
+   "bonnet respray": 1.0,
+   "boot respray": 0.69,
+   "brake reservior respray": 0.58,
+   "brake resovior cap respray": 0.8,
+   "brakediscs": 0.74,
+   "bumper_f": 0.17,
+   "bumper_f_canards": 0.64,
+   "bumper_r": 0.26,
+   "calipers": 0.76,
+   "calipers rear": 0.77,
+   "canard respray": 0.7,
+   "chassis frame respray": 0.83,
+   "chassis underbody respray": 0.69,
+   "diffuser": 0.7,
+   "distributor respray": 0.13,
+   "door handle respray": 1.0,
+   "engine block respray": 0.52,
+   "engine cables respray": 0.41,
+   "engine cover respray": 0.78,
+   "engine cylinder head cover respray": 0.51,
+   "engine dressings respray": 0.86,
+   "engine fan respray": 0.93,
+   "engine hoses 1 respray": 0.44,
+   "engine hoses 2 respray": 0.42,
+   "engine plastic respray": 0.71,
+   "engine pullies respray": 0.98,
+   "exhaust": 0.8,
+   "exterior front splitter respray": 1.0,
+   "exterior lip spoiler respray": 0.69,
+   "exterior rear splitter respray": 1.0,
+   "exterior roof accessories": 0.27,
+   "exterior roof accessory base": 0.21,
+   "exterior roof scoop": 0.78,
+   "exterior side skirt respray": 0.98,
+   "exterior side splitter respray": 1.0,
+   "exterior skirt detail respray": 0.92,
+   "exterior soft top material": 0.73,
+   "exterior wing mirror detail respray": 1.0,
+   "front bumper trim detail respray": 0.68,
+   "front bumpers": 0.19,
+   "front tow decorations": 0.83,
+   "fuel cap respray": 1.0,
+   "fuel tank respray": 0.12,
+   "grill detail respray": 1.0,
+   "grill respray": 1.0,
+   "induction": 1.0,
+   "induction cast base respray": 0.4,
+   "intakes": 0.8,
+   "left fender": 0.74,
+   "light_tint_front": 0.98,
+   "main body stickers": 0.73,
+   "radiator housing respray": 0.12,
+   "rear bumper trim detail respray": 0.68,
+   "rear bumpers": 0.12,
+   "rear diffuser respray": 0.99,
+   "respray_eng_exh_tips": 0.94,
+   "respray_ext_bonnet": 0.87,
+   "respray_ext_bumper_f": 0.66,
+   "respray_ext_bumper_r": 0.65,
+   "respray_ext_mirrors": 0.78,
+   "respray_ext_roof": 0.84,
+   "respray_ext_spoiler_body": 0.62,
+   "respray_ext_trim1": 0.92,
+   "respray_int_stitching": 0.93,
+   "respray_wheel_brake_caliper": 0.98,
+   "right fender": 0.74,
+   "roll cage respray": 0.69,
+   "secondary trim respray": 0.7,
+   "side windows stickers": 0.8,
+   "skirt_splitter": 0.98,
+   "splitter": 0.93,
+   "spoiler": 0.78,
+   "spoiler blade respray": 1.0,
+   "spoiler blade tips respray": 1.0,
+   "spoiler struts respray": 1.0,
+   "steering": 1.0,
+   "strutbrace bar respray": 0.65,
+   "sunstrip": 0.86,
+   "tow hook": 0.83,
+   "towing": 0.71,
+   "trunk": 0.78,
+   "wash cap respray": 0.79,
+   "wash reservior respray": 0.81,
+   "windscreen front stickers": 0.81,
+   "windscreen rear stickers": 0.81,
+   "wings respray": 0.68
+  }
+ }
+}

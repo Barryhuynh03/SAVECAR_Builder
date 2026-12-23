@@ -1,0 +1,101 @@
+--- viewer3d.js
++++ viewer3d.js
+@@ -2290,14 +2290,36 @@
+       return inv[asset];
+     };
+-    // the livery (the first decal of the record's livery picks): its texture over the paint of the zones it lists
+-    const dec = (look.decals || []).find(x => x?.asset && Array.isArray(x.layout));
++    // Keep the first selected design. A body livery may supply two
++    // textures with the same placement and explicit lower/upper keys.
++    const decals = (look.decals || []).filter(x => x?.asset && Array.isArray(x.layout));
++    let dec = decals[0], lower = null;
++    const pair = dec?.group === 'livery.liveries.body_livery' && /^(\d+)\.(lower|upper)$/.exec(dec.key);
++    if (pair) {
++      const layers = decals.filter(x => x.group === dec.group && x.from === dec.from
++        && (x.key === pair[1] + '.lower' || x.key === pair[1] + '.upper'));
++      if (layers.length === 2 && layers[0].key !== layers[1].key && layers[0].asset !== layers[1].asset
++          && JSON.stringify(layers[0].layout) === JSON.stringify(layers[1].layout)) {
++        lower = layers.find(x => x.key.endsWith('.lower'));
++        dec = layers.find(x => x.key.endsWith('.upper'));
++      }
++    }
+     const decZones = new Set(dec ? dec.layout[6] || [] : []);
+-    if (dec && this.mmDecUrl !== dec.asset) {
+-      this.mmDecUrl = dec.asset;
+-      this.mmDecTex?.dispose();
+-      this.mmDecTex = new THREE.TextureLoader().load('mm-hq/' + dec.asset, () => this.render());
+-      this.mmDecTex.flipY = false;
+-      this.mmDecTex.colorSpace = THREE.SRGBColorSpace;
+-    }
++    const decalTexture = (old, url, next) => {
++      if (url === next) return old;
++      old?.dispose();
++      if (!next) return null;
++      const tex = new THREE.TextureLoader().load('mm-hq/' + next, () => this.render());
++      tex.flipY = false;
++      tex.colorSpace = THREE.SRGBColorSpace;
++      return tex;
++    };
++    this.mmDecTex = decalTexture(this.mmDecTex, this.mmDecUrl, dec?.asset);
++    this.mmDecUrl = dec?.asset;
++    this.mmDecLowerTex = decalTexture(this.mmDecLowerTex, this.mmDecLowerUrl, lower?.asset);
++    this.mmDecLowerUrl = lower?.asset;
++    // Body zones can also occur on lamps. Keep the lamp film and light
++    // colours independent of the body artwork, even on a multi-material mesh.
++    const skipBodyArt = m => dec?.group === 'livery.liveries.body_livery'
++      && /^(?:lamp_lens|light_head|light_tail|light_indicator)$/.test(matName(m));
+     const decXf = dec ? [Number(dec.layout[1]) || 1, Number(dec.layout[2]) || 1, Number(dec.layout[3]) || 0, Number(dec.layout[4]) || 0] : [1, 1, 0, 0];
+     car.traverse(o => {
+@@ -2343,5 +2365,5 @@
+           const zi = Math.round((zw ? z.getW(i) : z.getZ(i)) * 255), region = zones[zi];
+           key = region ? look.regions[region] ?? null : meshKey;
+-          if (role === 'body' && decZones.has(zi)) decw[i] = 1;
++          if (role === 'body' && decZones.has(zi) && !mats.every(skipBodyArt)) decw[i] = 1;
+         }
+         if (key == null) key = layerOf(m) || meshLayer;
+@@ -2371,7 +2393,8 @@
+         m.vertexColors = true;
+         m.color?.setRGB(1, 1, 1);
+-        const U = m.userData.mmU ||= {mmDecTex: {value: null}, mmDecOn: {value: 0}, mmDecXf: {value: new THREE.Vector4(1, 1, 0, 0)}};
++        const U = m.userData.mmU ||= {mmDecTex: {value: null}, mmDecLower: {value: null}, mmDecOn: {value: 0}, mmDecXf: {value: new THREE.Vector4(1, 1, 0, 0)}};
+         U.mmDecTex.value = dec ? this.mmDecTex : null;
+-        U.mmDecOn.value = dec && uvd ? 1 : 0;
++        U.mmDecLower.value = lower ? this.mmDecLowerTex : null;
++        U.mmDecOn.value = dec && uvd && !skipBodyArt(m) ? (lower ? 2 : 1) : 0;
+         U.mmDecXf.value.set(...decXf);
+         if (!m.userData.mmFinPatched) {
+@@ -2382,6 +2405,11 @@
+             sh.vertexShader = 'attribute vec3 mmFin;\nattribute vec4 mmFx;\nattribute vec3 mmSpec;\nattribute float mmDec;\nattribute vec2 mmUv;\nvarying vec4 vMmFx;\nvarying vec3 vMmSpec;\nvarying vec3 vMmFin;\nvarying float vMmDec;\nvarying vec2 vMmUv;\nvarying vec3 vMmPos;\nvarying vec3 vMmNrm;\n'
+               + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMmFin = mmFin; vMmFx = mmFx; vMmSpec = mmSpec; vMmDec = mmDec; vMmUv = mmUv; vMmPos = position; vMmNrm = normal;');
+-            sh.fragmentShader = 'varying vec3 vMmFin;\nvarying vec4 vMmFx;\nvarying vec3 vMmSpec;\nvarying float vMmDec;\nvarying vec2 vMmUv;\nvarying vec3 vMmPos;\nvarying vec3 vMmNrm;\nuniform sampler2D mmDecTex;\nuniform float mmDecOn;\nuniform vec4 mmDecXf;\nfloat mmCarb = -1.0;\n' + sh.fragmentShader
+-              .replace('#include <color_fragment>', '#include <color_fragment>\nif (mmDecOn > 0.5 && vMmDec > 0.5) { vec4 dl = texture2D(mmDecTex, vMmUv * mmDecXf.xy + mmDecXf.zw); diffuseColor.rgb = mix(diffuseColor.rgb, dl.rgb, dl.a); }\n' + MM_CARBON)
++            sh.fragmentShader = 'varying vec3 vMmFin;\nvarying vec4 vMmFx;\nvarying vec3 vMmSpec;\nvarying float vMmDec;\nvarying vec2 vMmUv;\nvarying vec3 vMmPos;\nvarying vec3 vMmNrm;\nuniform sampler2D mmDecTex;\nuniform sampler2D mmDecLower;\nuniform float mmDecOn;\nuniform vec4 mmDecXf;\nfloat mmCarb = -1.0;\n' + sh.fragmentShader
++              // Carbon supplies the base colour. Composite the livery over
++              // that weave, leaving it visible through the transparent areas.
++              .replace('#include <color_fragment>', '#include <color_fragment>\n' + MM_CARBON
++                + '\nif (mmDecOn > 0.5 && vMmDec > 0.5) {\n'
++                + 'if (mmDecOn > 1.5) { vec4 base = texture2D(mmDecLower, vMmUv * mmDecXf.xy + mmDecXf.zw); diffuseColor.rgb = mix(diffuseColor.rgb, base.rgb, base.a); }\n'
++                + 'vec4 dl = texture2D(mmDecTex, vMmUv * mmDecXf.xy + mmDecXf.zw); diffuseColor.rgb = mix(diffuseColor.rgb, dl.rgb, dl.a); }\n')
+               .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vMmFin.x >= 0.0) roughnessFactor = vMmFin.x;\nif (mmCarb >= 0.0) roughnessFactor = clamp(roughnessFactor + (0.4 - mmCarb) * 0.14, 0.05, 1.0);')
+               .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vMmFin.y >= 0.0) metalnessFactor = vMmFin.y;')
+@@ -2389,5 +2417,5 @@
+               .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + MM_COAT);
+           };
+-          m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|mm-fin6';
++          m.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|mm-fin8';
+           m.userData.mmFinPatched = true;
+         }
+@@ -2396,4 +2424,7 @@
+     });
+     this.mmTints();
++    // A refreshed look rebuilds material colours. Restore this car's showroom
++    // level, including zero, on panes left free by the saved film.
++    if (this.vehicle.windowTint != null) this.setWindowTint(this.vehicle.windowTint, false);
+     this.mmSurf();
+     this.mmPrints();
+@@ -3461,4 +3492,5 @@
+     for (const c of [...this.floor.children]) { this.floor.remove(c); c.geometry?.dispose(); c.material?.dispose(); }
+     this.shadowTex?.dispose(); this.fadeTex?.dispose();
++    this.mmDecTex?.dispose(); this.mmDecLowerTex?.dispose();
+     for (const t of this.mmPrTex?.values() || []) t?.dispose();   // EXPCODES' FORK: the print pictures (mmPrTexOf)
+     super.dispose();

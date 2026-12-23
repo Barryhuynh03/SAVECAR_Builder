@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SAVECAR_builder - Copyright (C) 2026 Barryhuynh03 - GNU GPL v3 with the additional terms in NOTICE; see LICENSE. -->
+<meta name="author" content="Barryhuynh03">
+<title>SAVECAR_builder v{{VERSION}}</title>
+<script type="importmap">{"imports": {"three": "/sg/vendor/three/build/three.module.min.js", "three/addons/": "/sg/vendor/three/examples/jsm/"}}</script>
+<style>
+  :root{
+    --bg:#101215; --panel:#17191e; --raise:#1f2228; --hover:#272b32; --line:#2c3038; --line2:#454b57;
+    --text:#f1f2f4; --sub:#b3b8c2; --mute:#8b919d;
+    --accent:#ff6a3d; --on-accent:#1b0a03; --accent-soft:rgba(255,106,61,.13);
+    --ok:#5fd39a; --warn:#f0bd62; --err:#ff8080;
+  }
+  *{box-sizing:border-box}
+  a{color:#ff9a78} a:hover{color:var(--text)}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14.5px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
+  *{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  input,select,button,summary{font:inherit;color:inherit}
+  button,summary,select{cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  [hidden]{display:none!important}
+  input[type=text],input[type=number],select{width:100%;min-width:0;height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+  textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:13px/1.45 Consolas,ui-monospace,monospace;resize:vertical;overflow-wrap:anywhere}
+  input::placeholder{color:var(--mute)}
+  select option{background:var(--panel)}
+  code{font-family:Consolas,ui-monospace,monospace;font-size:.92em}
+  h2,h3,p{margin:0}
+  .mute{color:var(--mute);font-size:13px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--raise);font-weight:600;white-space:nowrap}
+  .btn:hover:not(:disabled){background:var(--hover);border-color:var(--line2)}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.main:hover:not(:disabled){background:#ff8058;border-color:#ff8058}
+  .btn.quiet{background:none;border-color:transparent;color:var(--sub)}
+  .btn.small{height:30px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.42;cursor:default}
+  .btn.on{border-color:var(--accent);background:var(--accent-soft)}
+  .grow{flex:1;min-width:0}
+  .row{display:flex;gap:8px;align-items:center}
+
+  .app{display:grid;grid-template:52px minmax(0,1fr)/264px minmax(0,1fr) 432px;grid-template-areas:"top top top" "cars stage side";height:100vh}
+  .app.nocars{grid-template-columns:0 minmax(0,1fr) 432px}
+  .app.nocars .cars{visibility:hidden}
+  header{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;font-size:15.5px}
+  .brand small{color:var(--mute);font-weight:400;margin-left:5px}
+
+  .cars{grid-area:cars;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .cars-top{padding:12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+  .check{display:flex;gap:7px;align-items:center;color:var(--sub);font-size:13px;cursor:pointer}
+  .check input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+  .list{overflow-y:auto;flex:1;padding:0 8px 16px}
+  .cls{position:sticky;top:0;background:var(--bg);color:var(--mute);font-size:12.5px;padding:12px 8px 5px}
+  .car{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:7px 8px;border-radius:7px}
+  .car span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .car:hover{background:var(--raise)}
+  .car.sel{background:var(--accent-soft);font-weight:600}
+  .car.no span:first-child{color:var(--mute)}
+  .tag{font-size:11.5px;color:var(--mute);white-space:nowrap}
+
+  .stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;background:radial-gradient(ellipse at 50% 42%,#2b2f37 0,#17191e 58%,#101215 100%)}
+  #stageCanvas{width:100%;height:100%}
+  .stage-title{position:absolute;left:18px;top:14px;right:18px;pointer-events:none;z-index:5}
+  .stage-title h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  #cfgBtn{pointer-events:auto;margin-top:8px} #cfgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .cfg{display:grid;gap:0;padding:0;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;align-content:start} .cfg:hover{border-color:var(--line2);background:var(--raise)} .cfg.on{border-color:var(--accent)}
+  .cfg img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--raise)} .cfg span{padding:8px 10px;display:grid;gap:2px;overflow-wrap:anywhere} .cfg b{font-weight:600;font-size:14px} .cfg small{color:var(--mute)}
+  .stage-title .notes button{pointer-events:auto;margin-left:4px}
+  .stage-title .notes{margin-top:6px;max-width:440px;display:grid;gap:4px;font-size:13px;color:var(--warn)}
+  .stage-foot{position:absolute;left:14px;right:14px;bottom:12px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:end;pointer-events:none}
+  .stage-foot>*{pointer-events:auto}
+  #stageStatus{font-size:13px;color:var(--sub);cursor:pointer;max-height:200px;overflow:auto;padding:6px 4px}
+  .cams{display:flex;gap:2px;align-items:center;padding:4px;border-radius:10px;background:rgba(16,18,21,.86);border:1px solid var(--line)}
+  .cams .btn{background:none;border-color:transparent}
+  .cams .btn:hover{background:var(--hover)}
+  .cams .btn.on{background:var(--accent-soft);color:var(--text)}
+  .cams label{display:flex;align-items:center;gap:6px;padding:0 6px;font-size:13px;color:var(--sub);border-left:1px solid var(--line);margin-left:4px}
+  .cams input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+  .cams select{width:auto;height:28px;font-size:13px;padding:0 6px}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:4;pointer-events:none}
+  .empty.hidden{display:none}
+  .empty>div{pointer-events:auto;max-width:min(560px,100%);text-align:center;display:grid;gap:10px;justify-items:center}
+  .pic{margin:0;display:grid;gap:5px} .pic img{display:block;width:min(560px,70vw,100%);aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line)} .pic figcaption{font-size:12px;color:var(--mute)} .pic a{color:inherit}
+  .peek .msg:has(.pic){padding:0} .peek .msg .pic,.peek .msg .pic img{width:100%;height:200px;border:0;border-radius:0}
+  .pic.whole img{object-fit:contain!important;background:var(--raise)}
+  .empty h3{font-size:19px} .empty p{color:var(--sub)}
+
+  .side{grid-area:side;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line)}
+  .tabs button{border:0;background:none;padding:9px 9px;white-space:nowrap;color:var(--sub);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button:hover{color:var(--text)}
+  .tabs button.on{color:var(--text);border-color:var(--accent)}
+  .pane{display:none;flex:1;min-height:0}
+  .pane.on{display:flex}
+  .scroll{flex:1;overflow-y:auto;min-width:0;padding:14px}
+
+  html:not([lang=zh-CN]):not([lang=vi]) .rail{width:92px}
+  .rail{width:78px;flex:none;border-right:1px solid var(--line);overflow-y:auto;padding:6px}
+  .rail button{position:relative;width:100%;border:0;background:none;border-radius:8px;padding:8px 2px 7px;display:grid;justify-items:center;gap:3px;color:var(--sub);font-size:12px;line-height:1.2}
+  .rail svg{width:20px;height:20px}
+  .rail button:hover{background:var(--raise);color:var(--text)}
+  .rail button.on{background:var(--accent-soft);color:var(--text)} .rail button.on svg{color:var(--accent)}
+  .rail button.none{opacity:.38}
+  .rail b{position:absolute;top:4px;right:8px;min-width:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:11px;line-height:17px}
+  .parts{flex:1;display:flex;flex-direction:column;min-width:0}
+  .parts-top{padding:10px 12px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+  #partList{flex:1;overflow-y:auto;padding:0 0 20px}
+  details>summary{list-style:none;display:flex;align-items:center;gap:8px;user-select:none}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::before{content:"";width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);flex:none}
+  details[open]>summary::before{transform:rotate(45deg) translate(-1px,-1px)}
+  .sec>summary{position:sticky;top:0;z-index:2;background:var(--panel);padding:11px 14px 8px;font-weight:600;color:var(--sub)}
+  .sec>summary:hover{color:var(--text)}
+  .sec .n{color:var(--mute);font-weight:400;font-size:13px}
+  .sec .chg{margin-left:auto;color:var(--accent);font-size:13px}
+  .part{border-top:1px solid var(--line);margin:0 14px}
+  .sec>.part:first-of-type{border-top-color:transparent}
+  .part-h{display:flex;align-items:center;margin:0 -8px}
+  .part-b{flex:1;min-width:0;border:0;background:none;text-align:left;padding:8px;border-radius:7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+  .part-b:hover{background:var(--raise)}
+  .part-b .t{font-weight:500}
+  .part-b .v{grid-column:1/-1;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .part.set .v{color:var(--accent)}
+  .part .x{display:none;border:0;background:none;color:var(--mute);width:30px;height:30px;border-radius:7px;font-size:17px}
+  .part .x:hover{background:var(--raise);color:var(--text)}
+  .part.set .x{display:block}
+  .pick{padding:2px 0 12px;display:grid;gap:6px}
+  .kinds{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px} .kinds button{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 10px;font-size:13px;color:var(--sub);white-space:nowrap} .kinds button:hover{background:var(--raise)} .kinds button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text);font-weight:600} .kinds small{color:var(--mute);font-weight:400}
+  .opts{max-height:min(320px,42vh);overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px}
+  .opts button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 9px;font-size:14px}
+  .opts button span{flex:1;overflow-wrap:anywhere}
+  .opts button:hover{background:var(--raise)}
+  .opts button.on{background:var(--accent-soft);font-weight:600}
+  .opts small{color:var(--mute);font-weight:400}
+
+  .part .hold{display:none;border:0;background:none;color:var(--mute);height:30px;padding:0 8px;border-radius:7px;font-size:12.5px}
+  .part .hold:hover{background:var(--raise);color:var(--text)} .part.set .hold{display:block} .part .hold.on{color:var(--accent);font-weight:600}
+  .opts h4{margin:0;padding:9px 9px 4px;font-size:12.5px;font-weight:600;color:var(--mute)}
+  .opts small{white-space:nowrap}
+  .opts .fav{flex:none;color:var(--line2);padding:0 2px;font-size:15px;line-height:1.35} .opts .fav:hover,.opts .fav.on{color:var(--warn)}
+  .opts.tall{max-height:none;border:0;background:none;padding:0}
+  .peek{position:absolute;top:12px;right:12px;width:min(300px,42%);z-index:8;border:1px solid var(--line2);border-radius:10px;background:var(--panel);overflow:hidden}
+  .peek .view{position:relative;height:200px;background:var(--raise)} .peek .view>div{position:absolute;inset:0}
+  .peek .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--sub);font-size:13px;pointer-events:none}
+  .peek .cap{padding:8px 11px;display:grid;gap:2px} .peek b{font-weight:600;overflow-wrap:anywhere} .peek .check{padding:0 11px 9px}
+  .hit{position:absolute;z-index:9;width:min(280px,calc(100% - 24px));padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);display:grid;gap:3px;font-size:13px;color:var(--sub)} .hit[hidden]{display:none}
+  .hit b{font-size:15px;font-weight:600;color:var(--text);overflow-wrap:anywhere;padding-right:24px} .hit .now{color:var(--accent);overflow-wrap:anywhere} .hit code{font-size:12px;overflow-wrap:anywhere}
+  .hit .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px} .hit .shut{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mute);width:28px;height:28px;border-radius:7px;font-size:17px} .hit .shut:hover{background:var(--raise);color:var(--text)}
+  .block{margin-bottom:22px;display:grid;gap:9px}
+  .block>h3{font-size:15px;font-weight:600}
+  .styles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .styles button{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 10px;text-align:left;display:flex;justify-content:space-between;gap:6px;align-items:center;font-weight:500}
+  .styles button:hover{background:var(--raise);border-color:var(--line2)}
+  .styles button.on{border-color:var(--accent);background:var(--accent-soft)}
+  .styles small{font-size:12px;color:var(--ok);font-weight:400} .styles .odd{color:var(--mute)} .styles .odd small{color:var(--mute)}
+  .field{display:grid;gap:4px;color:var(--sub);font-size:13px} .field>*{color:var(--text);font-size:14.5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .more>summary{color:var(--sub);padding:4px 0} .more[open]>summary{margin-bottom:9px}
+  .more>div{display:grid;gap:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .note{font-size:13px;color:var(--sub)} .note.warn{color:var(--warn)}
+  .item{border-top:1px solid var(--line);padding:11px 0;display:grid;gap:7px}
+  .item b{font-weight:600}
+  .code{font-family:Consolas,ui-monospace,monospace;font-size:12.5px;overflow-wrap:anywhere;color:var(--sub);max-height:60px;overflow-y:auto}
+  .code.err{color:var(--err)}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px} .facts dt{color:var(--mute)} .facts dd{margin:0;overflow-wrap:anywhere}
+
+  .foot{border-top:1px solid var(--line);padding:11px 14px;display:grid;gap:9px}
+  .foot #out:empty{display:none}
+  #plate{width:128px;flex:none;text-transform:uppercase;font-family:Consolas,ui-monospace,monospace;letter-spacing:.12em}
+
+  #plate::placeholder{font-family:"Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none}
+  dialog{border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--text);padding:0;width:min(680px,calc(100vw - 32px));max-height:86vh}
+  dialog[open]{display:flex;flex-direction:column}
+  dialog::backdrop{background:rgba(0,0,0,.62)}
+  dialog header{display:flex;height:auto;padding:13px 18px;justify-content:space-between}
+  dialog h2{font-size:17px}
+  dialog .scroll{padding:16px 18px;display:grid;gap:11px;align-content:start}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s;z-index:99}
+  #toast.on{opacity:1}
+  .foot{min-width:0}
+  @media (max-width:1180px){.app{grid-template-columns:218px minmax(0,1fr) 388px}.app.nocars{grid-template-columns:0 minmax(0,1fr) 388px}}
+  @media (max-width:900px){
+    html,body{overflow:auto}
+    .app,.app.nocars{display:block;height:auto}
+    header{height:52px} .cars{height:250px;border-right:0;border-bottom:1px solid var(--line)} .app.nocars .cars{display:none}
+    .stage{height:46vh;min-height:300px} .side{border-left:0} .side .pane.on{height:72vh} .foot{position:sticky;bottom:0;background:var(--panel);z-index:8}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+  <button class="btn quiet small" id="toggleSidebar" aria-pressed="true">☰ Danh sách xe</button>
+  <div class="brand">SAVECAR_builder<small>{{VERSION}}</small><small lang="en">by <a href="https://github.com/Barryhuynh03/SAVECAR_Builder" target="_blank" rel="noopener">Barryhuynh03</a></small></div>
+  <span class="grow"></span>
+  <select id="lang" aria-label="Ngôn ngữ" style="width:auto;height:30px;font-size:13px"></select>
+  <button class="btn small" id="openCode">Nhập mã</button>
+  <button class="btn small" id="openImport3D">File 3D</button>
+</header>
+
+<aside class="cars" aria-label="Danh sách xe">
+  <div class="cars-top">
+    <input id="q" type="text" placeholder="Tìm xe" aria-label="Tìm xe">
+    <select id="clsSel" aria-label="Loại xe"></select>
+    <div class="row" style="gap:14px">
+      <label class="check"><input id="onlyOk" type="checkbox" checked> Tạo được mã</label>
+      <label class="check"><input id="only3d" type="checkbox"> Có 3D</label>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+</aside>
+
+<main class="stage">
+  <div id="stageCanvas"></div>
+  <div class="stage-title"><h2 id="carName"></h2><div class="mute" id="carSub"></div><button class="btn small" id="cfgBtn" hidden></button><div class="notes" id="carNotes"></div></div>
+  <div class="empty" id="stageEmpty"><div id="emptyCard"><h3>Chọn một chiếc xe để bắt đầu</h3><p>Chọn xe ở danh sách bên trái, độ ở cột bên phải, rồi bấm Tạo mã để đưa vào Save Garage.</p></div></div>
+  <div class="peek" id="peek" hidden>
+    <div class="view"><div id="peekView"></div><div class="msg" id="peekMsg"></div></div>
+    <div class="cap"><b id="peekName"></b><span class="mute" id="peekFrom"></span></div>
+    <label class="check" id="peekTry"><input id="tryOn" type="checkbox"> Xem luôn trên xe khi trỏ vào</label>
+  </div>
+  <div class="hit" id="hit" role="dialog" aria-label="Món đang chọn" hidden></div>
+  <div class="stage-foot">
+    <div id="stageStatus" title="Bấm để xem chi tiết"></div>
+    <div class="cams" id="cams" hidden>
+      <button class="btn small" data-cam="front34">Trước</button>
+      <button class="btn small" data-cam="side">Ngang</button>
+      <button class="btn small" data-cam="rear34">Sau</button>
+      <button class="btn small" data-cam="top">Trên</button>
+      <button class="btn small" id="btnRot">Xoay</button>
+      <button class="btn small" id="btnHidden" hidden></button>
+      <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
+        <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
+    </div>
+  </div>
+</main>
+
+<aside class="side" aria-label="Độ xe">
+  <div class="tabs" id="inspTabs">
+    <button class="on" data-tab="tune">Từng món</button>
+    <button data-tab="random">Phong cách</button>
+    <button data-tab="merge">Mượn đồ</button>
+    <button data-tab="saved">Đã lưu</button>
+  </div>
+
+  <div class="pane on" id="pane-tune">
+    <nav class="rail" id="rail" aria-label="Nhóm phụ tùng"></nav>
+    <div class="parts">
+      <div class="parts-top">
+        <input id="partSearch" type="text" placeholder="Tìm món độ, ví dụ: mâm, cánh gió" aria-label="Tìm món độ">
+        <label class="check"><input id="onlyChg" type="checkbox"> <span id="cnt">Chỉ món đã đổi (0)</span></label>
+      </div>
+      <div id="partList"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-random"><div class="scroll">
+    <section class="block">
+      <h3>Độ theo phong cách</h3>
+      <div class="styles" id="styleGrid"></div>
+      <p class="note" id="rStyleDesc"></p>
+      <label class="field" id="rKindBox">Kiểu<select id="rKind"></select></label>
+      <label class="field">Mượn đồ xe khác<select id="rBorrow"><option value="none">Không mượn</option><option value="few" selected>Ít: tối đa 4 món</option><option value="more">Nhiều: tối đa 8 món</option></select></label>
+      <label class="field">Theo xe mẫu<select id="rLearn"><option value="1" selected>Có, theo xe đã học</option><option value="">Không</option></select></label>
+      <details class="more"><summary>Tùy chọn thêm</summary><div>
+        <label class="field">Tông màu<select id="rTheme"></select></label>
+        <label class="field">Pha thêm phong cách<select id="rMix"></select></label>
+        <div class="two">
+          <label class="field">Mức độ<select id="rMode"><option value="safe">Nhẹ: chỉ Mod Shop</option><option value="full" selected>Đầy đủ</option><option value="wild">Tối đa</option></select></label>
+          <label class="field">Số lặp lại (seed)<input id="rSeed" type="text" placeholder="Để trống"></label>
+        </div>
+      </div></details>
+      <button class="btn main" id="doRand" disabled>Độ xe này</button>
+      <div id="randInfo" style="display:grid;gap:4px"></div>
+    </section>
+    <details class="more" id="sugBox"><summary>Gợi ý món mượn hợp xe</summary><div><p class="note" id="sugNote" aria-live="polite"></p><div class="opts tall" id="sugList"></div></div></details>
+    <details class="more" id="exBox"><summary>Xe mẫu đã học</summary><div>
+      <p class="note">Dán mã SGV của xe trông đẹp, tool sẽ độ theo dáng gầm, mâm và món của nó. Mã và biển số không được lưu.</p>
+      <label class="field">Mã xe<textarea id="exText" rows="3" spellcheck="false" placeholder="SGV2-..."></textarea></label>
+      <div class="two"><label class="field">Phong cách<select id="exStyle"></select></label><label class="field">Kiểu<select id="exKind"></select></label></div>
+      <button class="btn" id="exAdd">Học xe này</button>
+      <p class="note" id="exMsg" aria-live="polite"></p>
+      <div id="exList"></div>
+    </div></details>
+    <details class="more"><summary>Tạo nhiều xe một lúc</summary><div>
+      <label class="field">Xe<select id="bTarget"></select></label>
+      <div class="two">
+        <label class="field">Phong cách<select id="bStyle"></select></label>
+        <label class="field">Pha thêm<select id="bMix"></select></label>
+        <label class="field">Tông màu<select id="bTheme"></select></label>
+        <label class="field">Mức độ<select id="bMode"><option value="safe">Nhẹ: chỉ Mod Shop</option><option value="full" selected>Đầy đủ</option><option value="wild">Tối đa</option></select></label>
+        <label class="field">Số xe (1–15)<input id="bCount" type="number" min="1" max="15" value="5"></label>
+        <label class="field">Seed<input id="bSeed" type="text" placeholder="Để trống"></label>
+      </div>
+      <button class="btn" id="bRun">Tạo hàng loạt</button>
+      <p class="note" id="bStatus" aria-live="polite"></p>
+      <div class="row" id="bActs" hidden><button class="btn small" id="bCopyAll">Copy tất cả</button><button class="btn small" id="bTxt">Tải .txt</button><button class="btn small" id="bJson">Tải .json</button></div>
+      <div id="bOut"></div>
+    </div></details>
+  </div></div>
+
+  <div class="pane" id="pane-merge"><div class="parts">
+    <div class="parts-top">
+      <div class="row" id="mgHead" hidden><button class="btn small" id="mgBack">← Xe khác</button><b class="grow" id="mgName"></b></div>
+      <input id="mgSearch" type="text" placeholder="Tìm xe cho mượn" aria-label="Tìm xe cho mượn">
+    </div>
+    <div class="scroll" id="mgList"></div>
+  </div></div>
+
+  <div class="pane" id="pane-saved"><div class="scroll">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mute" id="savedCount"></span><span class="row"><button class="btn small" id="impSaved">Nhập file JSON</button><button class="btn small" id="expSaved">Xuất file JSON</button></span><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+    <div id="savedList"></div>
+  </div></div>
+
+  <div class="foot">
+    <div class="row edit"><button class="btn small" id="undo" title="Ctrl+Z" disabled>↶ Hoàn tác</button><button class="btn small" id="redo" title="Ctrl+Y" disabled>↷ Làm lại</button><span class="grow"></span><button class="btn small" id="reset" disabled>Về zin toàn bộ</button></div>
+    <div class="code" id="out" aria-live="polite"></div>
+    <div class="row">
+      <input id="plate" type="text" maxlength="8" placeholder="Biển số" aria-label="Biển số" disabled>
+      <button class="btn main grow" id="go" disabled>Tạo mã</button>
+      <button class="btn main grow" id="copy" hidden>Copy mã</button>
+      <button class="btn" id="save" hidden>Lưu</button>
+      <button class="btn" id="sgt" hidden>Copy mã studio</button>
+    </div>
+  </div>
+</aside>
+</div>
+
+<dialog id="importModal"><header><h2>File 3D</h2><button class="btn quiet small" data-close>Đóng</button></header><div class="scroll">
+  <p class="note">File trong thư mục Save Garage được tự tìm. Có thể thêm file .zip hoặc thư mục khác, không cần giải nén.</p>
+  <div class="row" style="flex-wrap:wrap"><button class="btn" id="pickZip">Chọn file .zip</button><button class="btn" id="pickFolder">Chọn thư mục</button><button class="btn" id="rescanBtn">Quét lại Save Garage</button><button class="btn" id="keepOn" hidden>Bật lưu 3D</button></div>
+  <div class="row"><input id="manualPath" type="text" placeholder="Hoặc dán đường dẫn, ví dụ D:\GTA6\mm-hq.zip" aria-label="Đường dẫn"><button class="btn" id="addPath">Thêm</button></div>
+  <p class="note" id="importMsg" aria-live="polite"></p><div id="srcList"></div>
+  <details class="more" id="no3d"><summary id="no3dSum"></summary><div>
+    <div class="row"><button class="btn small" id="no3dCopy">Copy danh sách</button></div><p class="note">Lấy thêm từ Save Garage bản chính thức: đóng nó, bấm Bật lưu 3D, mở lại rồi mở từng xe ở dạng 3D, xong bấm Quét lại Save Garage ở đây.</p><p class="note" id="no3dSg"></p><p class="note" id="no3dList" style="white-space:pre-line"></p>
+  </div></details>
+  <details class="more"><summary>Kiểm tra món mượn trên file 3D của máy này</summary><div>
+    <p class="note">Đo xem món mượn của mọi xe có nằm đúng chỗ không. Không đổi gì trong file. Tải báo cáo về nếu muốn gửi cho người khác xem.</p>
+    <div class="row"><button class="btn" id="fitRun">Bắt đầu đo</button><button class="btn" id="fitGet" hidden>Tải báo cáo</button></div>
+    <p class="note" id="fitMsg" aria-live="polite"></p>
+  </div></details>
+  <p class="note" lang="en">SAVECAR_builder by Barryhuynh03 (<a href="https://github.com/Barryhuynh03/SAVECAR_Builder" target="_blank" rel="noopener">https://github.com/Barryhuynh03/SAVECAR_Builder</a>), Copyright (C) 2026, GPL-3.0 with the terms in NOTICE. No warranty. Not Save Garage.</p>
+  <p class="note" lang="en">3D view: a modified version, not made, checked or supported by NotHGM. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>). Some fixes: zemabinks/save-garage.</p>
+</div></dialog>
+
+<dialog id="bumperModal"><header><h2>Tìm cản theo tên</h2><button class="btn quiet small" data-close>Đóng</button></header><div class="scroll">
+  <div class="row"><input id="bDbSearch" type="text" placeholder="Tên cản hoặc tên xe" aria-label="Tên cản"><select id="bDbSide" style="width:170px;flex:none" aria-label="Vị trí"><option value="all">Mọi vị trí</option><option value="front">Phía trước</option><option value="rear">Phía sau</option><option value="both">Cả hai</option></select></div>
+  <div class="row" style="justify-content:space-between"><label class="check"><input id="bDbCurOnly" type="checkbox"> Chỉ món hợp xe đang chọn</label><span class="mute" id="bDbCount"></span></div>
+  <div id="bDbList"></div>
+</div></dialog>
+
+<dialog id="cfgModal"><header><h2>Cấu hình</h2><button class="btn quiet small" data-close>Đóng</button></header><div class="scroll">
+  <p class="note">Các bản xe dựng sẵn trong game. Chọn một bản làm nền rồi sửa tiếp món nào tùy thích.</p><div id="cfgList"></div>
+</div></dialog>
+
+<dialog id="codeModal" style="width:min(560px,calc(100vw - 32px))"><header><h2>Nhập mã xe</h2><button class="btn quiet small" data-close>Đóng</button></header><form class="scroll" id="codeForm">
+  <label class="field">Dán mã SGV hoặc SGT (mã studio). Dán nhiều mã hay cả tin nhắn cũng được.<textarea id="codeText" rows="6" spellcheck="false" required></textarea></label>
+  <button class="btn main" type="submit" id="codeRead">Đọc mã</button>
+  <p class="note" id="codeMsg" aria-live="polite"></p><div id="codeOut"></div>
+</form></dialog>
+
+<dialog id="saveModal" style="width:min(400px,calc(100vw - 32px))"><header><h2>Lưu bản độ</h2><button class="btn quiet small" data-close>Đóng</button></header><form class="scroll" id="saveForm">
+  <label class="field">Tên<input id="saveNameInput" type="text" required></label>
+  <button class="btn main" type="submit">Lưu</button>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="/web/i18n.js"></script>
+<script type="module" src="/viewer3d.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const {t} = window.I18N, num = n => (n || 0).toLocaleString(window.I18N.lang);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get = async u => (await fetch(u)).json();
+const post = async (u, b) => (await fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b || {})})).json();
+const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+let MODELS = [], PRESETS = {styles: [], themes: []}, STATUS_3D = {sources: []};
+let cur = null, slots = [], extra = [], curCatalog = {}, suits = {}, pick = {}, fit = {}, swap = {}, history = [], future = [];
+let kept = new Set(), lentFor = null, lenders = [], lenderAt = '';      // kept: parts a new roll leaves alone
+let lastCode = '', lastSummary = '', lastWarnings = [], style = 'street', activeCat = 'body', openPart = '', batchItems = [], autoRot = false, loadSeq = 0;
+const openSecs = new Map();     // sections the user opened or closed, by category + name
+
+/* saved builds live in a file on this PC (saves.py). What an older version kept in the browser is copied there once */
+const store = {
+  items: [], error: '',
+  get(){ return this.items; },
+  take(r){ if (r.items){ this.items = r.items; favs.clear(); (r.favs || []).forEach(w => favs.add(w)); } this.error = r.ok ? '' : r.error || '?'; return !!r.ok; },
+  async send(req){ try { return this.take(await post('/api/saved', req)) ; } catch(e){ return false; } },
+  add(x){ return this.send({add: [].concat(x)}); },
+  remove(id){ return this.send({remove: id}); },
+  async load(){
+    const old = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch(e){ return []; } };
+    try { this.take(await get('/api/saved')); } catch(e){ this.error = '?'; }
+    let moved = true; try { moved = localStorage.getItem('cb_moved') === '1'; } catch(e){}
+    const b = old('cb_saved'), f = old('cb_favs');
+    if (!moved && !this.error){
+      if (!(b.length || f.length) || await this.send({add: b, addFavs: f})) try { localStorage.setItem('cb_moved', '1'); } catch(e){}
+    }
+  }
+};
+function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1700); }
+
+const said = new Map();
+function say(id, key, vals){ said.set(id, [key, vals]); $(id).textContent = key ? t(key, vals) : ''; }
+
+/* ---------- 3D viewer ---------- */
+const activeWords = () => [...Object.values(pick), ...Object.entries(fit).filter(([k]) => k !== 'police_spec').map(([, w]) => w), ...Object.values(swap).map(x => x.w)].filter(Boolean);
+function activeSelections(){
+  const out = [];
+  for (const it of allItems()){
+    const w = value(it); if (!w || it.id === 'police_spec') continue;
+    const d = it.data, o = d.options.find(o => o.w === w);
+    out.push({slot: it.id, cat: it.extra ? d.id : d.hash, label: d.label || it.id, word: w, name: o ? o.name : optName(it, w), from: it.extra ? o && o.from || '' : swap[it.id] ? swap[it.id].from : ''});
+  }
+  return base && base.rest ? [...base.rest.map(w => ({slot: '', cat: '', label: '', word: w, name: '', from: '', quiet: true})), ...out] : out;
+}
+function syncViewer3D(clearManual = false){
+  const v = window.CarViewer3D; if (!v) return;
+  if (clearManual && v.clearManualPaint) v.clearManualPaint();
+  tried = false;
+  v.applyBuild(activeWords(), activeSelections());
+}
+function initViewer(){
+  const run = () => window.CarViewer3D.mount($('#stageCanvas'), $('#stageStatus'), onViewer);
+  if (window.CarViewer3D) run(); else window.addEventListener('carviewer3d-ready', run, {once: true});
+}
+let lastView = null;
+// a picture for a vehicle without a 3D file; one that does not load takes its place with it
+function picHtml(m, small){
+  if (!m || !m.pic) return '';
+  const by = m.page ? `<a href="${esc(m.page)}" target="_blank" rel="noopener">GTA VI Explorer</a>` : 'Save Garage';
+  return `<figure class="pic"><img src="${esc(m.pic)}" alt="${esc(m.label)}" onerror="this.parentElement.remove()">${small ? '' : `<figcaption>${t('Ảnh: {x}', {x: by})}</figcaption>`}</figure>`;
+}
+function onViewer(ev){
+  if (ev.state === 'part') return showHit(ev.part);
+  renderHidden();
+  if (ev.state !== 'spin') lastView = ev;
+  if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); }
+  if (ev.state === 'spin'){ autoRot = ev.on; $('#btnRot').classList.toggle('on', autoRot); return; }
+  if (!cur) return;
+  const bad = ev.state === 'missing' || ev.state === 'error';
+  $('#stageEmpty').classList.toggle('hidden', !bad);
+  $('#cams').hidden = bad;
+  if (bad) $('#emptyCard').innerHTML = (ev.state === 'missing'
+    ? `${picHtml(cur)}<h3>${t('Xe này chưa có file 3D')}</h3><p>${t('Vẫn độ và tạo mã được như bình thường. Muốn xem hình thì thêm file 3D của xe.')}</p>`
+    : `<h3>${t('Không đọc được file 3D')}</h3><p>${esc(t(ev.message || 'File bị lỗi hoặc thiếu dữ liệu.'))}</p>`) + `<button class="btn" data-import>${t('Thêm file 3D')}</button>`;
+}
+/* ---------- a click on the car: which part it is, where it is listed; hide it, take it off or change it ---------- */
+let hit = null;
+const STRIPPED = /^(none$|no component overrides|no windshield|no panniers)/i;       // the choices that leave the place empty
+const boneName = b => { const k = String(b || '').toLowerCase(), s = k.replace(/_/g, ' '), vi = SLOT_VI[k] || LABEL_VI[s] || PART_VI[s] || {rim: 'Mâm', tyre: 'Lốp', bodyshell: 'Vỏ xe', chassis: 'Khung gầm'}[k]; return vi && window.I18N.lang !== 'en' ? t(vi) : s; };
+function hitItem(p){
+  if (!p.word && !p.cat) return null;
+  const all = allItems();
+  if (p.from) return all.find(it => value(it) === p.word) || null;
+  return all.find(it => (it.extra ? it.data.id : it.data.hash) === p.cat) || null;
+}
+function showHit(p){
+  const box = $('#hit'), it = p && cur && hitItem(p);
+  hit = p && cur ? {p, it} : null; box.hidden = !hit;
+  if (!hit) return;
+  const v = it && value(it), w = v || p.word, known = it && it.data.options.some(o => o.w === w) || v;
+  const bare = it && it.data.options.find(o => STRIPPED.test(o.name));
+  const where = it && [ICON_CATS.find(c => c.id === it.cat)?.title || 'Khác', section(it)].map(x => t(x)).join(' › ');
+  box.innerHTML = `<button class="shut" data-hit="shut" aria-label="${esc(t('Đóng'))}">×</button><b>${esc(it ? title(it) : boneName(p.bone || p.asset || p.key))}</b>
+    ${it ? `<span class="now">${esc(v ? optName(it, v) : known ? t('Zin: {x}', {x: optName(it, w)}) : t('Đồ zin của xe'))}</span><span>${esc(t('Nằm ở: {x}', {x: where}))}</span>`
+      : `<span>${t('Không có trong danh sách món của xe nên chỉ ẩn được.')}</span>`}
+    <span><code>${esc(it && w ? w : p.asset || p.key)}</code></span>
+    <div class="acts"><button class="btn small" data-hit="hide" title="${esc(t('Chỉ để xem, không vào mã'))}">${t('Ẩn')}</button>${v ? `<button class="btn small" data-hit="stock">${t('Về zin')}</button>` : ''}${bare && w !== bare.w ? `<button class="btn small" data-hit="bare">${t('Xóa khỏi xe')}</button>` : ''}${it ? `<button class="btn small" data-hit="list">${t('Đổi món')}</button>` : ''}</div>`;
+  const s = $('.stage').getBoundingClientRect(), put = (at, size, room) => Math.max(12, at + 16 + size > room - 12 ? at - 16 - size : at + 16);
+  box.style.left = Math.min(put(p.x - s.left, box.offsetWidth, s.width), s.width - box.offsetWidth - 12) + 'px';
+  box.style.top = Math.max(12, Math.min(put(p.y - s.top, box.offsetHeight, s.height), s.height - box.offsetHeight - 60)) + 'px';
+}
+function renderHidden(){
+  const n = window.CarViewer3D?.hiddenParts?.() || 0;
+  $('#btnHidden').hidden = !n; $('#btnHidden').textContent = t('Hiện lại ({n})', {n});
+}
+function goTo(it){
+  switchTab('tune'); $('#partSearch').value = ''; $('#onlyChg').checked = false;
+  activeCat = it.cat; openSecs.set(it.cat + '/' + section(it), true); openPart = it.key; lentFor = null;
+  renderRail(); renderParts();
+  document.querySelector(`.part[data-key="${it.key}"]`)?.scrollIntoView({block: 'start'});
+}
+$('#hit').onclick = e => {
+  const act = e.target.closest('[data-hit]')?.dataset.hit, v = window.CarViewer3D; if (!act || !hit) return;
+  const {p, it} = hit;
+  if (act === 'hide'){ v.hidePart(p.key); renderHidden(); }
+  else v.closePick();
+  if (act === 'stock' || act === 'bare'){ setPart(it, act === 'bare' ? it.data.options.find(o => STRIPPED.test(o.name)).w : ''); toast(t('Đã đổi {x}. Bấm Hoàn tác để lấy lại.', {x: title(it)})); }
+  if (act === 'list') goTo(it);
+};
+$('#btnHidden').onclick = () => { window.CarViewer3D.showHidden(); renderHidden(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hit) window.CarViewer3D.closePick(); });
+$('#emptyCard').onclick = e => { if (e.target.closest('[data-import]')) openImport(); };
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => window.CarViewer3D && window.CarViewer3D.setCamera(b.dataset.cam));
+$('#btnRot').onclick = () => { autoRot = !autoRot; $('#btnRot').classList.toggle('on', autoRot); window.CarViewer3D && window.CarViewer3D.setAutoRotate(autoRot); };
+$('#paintCol').oninput = $('#paintFin').onchange = () => window.CarViewer3D && window.CarViewer3D.setPreviewPaint($('#paintCol').value, $('#paintFin').value);
+
+/* ---------- names in plain Vietnamese ---------- */
+const ICON_CATS = [
+  {
+    id: 'body',
+    title: 'Thân xe',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10l-1.3-3.2A2 2 0 0 0 12.8 5.5H7.2a2 2 0 0 0-1.9 1.3L4 10s-2 .5-2 2.5V16c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>'
+  },
+  {
+    id: 'wheels',
+    title: 'Bánh xe',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>'
+  },
+  {
+    id: 'performance',
+    title: 'Máy',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+  },
+  {
+    id: 'paint',
+    title: 'Sơn, tem',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>'
+  },
+  {
+    id: 'lights',
+    title: 'Đèn',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+  },
+  {
+    id: 'interior',
+    title: 'Nội thất',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 19v-7a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v7"/><path d="M4 19h16"/><path d="M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg>'
+  },
+  {
+    id: 'police',
+    title: 'Police',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M4 21h16v-3H4zM12 2v2M4.5 5.5 6 7M19.5 5.5 18 7"/></svg>'
+  },
+  {
+    id: 'plates',
+    title: 'Biển số',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h12"/></svg>'
+  },
+  {
+    id: 'advanced',
+    title: 'Khác',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>'
+  }
+];
+const SLOT_VI = {
+  bumper_f:'Cản trước', bumper_r:'Cản sau', bullbars:'Khung chắn trước', towing:'Móc kéo', bonnet:'Nắp capo', boot:'Cốp sau', skirts:'Ốp hông', spoiler:'Cánh gió sau',
+  wings:'Vè bánh', roof:'Nóc xe', doors:'Cửa xe', aero:'Khí động học', exhaust:'Ống xả', exhaust_vfx:'Lửa ống xả', truckbed:'Thùng xe', badges:'Logo', engine:'Động cơ', brakes:'Phanh',
+  transmission:'Hộp số', suspension:'Phuộc, hạ gầm', turbo:'Tăng áp', boost:'Nitro', induction:'Nạp cưỡng bức', wheels:'Mâm', rims:'Mâm', rims_rear:'Mâm sau', wheel_rim_size:'Cỡ mâm', tyres:'Lốp', calipers:'Heo phanh',
+  lights_front:'Đèn pha', light_tint_front:'Màu kính đèn trước', light_tint_rear:'Màu kính đèn hậu', paint_primary:'Sơn chính', paint_secondary:'Sơn phụ', livery:'Bộ tem',
+  plate_style:'Nền biển số', interior:'Nội thất', sirens:'Đèn còi'
+};
+const LABEL_VI = {
+  'splitter':'Líp trước','skirt splitter':'Líp hông','diffuser':'Khuếch tán sau','canards':'Vây gió','front bumper canards':'Vây gió trước','body kit':'Bộ kit toàn thân','spoiler':'Cánh gió','roof spoiler':'Cánh gió nóc','boot lip spoiler':'Lưỡi gió cốp',
+  'hood catches':'Chốt nắp capo','tow hook':'Móc kéo','front tow decorations':'Dây kéo trước','towing':'Móc kéo','grille':'Lưới tản nhiệt','aerial':'Ăng-ten','aerials':'Ăng-ten','aerial mount':'Đế ăng-ten','side steps':'Bậc lên xuống','truck bed':'Thùng xe','truck bed liner':'Lót thùng xe','tank cap':'Nắp bình xăng','mirrors':'Gương','skid plate':'Tấm chắn gầm','plate position':'Vị trí biển số','roof accessories':'Phụ kiện nóc','interior plaque':'Bảng tên trong xe','snorkel':'Ống thở','seats':'Ghế','bull bar':'Khung chắn trước','trunk':'Cốp sau','hood':'Nắp capo',
+  'roof scoop':'Hốc gió nóc','exterior roof scoop':'Hốc gió nóc','roof rack':'Giá nóc','roof lights':'Đèn nóc','roll cage':'Khung chống lật','intakes':'Họng gió','exhaust':'Ống xả','exhaust flames':'Lửa ống xả','shifter':'Cần số','steering wheel':'Vô lăng',
+  'rims':'Mâm','wheel size':'Cỡ mâm','tyres':'Lốp','tyre lettering':'Chữ trên lốp','tyre tread swap':'Gai lốp','tyre wall swap':'Thành lốp','brakediscs':'Đĩa phanh','calipers':'Heo phanh trước','calipers rear':'Heo phanh sau','brake calipers':'Màu heo phanh',
+  'suspension':'Độ cao gầm','suspension front':'Độ cao gầm trước','suspension rear':'Độ cao gầm sau','suspension kits':'Bộ gầm',
+  'for rim size adjustments':'Cỡ mâm','for front rim size adjustments':'Cỡ mâm trước','for rear rim size adjustments':'Cỡ mâm sau','steering angle':'Góc lái','for front axle camber adjustments':'Độ nghiêng bánh trước','for rear axle camber adjustments':'Độ nghiêng bánh sau',
+  'for front wheel radius adjustments':'Đường kính lốp trước','for rear wheel radius adjustments':'Đường kính lốp sau','for wheel radius and width adjustments':'Đường kính lốp','width of the wheel':'Bề rộng bánh','for front wheel width adjustments':'Bề rộng bánh trước','for rear wheel width adjustments':'Bề rộng bánh sau',
+  'for spacing adjustments':'Đẩy bánh ra, vào','for front wheel spacing adjustment':'Đẩy bánh trước ra, vào','for rear wheel spacing adjustment':'Đẩy bánh sau ra, vào','change the offset for the rim center position (width)':'Độ sâu tâm mâm',
+  'left fender':'Vè trái','right fender':'Vè phải','front doors':'Cửa trước','rear doors':'Cửa sau','side skirts':'Ốp hông','engine':'Động cơ','transmission':'Hộp số','boost':'Nitro','induction':'Nạp cưỡng bức','slot for adding forced induction (turbo, supercharger)':'Turbo, siêu nạp',
+  'police light set':'Bộ đèn chớp','roof light bar':'Đèn nóc','siren sound':'Tiếng còi','police scanner':'Bộ đàm police','plate reader':'Máy đọc biển số','cargo partition':'Vách ngăn cốp','police spec':'Chế độ Police Spec',
+  'livery':'Bộ tem','sunstrip':'Dải chắn nắng','plate design':'Nền biển số','plate frame':'Khung biển số','trim finish':'Màu viền','exhaust tip finish':'Màu đầu ống xả','hood finish':'Vật liệu nắp capo','mirror finish':'Vật liệu gương','roof finish':'Vật liệu nóc','spoiler finish':'Vật liệu cánh gió','front bumper finish':'Vật liệu cản trước','rear bumper finish':'Vật liệu cản sau',
+  'interior stitching':'Chỉ may nội thất',
+  'dirt pattern':'Kiểu bám bẩn','body wear':'Độ cũ thân xe','bodywork wear':'Độ cũ vỏ xe','engine wear':'Độ cũ máy','exhaust wear':'Độ cũ ống xả','interior wear':'Độ cũ nội thất','tire wear':'Độ mòn lốp','wheel wear':'Độ cũ mâm','truck bed wear':'Độ cũ thùng xe',
+  'cargo':'Hàng trên xe','headlight bulbs':'Bóng đèn trước','front indicator tint':'Màu kính xi nhan trước','rear indicator tint':'Màu kính xi nhan sau','roof colour':'Màu nóc','primary paint colour':'Màu sơn chính','body paint finish':'Bề mặt sơn','secondary paint colour':'Màu sơn phụ','tertiary paint colour':'Màu sơn thứ ba',
+  'primary paint highlight':'Ánh sơn chính','secondary paint highlight':'Ánh sơn phụ','tertiary paint highlight':'Ánh sơn thứ ba','body shell finish':'Vật liệu vỏ xe','truck prints':'Hình in trên thùng xe','watercraft markings':'Ký hiệu trên tàu','trailer stickers':'Tem rơ moóc','engine swap':'Đổi máy','front lights':'Đèn trước','headlight tint':'Màu kính đèn trước','tail light tint':'Màu kính đèn hậu','indicator light tint color':'Màu đèn xi nhan','interior props':'Đồ trang trí trong xe','interior seat props':'Đồ để trên ghế','interior door props':'Đồ để ở cửa',
+  'windscreen front stickers':'Tem kính trước','windscreen rear stickers':'Tem kính sau','side windows stickers':'Tem kính bên','main body stickers':'Tem thân xe','rear bumper stickers':'Tem cản sau','front bumper livery options':'Tem cản trước','rear bumper livery options':'Tem cản sau',
+  'seat left front':'Ghế trước trái','seat right front':'Ghế trước phải','exterior roof accessories':'Phụ kiện nóc','exterior roof accessory base':'Đế phụ kiện nóc','exterior roof attachments':'Đồ gắn nóc','for camber adjustments':'Độ nghiêng bánh','rim colourways':'Phối màu mâm','tyre tread rear swap':'Gai lốp sau','tyre wall rear swap':'Thành lốp sau','front bumpers':'Cản trước','rear bumpers':'Cản sau','rear bumper accessories':'Phụ kiện cản sau','seat left headrest stickers':'Tem gối đầu trái','seat right headrest stickers':'Tem gối đầu phải','wheel rim 1 colour':'Màu mâm 1','wheel rim 2 colour':'Màu mâm 2','wheel rim 3 colour':'Màu mâm 3','wheel rim 1 paint type':'Loại sơn mâm 1','wheel rim 2 paint type':'Loại sơn mâm 2','wheel rim 3 paint type':'Loại sơn mâm 3','wheel rim 1 specular colour':'Màu ánh mâm 1','wheel rim 2 specular colour':'Màu ánh mâm 2','wheel rim 3 specular colour':'Màu ánh mâm 3','wheel center cap':'Nắp tâm mâm','wheel center detail':'Chi tiết tâm mâm','wheel rim accent line':'Viền nhấn mâm','wheel rim back plate':'Tấm sau mâm','wheel rim barrel inner':'Lòng mâm trong','wheel rim barrel outer':'Lòng mâm ngoài','wheel rim bolts 1':'Bu lông mâm 1','wheel rim bolts 2':'Bu lông mâm 2','wheel rim center':'Tâm mâm','wheel rim face 1':'Mặt mâm 1','wheel rim face 2':'Mặt mâm 2','wheel rim face machined':'Mặt mâm phay bóng','wheel rim insert':'Miếng chèn mâm','wheel rim lip':'Vành mâm','wheel rim side 1':'Cạnh mâm 1','wheel rim side 2':'Cạnh mâm 2','wheel valve cap':'Nắp van bánh','hood accessories':'Phụ kiện nắp capo','roof extras':'Đồ thêm trên nóc','wind deflectors':'Vè che mưa','wheelie bar':'Thanh chống bốc đầu','drag chute':'Dù hãm','sticker mods':'Tem mod','interior primary textile colour':'Màu vải chính','interior primary textile material':'Chất vải chính','interior secondary textile colour':'Màu vải phụ','interior secondary textile material':'Chất vải phụ','interior tertiary textile colour':'Màu vải thứ 3','interior tertiary textile material':'Chất vải thứ 3','interior quaternary textile colour':'Màu vải thứ 4','interior quaternary textile material':'Chất vải thứ 4'
+};
+const PART_VI = {'bonnet':'nắp capo','boot':'cốp sau','all doors':'các cửa','door handle':'tay nắm cửa','grill':'lưới tản nhiệt','grill detail':'viền lưới tản nhiệt','wings':'vè bánh','chassis underbody':'gầm xe','chassis frame':'khung gầm','exterior wing mirror detail':'viền gương','windscreen wiper':'gạt mưa','exterior front splitter':'líp trước','exterior side splitter':'líp hông','exterior rear splitter':'líp sau','rear diffuser':'khuếch tán sau','canard':'vây gió','spoiler blade':'cánh gió','spoiler blade tips':'đầu cánh gió','spoiler struts':'chân cánh gió','exterior side skirt':'ốp hông','exterior skirt detail':'viền ốp hông','roll cage':'khung chống lật','front bumper trim detail':'viền cản trước','rear bumper trim detail':'viền cản sau','fuel cap':'nắp bình xăng','fuel tank':'bình xăng','engine block':'lốc máy','engine cover':'nắp máy','engine fan':'quạt máy','engine belt':'dây curoa','engine cables':'dây điện máy','engine cylinder head cover':'nắp quy lát','radiator housing':'khung két nước','suspension coil/spring':'lò xo phuộc','suspension damper':'ty phuộc','suspension axles':'trục bánh','suspension wishbones':'càng chữ A','interior carpet':'thảm sàn','interior dashboard':'táp-lô','interior pedals':'bàn đạp','interior seat belts':'dây an toàn','interior seat back':'lưng ghế','interior seat inner':'mặt trong ghế','interior seat outter':'mặt ngoài ghế','interior seat center':'giữa ghế','interior steering':'vô lăng','interior floor mat':'lót chân','interior roof lining':'trần xe','interior main inlay':'ốp trang trí chính','interior secondary inlay':'ốp trang trí phụ','interior trim 1':'viền nội thất','arch cover':'ốp vòm bánh','exterior lip spoiler':'lưỡi gió cốp','secondary trim':'viền phụ','air filter casing':'vỏ lọc gió','ait filter element':'lõi lọc gió','braided hose':'ống bọc lưới','brake reservior':'bình dầu phanh','brake resovior cap':'nắp bình dầu phanh','engine dressings':'chi tiết máy','engine hoses 1':'ống máy 1','engine hoses 2':'ống máy 2','engine plastic':'nhựa khoang máy','engine pullies':'puli máy','induction base':'đế nạp','induction cast base':'đế đúc nạp','strutbrace bar':'thanh giằng','strutbrace mount':'chân thanh giằng','suspension damper2':'ty phuộc 2','wash cap':'nắp bình nước rửa kính','wash reservior':'bình nước rửa kính','butterfly valve':'bướm gió','accent 1':'điểm nhấn 1','accent 2':'điểm nhấn 2','interior doorcard insert':'miếng chèn ốp cửa','interior lower dashboard':'táp-lô dưới','interior middle arm rest':'tựa tay giữa','interior upper door':'ốp cửa trên','interior middle door':'ốp cửa giữa','interior lower door':'ốp cửa dưới','interior mod seat center':'giữa ghế độ','interior mod seat':'ghế độ','interior piping':'viền ghế','interior shifter gaiter':'bọc cần số','interior shifter glass':'kính cần số','interior shifter top':'đầu cần số','interior speaker':'loa','interior steering detail':'chi tiết vô lăng','interior steering marker':'vạch vô lăng','interior steering center':'giữa vô lăng','interior tunnel':'bệ giữa'};
+function title(it){
+  const d = it.data, low = (d.label || it.id).toLowerCase(), en = window.I18N.lang === 'en';
+  if (d.source === 'json') return t('{x} (thêm)', {x: t(d.label.replace(/ bổ sung$/, ''))});
+  const m = low.match(/^(.*) respray$/);
+  if (en) return m ? t('{x} (sơn)', {x: d.label.replace(/ Respray$/i, '')}) : d.label || it.id;    // the game's own names
+  if (it.twin) return t('Tem police');
+  if (!it.extra && SLOT_VI[it.id]) return t(SLOT_VI[it.id]);
+  if (LABEL_VI[low]) return t(LABEL_VI[low]);
+  if (m) return PART_VI[m[1]] ? t('Sơn {x}', {x: t(PART_VI[m[1]])}) : t('{x} (sơn)', {x: d.label.replace(/ Respray$/i, '')});
+  return d.label || it.id;
+}
+
+/* ---------- parts ---------- */
+const groupOf = d => d.ui_group === 'bumpers' ? 'body' : d.ui_group;       // bumpers are part of the body
+function allItems(){
+  return [...slots.map((d, i) => ({key: 's' + i, id: d.slot, data: d, extra: false, cat: groupOf(d) || 'body'})),
+          ...extra.map((d, i) => ({key: 'x' + i, id: d.id, data: d, extra: true, cat: groupOf(d) || 'advanced'}))];
+}
+// the parts tabs: a police car's police liveries are in the Police tab as well as in the livery's own list
+function tabItems(){
+  const l = allItems(), s = l.find(it => !it.extra && it.id === 'livery'), o = s ? s.data.options.filter(o => o.police) : [];
+  if (o.length) l.push({...s, key: 'plivery', cat: 'police', twin: true, data: {...s.data, label: 'Police livery', options: o, lend: false}});
+  return l;
+}
+const value = it => (it.extra ? fit[it.id] : swap[it.id] ? swap[it.id].w : pick[it.id]) || '';
+const carName = m => (MODELS.find(x => x.model === m) || {label: m}).label;
+const lentText = x => `${x.name} · ${t('mượn từ {x}', {x: carName(x.from)})}`;
+const stockText = it => it.data.none ? t('Không gắn · {n} lựa chọn', {n: it.data.options.length}) : t('Zin · {n} lựa chọn', {n: it.data.options.length});
+const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.stock || []).includes(w);
+const optName = (it, w) => { const s = !it.extra && swap[it.id]; if (s && s.w === w) return lentText(s); const o = it.data.options.find(o => o.w === w); return o ? nameOf(o) : w; };
+const nameOf = o => o.name.replace(/Mẫu(?= #?\d)/g, t('Mẫu'));
+const POLICE_FIRST = ['plivery', 'police_lights', 'police_bar', 'police_siren', 'police_spec'];
+const GROUP_VI = {'body.front':'Đầu xe','body.rear':'Đuôi xe','body.sides':'Hai bên','body.roof':'Nóc xe','body.kits':'Bộ kit','body.truckbed':'Thùng xe','body.cargo':'Thùng xe','wear':'Độ cũ và bẩn','lights':'Đèn thêm','windows':'Kính','performance':'Máy','interior':'Đồ trang trí','body.respray':'Sơn từng chi tiết','body.engine':'Màu khoang máy',
+  'wheels.fitment':'Cỡ và dáng bánh','wheels.tyres':'Lốp','wheels.colour':'Màu mâm','wheels.details':'Chi tiết mâm','wheels.brakes':'Phanh','performance.suspension':'Gầm','performance.exhaust':'Ống xả','performance.intakes':'Họng gió','performance.turbo':'Turbo','performance.extras':'Khác',
+  'livery.liveries':'Bộ tem','livery.stickers':'Tem dán','interior.props':'Đồ trang trí','interior.textile':'Vải và da','interior.respray':'Màu nội thất','interior.seats':'Ghế','interior.materials':'Chất liệu','lights.extra':'Đèn thêm','lights.housings':'Vỏ đèn','windows.wipers':'Gạt mưa'};
+const ROLE_VI = {front:'Đầu xe', rear:'Đuôi xe', kit:'Bộ kit', front_finish:'Vật liệu và tem', rear_finish:'Vật liệu và tem'};
+// where a Mod shop part sits on the body
+const PLACE = Object.fromEntries(Object.entries({
+  'Đầu xe':'bumper_f splitter bumper_f_canards bullbars bonnet bonnet_catches grill snorkel',
+  'Đuôi xe':'bumper_r diffuser spoiler roof_spoiler boot towing truckbed_accessories',
+  'Hai bên':'skirts skirt_splitter sidesteps wings wing_mirrors skidplate fuel_tank doors',
+  'Nóc xe':'roof roof_attachments roof_accessories roof_scoops aerials aerial_mounts'}).flatMap(([k, v]) => v.split(' ').map(s => [s, k])));
+function section(it){
+  if (it.cat === 'police') return it.twin || it.data.known ? 'Tem, đèn, còi' : 'Chưa rõ công dụng';
+  if (it.data.source === 'json') return 'Món bổ sung';
+  if (it.cat === 'body'){
+    if (!it.extra && PLACE[it.id]) return PLACE[it.id];
+    if (ROLE_VI[it.data.bumper_role]) return ROLE_VI[it.data.bumper_role];
+  }
+  if (!it.extra) return 'Món chính';
+  const g = (it.data.raw_group || '').toLowerCase().split('.').slice(0, 2).join('.');
+  return GROUP_VI[g] || 'Chi tiết khác';
+}
+const ALWAYS_OPEN = ['Tem, đèn, còi', 'Món chính', 'Đầu xe', 'Đuôi xe', 'Hai bên', 'Nóc xe', 'Bộ kit'];
+const secAt = s => { const i = ALWAYS_OPEN.indexOf(s); return i >= 0 ? i : s === 'Món bổ sung' ? 99 : 50; };
+
+function partHtml(it){
+  const v = value(it), open = openPart === it.key;
+  return `<div class="part ${v ? 'set' : ''}" data-key="${it.key}">
+    <div class="part-h"><button class="part-b" aria-expanded="${open}"><span class="t">${esc(title(it))}</span><span class="v">${v ? esc(optName(it, v)) : esc(stockText(it))}</span></button><button class="hold ${kept.has(it.id) ? 'on' : ''}" aria-pressed="${kept.has(it.id)}" title="${esc(t('Giữ món này khi độ lại theo phong cách'))}">${t('Giữ')}</button><button class="x" aria-label="${esc(t('Trả {x} về zin', {x: title(it)}))}">×</button></div>
+    ${open ? pickerHtml(it) : ''}</div>`;
+}
+/* favourites: parts kept under a star, in the same file as the saved builds; they come first in every list */
+const favs = new Set();
+const star = w => `<span class="fav ${favs.has(w) ? 'on' : ''}" data-fav="${esc(w)}" title="${esc(t('Ghim lên đầu danh sách'))}">${favs.has(w) ? '★' : '☆'}</span>`;
+const favFirst = l => l.slice().sort((a, b) => favs.has(b.w) - favs.has(a.w));
+// the kinds of rims, in the order of the list
+const RIM_KINDS = [['street', 'Đường phố'], ['race', 'Đua'], ['highend', 'Cao cấp'], ['muscle', 'Cơ bắp'], ['lowrider', 'Lowrider'], ['donk', 'Donk'], ['hotrod', 'Hot rod'], ['offroad', 'Địa hình'],
+  ['steel', 'Mâm sắt'], ['y10', 'Theo xe đời 2010'], ['suv', 'Theo xe SUV'], ['old', 'Cổ, đời 70 đến 00'], ['motorbike_sports', 'Mô tô thể thao'], ['motorbike_street', 'Mô tô phố'], ['motorbike_custom', 'Mô tô độ'],
+  ['motorbike_offroad', 'Mô tô địa hình'], ['motorbike_classic', 'Mô tô cổ'], ['motorbike_scooter', 'Xe tay ga'], ['quad', 'Xe 4 bánh địa hình'], ['industrial', 'Công nghiệp'], ['serv911', 'Xe công vụ'], ['other', 'Loại khác']];
+let rimKind = '';
+// what the box typed in and the chosen kind leave of a list; a heading goes with the last of its options
+function sift(pick){
+  const q = plain(pick.querySelector('.flt')?.value.trim() || ''), kind = pick.querySelector('.kinds .on')?.dataset.kind || '';
+  let head = null, n = 0;
+  const close = () => { if (head) head.hidden = !n; };
+  for (const x of pick.querySelector('.opts').children){
+    if (x.tagName === 'H4'){ close(); head = x; n = 0; continue; }
+    if (x.tagName !== 'BUTTON') continue;
+    x.hidden = x.dataset.w !== '' && (!plain(x.textContent).includes(q) || (kind && x.dataset.kind !== kind));
+    n += !x.hidden;
+  }
+  close();
+}
+function pickerHtml(it){
+  const v = value(it), lending = lentFor && lentFor.key === it.key;
+  if (lending) return `<div class="pick"><button class="btn small" data-own>${t('← Đồ của xe này')}</button>${lentFor.items ? lentHtml(it) : `<p class="mute">${t('Đang tải...')}</p>`}</div>`;
+  const kinds = RIM_KINDS.filter(([k]) => it.data.options.some(o => o.kind === k)), at = o => kinds.findIndex(k => k[0] === o.kind), now = kinds.some(k => k[0] === rimKind) ? rimKind : '';
+  const opts = favFirst(it.data.options.slice().sort((a, b) => a.name.localeCompare(b.name, 'vi', {numeric: true}))).sort((a, b) => at(a) - at(b));
+  return `<div class="pick">${opts.length > 10 ? `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: opts.length})}" aria-label="${t('Lọc lựa chọn')}">` : ''}
+    ${kinds.length > 1 ? `<div class="kinds" role="group" aria-label="${t('Loại mâm')}">${[['', 'Tất cả'], ...kinds].map(([k, n]) => `<button type="button" data-kind="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${t(n)} <small>${k ? opts.filter(o => o.kind === k).length : opts.length}</small></button>`).join('')}</div>` : ''}
+    <div class="opts"><button data-w="" class="${v ? '' : 'on'}"><span>${t(it.data.none ? 'Không gắn' : 'Giữ zin')}</span></button>${opts.map((o, i) =>
+      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}"><span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${star(o.w)}</button>`).join('')}</div>
+    ${it.data.lend ? `<button class="btn small" data-lend>${t('Mượn từ xe khác')}</button>` : ''}</div>`;
+}
+/* parts of other cars: [{w, name, from, near, sure, off}]. off: metres it lands from its place */
+const offText = o => o.off ? ' · ' + t(o.off >= 9 ? 'sai hướng' : 'lệch {n} m', {n: o.off}) : '';
+const lentRow = (o, id, sub) => `<button data-lw="${esc(o.w)}" data-from="${esc(o.from)}" data-slot="${esc(id)}" data-name="${esc(o.name)}" class="${swap[id] && swap[id].w === o.w ? 'on' : ''}"><span>${esc(o.name)}</span><small>${esc(sub)}</small>${star(o.w)}</button>`;
+function lentHtml(it){
+  const l = lentFor.items, near = favFirst(l.filter(o => o.near)), far = favFirst(l.filter(o => !o.near && o.sure)), odd = l.filter(o => !o.sure);
+  const part = (h, x) => x.length ? `<h4>${t(h)}</h4>${x.map(o => lentRow(o, it.id, carName(o.from) + offText(o))).join('')}` : '';
+  return `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: l.length})}" aria-label="${t('Lọc lựa chọn')}"><div class="opts">${
+    part('Xe cùng dáng', near) + part('Dáng khác, dễ bị lệch', far) + part('Có thể không hiện trong game', odd) || `<p class="mute" style="padding:8px">${t('Không có xe nào cho mượn món này.')}</p>`}</div>`;
+}
+function setSwap(slot, o){
+  if (swap[slot] && swap[slot].w === o.w){ remember(); delete swap[slot]; }
+  else { remember(); swap[slot] = {w: o.w, name: o.name, from: o.from}; delete pick[slot]; }
+  changed(false); renderParts(true); renderMerge(true);
+}
+function renderRail(){
+  const items = tabItems(), q = $('#partSearch').value.trim();
+  $('#rail').innerHTML = ICON_CATS.map(c => {
+    const mine = items.filter(it => it.cat === c.id), n = mine.filter(value).length;
+    return `<button data-cat="${c.id}" class="${!q && activeCat === c.id ? 'on' : ''} ${mine.length || c.id === 'advanced' ? '' : 'none'}">${c.svg}${esc(t(c.title))}${n ? `<b>${n}</b>` : ''}</button>`;
+  }).join('');
+}
+function renderParts(keepScroll){
+  const box = $('#partList'), y = box.scrollTop;
+  if (!cur){ box.innerHTML = '<p class="mute" style="padding:24px 14px;text-align:center">' + t('Chọn xe để xem các món độ.') + '</p>'; return; }
+  const q = plain($('#partSearch').value.trim()), only = $('#onlyChg').checked;
+  let items = tabItems();
+  if (q || only) items = items.filter(it => !it.twin);
+  if (q) items = items.filter(it => plain(title(it) + ' ' + it.data.label + ' ' + it.id).includes(q) || it.data.options.some(o => plain(o.name).includes(q)));
+  else if (!only) items = items.filter(it => it.cat === activeCat);
+  if (only) items = items.filter(value);
+  const secs = new Map();
+  for (const it of items){
+    const s = q || only ? ICON_CATS.find(c => c.id === it.cat)?.title || 'Khác' : section(it);
+    if (!secs.has(s)) secs.set(s, []);
+    secs.get(s).push(it);
+  }
+  const names = [...secs.keys()].sort((a, b) => secAt(a) - secAt(b));
+  const first = it => { const i = POLICE_FIRST.indexOf(it.twin ? it.key : it.id); return i < 0 ? 99 : i; };
+  for (const l of secs.values()) l.sort((a, b) => a.extra - b.extra || first(a) - first(b));
+  let html = names.map((s, i) => {
+    const list = secs.get(s), n = list.filter(value).length, id = activeCat + '/' + s;
+    const open = q || only || (openSecs.has(id) ? openSecs.get(id) : ALWAYS_OPEN.includes(s) || i === 0);
+    return `<details class="sec" data-sec="${esc(id)}" ${open ? 'open' : ''}><summary>${esc(t(s))} <span class="n">${list.length}</span>${n ? `<span class="chg">${t('đổi {n}', {n})}</span>` : ''}</summary>${list.map(partHtml).join('')}</details>`;
+  }).join('');
+  if (!html) html = `<p class="mute" style="padding:24px 14px;text-align:center">${t(only ? 'Chưa đổi món nào.' : q ? 'Không có món nào khớp.' : 'Xe này không có món nào trong nhóm này.')}</p>`;
+  if (!q && !only && activeCat === 'body') html += '<div style="padding:14px"><button class="btn small" data-bumperdb>' + t('Tìm cản theo tên') + '</button></div>';
+  if (!q && !only && activeCat === 'police') html = `<p class="note" style="padding:10px 14px 0">${t('Còi, đèn không chạy trong game? Bật Chế độ Police Spec: xe khác sẽ nhường đường. Đổi lại xe không đổ xăng và không độ được trong game. Mới thử trên PS5 với Bison 1800.')}</p>` + html;
+  const site = [...new Map(tabItems().filter(it => it.twin).flatMap(it => it.data.options).filter(o => o.page).map(o => [o.page, o.name.replace(/ \d+$/, '')]))];
+  if (!q && !only && activeCat === 'police' && site.length) html += `<p class="note" style="padding:14px">${t('Xem ảnh tem trên GTA Wiki:')} ${site.map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>`;
+  if (!q && !only && activeCat === 'advanced') html += factsHtml();
+  box.innerHTML = html;
+  box.scrollTop = keepScroll ? y : 0;
+}
+function factsHtml(){
+  const v = curCatalog.vehicle || {}, kits = curCatalog.kits || [];
+  return `<dl class="facts" style="padding:14px;margin:0"><dt>${t('Tên trong game')}</dt><dd><code>${esc(cur.model)}</code></dd><dt>${t('Mã hash')}</dt><dd><code>${esc(v.joaat || '—')}</code></dd><dt>${t('Nguồn')}</dt><dd>${esc(v.archive || '—')}</dd><dt>${t('Số phụ tùng')}</dt><dd>${v.parts ? num(v.parts) : '—'}</dd><dt>${t('Bộ kit')}</dt><dd>${kits.map(k => esc(k.name)).join(', ') || '—'}</dd><dt>${t('Bản có sẵn')}</dt><dd>${v.presets || 0}</dd></dl>`;
+}
+function renderCounts(){
+  const n = Object.keys(pick).length + Object.keys(fit).length + Object.keys(swap).length;
+  $('#cnt').textContent = t('Chỉ món đã đổi ({n})', {n});
+  $('#reset').disabled = !n && !base; $('#undo').disabled = !history.length; $('#redo').disabled = !future.length;
+}
+const snapshot = () => ({base, pick: {...pick}, fit: {...fit}, swap: {...swap}, plate: $('#plate').value, s: lastSummary, w: lastWarnings});
+function remember(){ history.push(snapshot()); if (history.length > 60) history.shift(); future = []; }
+function step(from, to){
+  const h = from.pop(); if (!h) return;
+  to.push(snapshot());
+  base = h.base; pick = h.pick; fit = h.fit; swap = h.swap; $('#plate').value = h.plate; lastSummary = h.s; lastWarnings = h.w; changed(true);
+}
+function changed(full){       // the build is no longer the one the shown code was made from
+  setCode('', '');
+  renderNotes(); renderCfgBtn(); renderCounts(); renderRail(); if (full){ renderParts(true); renderRandInfo(); renderMerge(true); }
+  syncPaint(); syncViewer3D(true); suggest();
+}
+// the picked body paint in the 3D view (an approximation: one colour, four surfaces)
+function syncPaint(){
+  const o = id => extra.find(c => c.id === id)?.options.find(x => x.w === fit[id])?.name || '';
+  const hex = (o('fdb508cb').match(/#[0-9A-F]{6}/) || [])[0], f = o('paint_finish');
+  if (hex === syncPaint.hex && f === syncPaint.f) return;
+  syncPaint.hex = hex; syncPaint.f = f;
+  const v = window.CarViewer3D; if (!v) return;
+  if (!hex) return v.clearManualPaint();
+  $('#paintCol').value = hex.toLowerCase(); $('#paintFin').value = /matte/i.test(f) ? 'matte' : /metal|pearl|flake/i.test(f) ? 'metallic' : 'gloss';
+  v.setPreviewPaint($('#paintCol').value, $('#paintFin').value);
+}
+function setPart(it, w){
+  if (value(it) === w) return;
+  remember();
+  const bag = it.extra ? fit : pick;
+  if (!it.extra) delete swap[it.id];
+  if (!w) kept.delete(it.id);
+  if (w && !(it.extra && w === it.data.factory)) bag[it.id] = w; else delete bag[it.id];
+  // one livery on a car: a full one of the extra list and one of the Mod shop's take each other's place
+  const more = allItems().find(x => x.id === 'json_livery'), full = v => !!more?.data.options.find(o => o.w === v)?.whole;
+  if (w && !it.extra && it.id === 'livery' && full(fit.json_livery)) delete fit.json_livery;
+  if (w && it.id === 'json_livery' && full(w)){ delete pick.livery; delete swap.livery; }
+  const lit = !it.extra && it.id === 'livery' && it.data.options.find(o => o.w === w)?.lights;
+  if (lit && fit.police_lights && fit.police_lights !== lit){ fit.police_lights = lit; renderParts(true); }       // the department's own flashes
+  const el = document.querySelector(`.part[data-key="${it.key}"]`), v = value(it);
+  if (el){
+    el.classList.toggle('set', !!v);
+    el.querySelector('.v').textContent = v ? optName(it, v) : stockText(it);
+    el.querySelectorAll('.opts button').forEach(b => b.classList.toggle('on', b.dataset.w === v));
+    const sec = el.closest('.sec'), n = sec.querySelectorAll('.part.set').length; let c = sec.querySelector('.chg');
+    if (!c){ c = document.createElement('span'); c.className = 'chg'; sec.querySelector('summary').append(c); }
+    c.textContent = n ? t('đổi {n}', {n}) : '';
+  }
+  changed(false);
+}
+$('#partList').onclick = e => {
+  if (e.target.closest('[data-bumperdb]')) return openBumperDb();
+  const el = e.target.closest('.part'); if (!el) return;
+  const it = tabItems().find(x => x.key === el.dataset.key), o = e.target.closest('[data-w]');
+  if (flipFav(e)) return;
+  const kd = e.target.closest('.kinds button');
+  if (kd){
+    rimKind = kd.dataset.kind;
+    kd.parentElement.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === kd); b.setAttribute('aria-pressed', b === kd); });
+    sift(kd.closest('.pick')); kd.closest('.pick').querySelector('.opts').scrollTop = 0;
+    return;
+  }
+  if (o) return setPart(it, o.dataset.w);
+  const lw = e.target.closest('[data-lw]');
+  if (lw) return setSwap(it.id, {w: lw.dataset.lw, name: lw.dataset.name, from: lw.dataset.from});
+  if (e.target.closest('[data-lend]')) return openLent(it);
+  if (e.target.closest('[data-own]')){ lentFor = null; return renderParts(true); }
+  if (e.target.closest('.hold')){ kept.has(it.id) ? kept.delete(it.id) : kept.add(it.id); return renderParts(true); }
+  if (e.target.closest('.x')) return setPart(it, '');
+  if (!e.target.closest('.part-b')) return;
+  const was = openPart; openPart = was === it.key ? '' : it.key; lentFor = null; hidePeek();
+  const prev = document.querySelector('.part .pick'); if (prev){ prev.parentElement.querySelector('.part-b').setAttribute('aria-expanded', 'false'); prev.remove(); }
+  if (openPart){
+    el.insertAdjacentHTML('beforeend', pickerHtml(it)); el.querySelector('.part-b').setAttribute('aria-expanded', 'true');
+    const on = el.querySelector('.opts .on'), box = el.querySelector('.opts'); if (on) box.scrollTop = on.offsetTop - box.offsetTop - 60;
+    el.scrollIntoView({block: 'nearest'});
+  }
+};
+$('#partList').addEventListener('click', e => { const s = e.target.closest('summary'); if (s && !$('#partSearch').value && !$('#onlyChg').checked) openSecs.set(s.parentElement.dataset.sec, !s.parentElement.open); });
+function flipFav(e){
+  const f = e.target.closest('[data-fav]'); if (!f) return false;
+  const w = f.dataset.fav, on = !favs.has(w); on ? favs.add(w) : favs.delete(w);
+  store.send({favs: [...favs]}).then(ok => { if (!ok) toast(t('Không lưu được vào máy')); });
+  document.querySelectorAll(`[data-fav="${CSS.escape(w)}"]`).forEach(x => { x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; });
+  return true;
+}
+async function openLent(it){
+  const mine = lentFor = {key: it.key, items: null}, m = cur.model; renderParts(true);
+  const r = await get(`/api/borrow?m=${encodeURIComponent(m)}&slot=${encodeURIComponent(it.id)}`).catch(() => ({items: []}));
+  if (lentFor !== mine || cur.model !== m) return;
+  mine.items = r.items || []; renderParts(true);
+}
+$('#partList').oninput = e => {
+  if (e.target.matches('.flt')) sift(e.target.closest('.pick'));
+};
+$('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; $('#partSearch').value = ''; $('#onlyChg').checked = false; activeCat = b.dataset.cat; openPart = ''; renderRail(); renderParts(); };
+$('#partSearch').oninput = () => { openPart = ''; renderRail(); renderParts(); };
+$('#onlyChg').onchange = () => renderParts();
+$('#reset').onclick = () => { remember(); if (!cur.buildable){ useConfig(configs.find(c => c.kind === 'police')); return toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); } base = null; pick = {}; fit = {}; swap = {}; kept.clear(); lastSummary = ''; lastWarnings = []; changed(true); toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); };
+$('#undo').onclick = () => step(history, future);
+$('#redo').onclick = () => step(future, history);
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !cur || document.querySelector('dialog[open]') || e.target.matches('input:not([type=checkbox]):not([type=color]),textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey){ e.preventDefault(); step(history, future); }
+  else if (k === 'y' || k === 'z'){ e.preventDefault(); step(future, history); }
+});
+
+/* ---------- car list ---------- */
+// a car Save Garage has no plain build of can still be made when the game has it as a police car: that one is its base
+const canMake = m => !!m && (m.buildable || m.looks > 0);
+const POLICE = 'Police & Emergency';
+function renderList(){
+  const q = plain($('#q').value.trim()), cls = $('#clsSel').value, ok = $('#onlyOk').checked, d3 = $('#only3d').checked;
+  let html = '', last = '';
+  // police and emergency cars come first, in a section of their own, and are in their class as well
+  const pol = MODELS.filter(m => m.police).sort((a, b) => a.label.localeCompare(b.label)).map(m => [m, POLICE]), all = MODELS.filter(m => cls !== POLICE).map(m => [m, m.class]);
+  for (const [m, group] of [...(!cls || cls === POLICE ? pol : []), ...all]){
+    if (ok && !canMake(m) || d3 && !m.has_3d || cls && group !== cls || q && !plain(m.label + ' ' + m.model + ' ' + group + ' ' + t(group)).includes(q)) continue;
+    if (group !== last){ html += `<div class="cls">${esc(t(group))}</div>`; last = group; }
+    html += `<button class="car ${canMake(m) ? '' : 'no'} ${cur && cur.model === m.model ? 'sel' : ''}" data-m="${esc(m.model)}"${group === POLICE ? ' data-police="1"' : ''}><span>${esc(m.label)}</span>${canMake(m) ? '' : `<span class="tag">${t('chỉ xem')}</span>`}${m.has_3d ? '<span class="tag">3D</span>' : ''}</button>`;
+  }
+  $('#list').innerHTML = html || `<p class="mute" style="padding:20px 8px">${t('Không có xe nào khớp. Thử bỏ bớt bộ lọc.')}</p>`;
+}
+$('#q').oninput = $('#clsSel').onchange = $('#onlyOk').onchange = $('#only3d').onchange = renderList;
+$('#list').onclick = e => { const b = e.target.closest('[data-m]'); if (b) openModel(b.dataset.m, null, !!b.dataset.police); };
+$('#toggleSidebar').onclick = () => $('#toggleSidebar').setAttribute('aria-pressed', String(!$('#app').classList.toggle('nocars')));
+
+let strays = [];      // parts the 3D view found hanging beside the car
+// what the build is made on when not the stock car: {code, label, unknown, rest}, a ready-made configuration or an imported
+// code. rest: its parts this page has no name for. They stay on the car whatever else is changed
+let base = null, configs = [];
+function renderNotes(){
+  if (!cur) return;
+  $('#carSub').textContent = t(cur.class);
+  const n = cur.note || '';
+  $('#carNotes').textContent = !canMake(cur) ? t('Xe này chỉ xem được, chưa tạo được mã.') : !n ? '' :
+    /never owned/.test(n) ? t('Chưa thấy save nào từng có xe này. Nhớ sao lưu save trước khi thử.') :
+    /GTA\+/.test(n) ? t('Xe này có thêm bản GTA+. Ở đây chỉ dùng bản thường.') :
+    /aircraft or boat/.test(n) ? t('Máy bay, tàu: chưa thấy save nào để loại này trong garage. Nhớ sao lưu save.') : t('Xe này có lưu ý riêng: {x}', {x: n});
+  if (base && base.unknown) $('#carNotes').append(Object.assign(document.createElement('div'), {className: 'mute', textContent: t('Có {n} món tool không gọi được tên. Chúng vẫn được giữ nguyên khi sửa món khác.', {n: base.unknown})}));
+  for (const x of strays){
+    const slot = x.from && Object.keys(swap).find(k => swap[k].w === x.word);
+    const row = document.createElement('div'); row.className = 'stray';
+    row.textContent = slot ? t('{x} mượn từ {c} nằm văng ra ngoài xe. Vào game nhiều khả năng cũng vậy.', {x: swap[slot].name, c: carName(x.from)}) + ' ' : t('Hình 3D {x} nằm văng ra ngoài xe.', {x: x.asset});
+    if (slot) row.append(Object.assign(document.createElement('button'), {type: 'button', className: 'btn small', textContent: t('Bỏ món này'), onclick: () => setSwap(slot, swap[slot])}));
+    $('#carNotes').append(row);
+  }
+}
+let asPolice = false;     // opened from the police section: it starts as a police car
+async function openModel(name, preset, police){
+  const m = MODELS.find(m => m.model === name); if (!m) return;
+  const seq = ++loadSeq; asPolice = !!police;
+  cur = m; slots = []; extra = []; pick = {}; fit = {}; swap = {}; kept = new Set(); lentFor = null; lenders = []; lenderAt = ''; hidePeek(); history = []; future = []; openPart = ''; lastSummary = ''; lastWarnings = [];
+  $('#onlyChg').checked = false; $('#partSearch').value = ''; $('#plate').value = preset ? preset.plate || '' : '';
+  $('#list').querySelectorAll('.car').forEach(b => b.classList.toggle('sel', b.dataset.m === name));
+  $('#carName').textContent = cur.label; $('#carNotes').innerHTML = '';
+  $('#partList').innerHTML = '<p class="mute" style="padding:24px 14px;text-align:center">' + t('Đang tải...') + '</p>';
+  setCode('', '');
+  const r = await get('/api/model?m=' + encodeURIComponent(name));
+  if (seq !== loadSeq) return;       // another car was opened meanwhile
+  slots = r.slots || []; extra = r.extra || []; curCatalog = r.catalog || {}; suits = r.suits || {};
+  if (preset){ pick = {...preset.set}; fit = {...preset.fit}; swap = {...preset.swap}; lastSummary = preset.info || preset.summary || ''; }
+  base = preset && preset.base || (preset && preset.unknown && preset.code ? {code: preset.code, label: '', unknown: preset.unknown, rest: preset.rest || []} : null);
+  const items = allItems();
+  if (!items.some(it => it.cat === activeCat)) activeCat = (ICON_CATS.find(c => items.some(it => it.cat === c.id)) || {id: 'advanced'}).id;
+  $('#plate').disabled = !canMake(cur);
+  for (const v of ['full', 'wild']) $('#rMode').querySelector(`[value=${v}]`).disabled = !extra.length;
+  if (!extra.length) $('#rMode').value = 'safe';
+  $('#doRand').disabled = !canMake(cur);
+  renderNotes(); fillBatchTargets(); renderStyles(); renderRandInfo(); renderRail(); renderParts(); renderCounts(); loadLenders(); suggest();
+  loadConfigs();
+  if (preset && preset.code) setCode(preset.code, 'ok'); else setCode('', '');
+  tried = false;
+  if (window.CarViewer3D) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());
+}
+
+/* ---------- styles ---------- */
+const STYLE_DESC = {
+  street:'Hạ gầm vừa phải, mâm thể thao sát mép vè, sơn gọn, ít carbon.', drift:'Bánh trước nghiêng và đẩy rộng để ôm góc, bánh sau gần thẳng, mâm sâu, lốp drift.',
+  track:'Hạ thấp, mâm nhẹ, lốp đua bản rộng, carbon và cánh gió để bám đường.', drag:'Đầu thấp đuôi cao, bánh trước nhỏ, bánh sau to, mâm muscle, siêu nạp trên capo.',
+  offroad:'Nâng gầm theo loại xe, mâm và lốp địa hình, giá nóc, không carbon.', rally:'Gầm nhỉnh cao, mâm và lốp rally, đèn phụ, khung chống lật.',
+  luxury:'Hạ nhẹ, mâm lớn sang, viền chrome, sơn bóng, không cánh gió.', lowrider:'Gầm sát đất, mâm nan hoa nhỏ, chrome và vàng, nội thất nhung.',
+  donk:'Nâng cao, mâm 23 inch trở lên, chrome và vàng, sơn nổi.', retro:'Dáng xe thập niên 80–90: mâm cổ điển, viền chrome, vải caro, không carbon.',
+  showcar:'Gầm rất thấp, bánh nghiêng, mâm sâu, carbon và màu nổi để trưng bày.', murdered:'Đen toàn thân: sơn, mâm, viền, ống xả, kính tối.',
+  police:'Gần như zin: mâm thép, đèn còi, khung chắn trước, không kit.', ratrod:'Xe cũ gỉ sét, mâm thép, đầu thấp, siêu nạp lộ trên capo.'
+};
+const THEME_VI = {carbon_red:'Đỏ và carbon', stealth_black:'Đen toàn bộ', gold_bronze:'Đen và vàng đồng', white_blue:'Trắng và xanh', chrome_vip:'Bạc và chrome', candy_gold:'Vàng và candy',
+  midnight_purple:'Tím đêm', emerald_carbon:'Xanh rêu và đồng', police_bw:'Đen trắng cảnh sát', rust_patina:'Gỉ sét'};
+const themeName = id => t(THEME_VI[id] || (PRESETS.themes.find(x => x.id === id) || {label: id}).label);
+const styleName = id => { const s = PRESETS.styles.find(s => s.id === id); return s ? short(s) : id; };
+const WARN = {odd:'Phong cách này hiếm thấy trên loại xe này ngoài đời, nên có thể trông lạ.', crash:'Xe này từng làm crash game khi gọi giao xe. Nhớ sao lưu save.', swap:'Có dùng món nâng cao. Nên thử một xe trước trên máy chơi.', lent:'Có món mượn từ xe khác. Save Garage chưa thử loại này trên PS5: thử một xe và sao lưu save.'};
+const summary = r => [r.mix_style && r.mix_style !== 'none' ? styleName(r.style) + ' + ' + styleName(r.mix_style) : styleName(r.style) + (r.kind ? ' ' + kindName(r.style, r.kind) : ''), ...(r.look ? [r.look] : [themeName(r.theme)]), ...(r.like ? [t('theo mẫu {x}', {x: carName(r.like.model)})] : []),
+  t('{n} món đã đổi', {n: Object.keys(r.set).length + Object.keys(r.fit).length + Object.keys(r.swap || {}).length}), 'seed ' + r.seed].join(' · ');
+const short = s => s.label.split(/[\/(]/)[0].trim();
+function renderStyles(){
+  const list = PRESETS.styles.map(s => ({id: s.id, name: short(s), fit: suits[s.id]}));
+  if (cur) list.sort((a, b) => (b.fit ?? 1) - (a.fit ?? 1));
+  $('#styleGrid').innerHTML = [...list, {id: 'random', name: t('Ngẫu nhiên')}].map(s =>
+    `<button data-style="${s.id}" class="${style === s.id ? 'on' : ''} ${s.fit === 0 ? 'odd' : ''}" aria-pressed="${style === s.id}">${esc(s.name)}${s.fit === 2 ? `<small>${t('hợp xe')}</small>` : s.fit === 0 ? `<small>${t('lạ')}</small>` : ''}</button>`).join('');
+  setOptions('#rKind', [['', t('Mỗi lần một kiểu khác')], ...kindsOf(style).map(k => [k.id, k.label])]); $('#rKindBox').hidden = !kindsOf(style).length;
+  $('#rStyleDesc').textContent = t(STYLE_DESC[style] || 'Tự chọn một phong cách hợp với xe này.');
+}
+$('#styleGrid').onclick = e => { const b = e.target.closest('[data-style]'); if (b){ style = b.dataset.style; lastKind = ''; $('#rKind').value = ''; renderStyles(); suggest(); } };
+let lastKind = '';          // the kind made last: the next one is another
+const kindsOf = s => (PRESETS.styles.find(x => x.id === s) || {}).kinds || [];
+const kindName = (s, k) => (kindsOf(s).find(x => x.id === k) || {}).label || '';
+function setOptions(id, list){       // list: [value, text]; keeps the choice when it is still there
+  const el = $(id), was = el.value;
+  el.innerHTML = list.map(([v, x]) => `<option value="${esc(v)}">${esc(x)}</option>`).join('');
+  if (list.some(([v]) => v === was)) el.value = was;
+}
+function fillSelects(){
+  const st = PRESETS.styles.map(s => [s.id, short(s)]), mix = [['none', t('Không pha')], ['auto', t('Tự chọn')], ...st];
+  const th = [['auto', t('Tự chọn theo phong cách')], ...PRESETS.themes.map(x => [x.id, themeName(x.id)])];
+  setOptions('#bStyle', [['random', t('Ngẫu nhiên, hợp từng xe')], ...st]);
+  setOptions('#exStyle', [['', t('Tự đoán')], ...st]); exKinds();
+  setOptions('#rMix', mix); setOptions('#bMix', mix); setOptions('#rTheme', th); setOptions('#bTheme', th);
+  setOptions('#clsSel', [['', t('Mọi loại xe')], [POLICE, t(POLICE)], ...[...new Set(MODELS.map(m => m.class))].map(c => [c, t(c)])]);
+}
+function fillBatchTargets(){
+  setOptions('#bTarget', [['ALL', t('Mọi loại, hợp phong cách')], ...(canMake(cur) ? [['CUR', t('Xe đang chọn: {x}', {x: cur.label})]] : []),
+    ...[...new Set(MODELS.filter(canMake).map(m => m.class))].map(c => ['CLS:' + c, t(c)])]);
+}
+$('#doRand').onclick = async () => {
+  if (!cur) return;
+  const b = $('#doRand'), seq = loadSeq; b.disabled = true;
+  try {
+    const r = await post('/api/randomize', {model: cur.model, style, mix_style: $('#rMix').value, mode: $('#rMode').value, theme: $('#rTheme').value, seed: $('#rSeed').value.trim(),
+      kind: $('#rKind').value, avoid: lastKind, borrow: $('#rBorrow').value, learn: $('#rLearn').value, keep: [...kept], have: Object.fromEntries([...kept].map(id => [id, pick[id] || fit[id]]).filter(x => x[1]))});
+    if (seq !== loadSeq) return;
+    if (!r.ok) return setCode(t(r.error || 'Không độ được xe này.'), 'err');
+    remember();
+    const was = {pick, fit, swap};
+    lastKind = r.kind || ''; base = r.base || null; pick = {...r.set}; fit = {...r.fit}; swap = {...r.swap};
+    for (const id of kept){ delete pick[id]; delete fit[id]; delete swap[id]; for (const k of ['pick', 'fit', 'swap']) if (was[k][id]) ({pick, fit, swap})[k][id] = was[k][id]; }
+    lastSummary = r; lastWarnings = r.codes || []; $('#plate').value = r.plate || '';
+    changed(true);
+  } catch(e){ setCode(t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'), 'err'); }
+  finally { b.disabled = !canMake(cur); }
+};
+const sumText = () => typeof lastSummary !== 'object' ? lastSummary : lastSummary.imported ? t('Nhập từ mã') : lastSummary.standout ? t('Bản có sẵn: {x}', {x: lastSummary.standout}) : summary(lastSummary);
+function renderRandInfo(){
+  const text = sumText();
+  $('#randInfo').innerHTML = (text ? `<p class="note">${esc(text)}</p>` : '') + Object.entries(swap).map(([id, x]) => { const it = allItems().find(i => !i.extra && i.id === id); return `<p class="note">${esc((it ? title(it) : id) + ': ' + lentText(x))}</p>`; }).join('') + lastWarnings.map(w => `<p class="note warn">${esc(t(WARN[w]))}</p>`).join('');
+}
+/* ---------- cars the random builds learn from ---------- */
+function exKinds(){ setOptions('#exKind', [['', t('Mọi kiểu')], ...kindsOf($('#exStyle').value).map(k => [k.id, k.label])]); $('#exKind').disabled = !$('#exStyle').value; }
+$('#exStyle').onchange = exKinds;
+async function examples(req){
+  try {
+    const r = await post('/api/learn', req);
+    if (!r.ok) return say('#exMsg', r.error);
+    $('#exList').innerHTML = r.items.map(x => `<div class="item"><div class="row"><div class="grow"><b>${esc(x.label)}</b><div class="mute">${esc([styleName(x.style), kindName(x.style, x.kind), x.id ? '' : t('Có sẵn trong tool')].filter(Boolean).join(' · '))}</div></div>${x.id ? `<button type="button" class="btn small" data-forget="${esc(x.id)}">${t('Gỡ')}</button>` : ''}</div></div>`).join('');
+    if (req.add){ $('#exText').value = ''; say('#exMsg', 'Đã học {n} xe.', {n: r.added}); } else say('#exMsg', '');
+  } catch(e){ say('#exMsg', 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+}
+$('#exBox').ontoggle = () => $('#exBox').open && examples({});
+$('#exAdd').onclick = () => $('#exText').value.trim() ? examples({add: $('#exText').value, style: $('#exStyle').value, kind: $('#exKind').value}) : say('#exMsg', 'Dán mã xe vào ô trước đã.');
+$('#exList').onclick = e => e.target.dataset.forget && examples({remove: e.target.dataset.forget});
+/* ---------- ready-made configurations of the car, from Save Garage ---------- */
+const CFG_KIND = {police: 'Xe cảnh sát, cứu hộ của game', department: 'Thêm tem của đơn vị khác', community: 'Xe cảnh sát cộng đồng làm', standout: 'Xe đặc biệt', game: 'Xe đặc biệt', data: 'Xe đặc biệt', look: 'Cấu hình của game', mission: 'Xe trong nhiệm vụ', called: 'Xe đặc biệt, chỉ gọi tới'};
+async function loadConfigs(){
+  const m = cur.model; configs = []; renderCfgBtn();
+  const r = canMake(cur) ? await get('/api/configs?m=' + encodeURIComponent(m)).catch(() => []) : [];
+  if (!cur || cur.model !== m) return;
+  configs = Array.isArray(r) ? r : [];
+  if (!cur.buildable && !base) useConfig(configs.find(c => c.kind === 'police'));      // nothing else to start from
+  else if (asPolice && !base && !Object.keys(pick).length) {      // the police spec takes no mods in the game: another one first
+    const c = ['police', 'community', 'department'].flatMap(k => configs.filter(c => c.kind === k));
+    if (c.length) useConfig(c.find(c => !c.spec) || c[0]);
+  }
+  asPolice = false;
+  renderCfgBtn();
+}
+function renderCfgBtn(){
+  const b = $('#cfgBtn'); b.hidden = !configs.length;
+  b.textContent = base && base.label ? t('Cấu hình: {x}', {x: base.label}) : t('Chọn cấu hình ({n})', {n: configs.length});
+  if ($('#cfgModal').open) renderConfigs();
+}
+function renderConfigs(){
+  const own = cur.pic && !cur.page ? cur.pic : '';
+  const card = (i, name, sub, pic, on) => `<button type="button" class="cfg ${on ? 'on' : ''}" data-cfg="${i}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ''}<span><b>${esc(name)}</b><small>${esc(sub)}</small></span></button>`;
+  const sub = c => t(CFG_KIND[c.kind] || 'Cấu hình của game') + (c.spec ? '. ' + t('Loại này không đổ xăng và không độ được trong game.') : '');
+  $('#cfgList').innerHTML = (cur.buildable ? card(-1, t('Bản thường'), cur.label, own, !base || !base.label) : '') + configs.map((c, i) => card(i, c.name, sub(c), c.pic, base && base.key === c.key)).join('');
+}
+$('#cfgBtn').onclick = () => { renderConfigs(); $('#cfgModal').showModal(); };
+$('#cfgList').onclick = e => {
+  const b = e.target.closest('[data-cfg]'); if (!b) return;
+  $('#cfgModal').close(); remember(); useConfig(configs[b.dataset.cfg]);
+};
+function useConfig(c){
+  kept.clear();
+  base = c ? {key: c.key, code: c.code, label: c.name, unknown: c.unknown, rest: c.rest} : null;
+  pick = c ? {...c.set} : {}; fit = c ? {...c.fit} : {}; swap = c ? {...c.swap} : {}; lastSummary = c ? {standout: c.name} : ''; lastWarnings = [];
+  if (c && !$('#plate').value) $('#plate').value = cur.model.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
+  changed(true);
+}
+
+/* ---------- code, copy, save ---------- */
+function setCode(text, kind){
+  lastCode = kind === 'ok' ? text : '';
+  $('#out').textContent = text; $('#out').className = 'code ' + (kind === 'err' ? 'err' : '');
+  $('#go').hidden = !!lastCode; $('#copy').hidden = $('#save').hidden = $('#sgt').hidden = !lastCode;
+  $('#go').disabled = !canMake(cur); $('#go').textContent = t('Tạo mã');
+}
+$('#plate').oninput = () => { if (lastCode) setCode('', ''); };
+$('#go').onclick = async () => {
+  if (!canMake(cur) || !cur.buildable && !base) return;
+  const plate = ($('#plate').value.trim() || 'SG CUSTM').toUpperCase();
+  if (!/^[A-Z0-9 ]{1,8}$/.test(plate)) return setCode(t('Biển số chỉ gồm A–Z, 0–9 và dấu cách, tối đa 8 ký tự.'), 'err');
+  $('#go').disabled = true; $('#go').textContent = t('Đang tạo...');
+  const now = JSON.stringify([cur.model, $('#plate').value, pick, fit, swap]);
+  let r;
+  try { r = await post('/api/build', {model: cur.model, plate, set: pick, fit, swap, ...(base && base.code ? {base: base.code} : {})}); }
+  catch(e){ return setCode(t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'), 'err'); }
+  if (now !== JSON.stringify([cur.model, $('#plate').value, pick, fit, swap])) return setCode('', '');   // changed while it was being made
+  r.ok ? setCode(r.code, 'ok') : setCode(t(r.error) + (r.detail ? ' (' + r.detail + ')' : ''), 'err');
+};
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){ const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast(t('Đã copy'));
+}
+$('#copy').onclick = () => copyText(lastCode);
+$('#sgt').onclick = async () => {        // the same car for Save Garage's high-quality 3D studio
+  const r = await post('/api/studio', {code: lastCode, name: cur.label}).catch(() => null);
+  r && r.ok ? copyText(r.code) : toast(t(r ? r.error : 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'));
+};
+$('#save').onclick = () => { $('#saveNameInput').value = cur.label + ' ' + new Date().toLocaleDateString(window.I18N.lang); $('#saveModal').showModal(); $('#saveNameInput').select(); };
+$('#saveForm').onsubmit = async e => {
+  e.preventDefault();
+  const ok = await store.add({name: $('#saveNameInput').value.trim() || cur.label, model: cur.model, label: cur.label, plate: $('#plate').value, set: {...pick}, fit: {...fit}, swap: {...swap}, base, code: lastCode, summary: sumText(), info: typeof lastSummary === 'object' ? {style: lastSummary.style, mix_style: lastSummary.mix_style, theme: lastSummary.theme, seed: lastSummary.seed, standout: lastSummary.standout, imported: lastSummary.imported, set: lastSummary.set || {}, fit: lastSummary.fit || {}, swap: lastSummary.swap || {}} : null});
+  $('#saveModal').close(); toast(ok ? t('Đã lưu') : t('Không lưu được vào máy')); renderSaved();
+};
+function renderSaved(){
+  const l = store.get();
+  $('#savedCount').textContent = l.length ? t('{n} bản', {n: l.length}) : ''; $('#expSaved').disabled = !l.length;
+  $('#savedList').innerHTML = l.map((s, i) => `<div class="item"><div><b>${esc(s.name)}</b><div class="mute">${esc(s.label || s.model)}${s.plate ? ' · ' + esc(s.plate) : ''}</div></div>
+    <div class="row"><button class="btn small" data-open="${i}">${t('Mở')}</button><button class="btn small" data-cp="${i}">${t('Copy mã')}</button><span class="grow"></span><button class="btn quiet small" data-del="${i}">${t('Xóa')}</button></div></div>`).join('')
+    || `<p class="mute">${store.error ? t('Không đọc được file lưu.') + ' ' + esc(store.error) : t('Chưa lưu bản nào. Tạo mã xong, bấm Lưu để giữ lại ở đây.')}</p>`;
+}
+$('#savedList').onclick = async e => {
+  const d = e.target.dataset, l = store.get();
+  if (d.cp !== undefined) copyText(l[d.cp].code);
+  if (d.open !== undefined){ openModel(l[d.open].model, l[d.open]); switchTab('tune'); }
+  if (d.del !== undefined){
+    if (e.target.dataset.sure === undefined){ e.target.dataset.sure = ''; e.target.textContent = t('Xóa thật?'); return; }
+    if (!await store.remove(l[d.del].id)) toast(t('Không lưu được vào máy')); renderSaved();
+  }
+};
+function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$('#expSaved').onclick = () => download('savecar_builder_saved.json', JSON.stringify(store.get(), null, 2), 'application/json');
+$('#impSaved').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async () => {
+  const f = $('#impFile').files[0]; $('#impFile').value = ''; if (!f) return;
+  let l; try { l = JSON.parse(await f.text()); } catch(e){}
+  l = Array.isArray(l) ? l : l && Array.isArray(l.items) ? l.items : null;
+  const n = store.get().length;
+  if (!l || !await store.add(l)) return toast(t(l ? 'Không lưu được vào máy' : 'File này không phải bản lưu của SAVECAR_builder.'));
+  renderSaved(); toast(t('Đã thêm {n} bản', {n: store.get().length - n}));
+};
+
+function switchTab(t){
+  $('#inspTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t));
+  hidePeek();
+}
+$('#inspTabs').onclick = e => { if (e.target.dataset.tab) switchTab(e.target.dataset.tab); };
+
+/* ---------- suggestions: parts of other cars that suit this build ---------- */
+const WHY = {gap: 'xe này chưa có món kiểu đó', better: 'đúng kiểu hơn món của xe', variety: 'một lựa chọn khác'};
+let sugSeq = 0;
+async function suggest(){
+  if (!$('#sugBox').open) return;
+  const seq = ++sugSeq, made = typeof lastSummary === 'object' && lastSummary.style ? lastSummary : null, s = style === 'random' ? made && made.style : style;
+  if (!cur || !s){ $('#sugList').innerHTML = ''; return say('#sugNote', cur ? 'Chọn một phong cách để xem gợi ý.' : 'Chọn xe để xem các món độ.'); }
+  const kind = $('#rKind').value || (made && made.style === s ? made.kind : '') || '';
+  const r = await post('/api/suggest', {model: cur.model, style: s, kind, on: Object.fromEntries(Object.entries(swap).map(([k, x]) => [k, x.w]))}).catch(() => ({items: []}));
+  if (seq !== sugSeq) return;
+  const by = {}; for (const o of r.items) (by[o.slot] ||= []).push(o);
+  say('#sugNote', r.items.length ? 'Theo phong cách {x}. Trỏ chuột để xem 3D, bấm để gắn, bấm lại để bỏ.' : 'Không có món mượn nào hợp phong cách {x} cho xe này.', {x: [styleName(s), kindName(s, kind)].filter(Boolean).join(' ')});
+  $('#sugList').innerHTML = Object.entries(by).map(([slot, l]) => { const it = allItems().find(i => !i.extra && i.id === slot);
+    return `<h4>${esc(it ? title(it) : slot)} <small>${esc(t(WHY[l[0].why]))}</small></h4>` + l.map(o => lentRow(o, slot, carName(o.from) + (o.sure ? '' : ' · ' + t('chưa đo được')))).join(''); }).join('');
+}
+$('#sugBox').ontoggle = () => suggest();
+$('#rKind').onchange = () => suggest();
+$('#sugList').onclick = e => { if (flipFav(e)) return; const p = e.target.closest('[data-lw]'); if (p) setSwap(p.dataset.slot, {w: p.dataset.lw, name: p.dataset.name, from: p.dataset.from}); };
+
+/* ---------- parts of one other car ---------- */
+let lenderParts = null;
+async function loadLenders(){
+  const m = cur.model; lenders = []; lenderAt = ''; lenderParts = null; renderMerge();
+  const r = await get('/api/borrow?m=' + encodeURIComponent(m)).catch(() => ({}));
+  if (!cur || cur.model !== m) return;
+  lenders = r.cars || []; renderMerge();
+}
+function renderMerge(keepScroll){
+  const box = $('#mgList'), y = box.scrollTop, q = plain($('#mgSearch').value.trim());
+  $('#mgHead').hidden = !lenderAt; $('#mgName').textContent = lenderAt ? carName(lenderAt) : '';
+  $('#mgSearch').placeholder = t(lenderAt ? 'Tìm món độ' : 'Tìm xe cho mượn');
+  if (!cur) box.innerHTML = `<p class="mute">${t('Chọn xe để xem các món độ.')}</p>`;
+  else if (!lenderAt){
+    const l = lenders.filter(x => !q || plain(carName(x.model)).includes(q));
+    const part = (h, x) => x.length ? `<h4>${t(h)}</h4>${x.map(c => `<button data-lender="${esc(c.model)}" data-pcar="${esc(c.model)}"><span>${esc(carName(c.model))}</span><small>${t('{n} món', {n: c.parts})}</small></button>`).join('')}` : '';
+    box.innerHTML = `<div class="opts tall">${part('Xe cùng dáng', l.filter(x => x.near)) + part('Dáng khác, dễ bị lệch', l.filter(x => !x.near)) || `<p class="mute">${t('Không có xe nào khớp. Thử bỏ bớt bộ lọc.')}</p>`}</div>`;
+  } else if (!lenderParts) box.innerHTML = `<p class="mute">${t('Đang tải...')}</p>`;
+  else box.innerHTML = `<div class="opts tall">${allItems().filter(it => !it.extra && lenderParts[it.id]).map(it => {
+      const l = favFirst(lenderParts[it.id]).filter(o => !q || plain(o.name + ' ' + title(it)).includes(q));
+      return l.length ? `<h4>${esc(title(it))}</h4>${l.map(o => lentRow(o, it.id, o.near ? '' : o.off ? offText(o).slice(3) : t(o.sure ? 'dễ lệch' : 'có thể không hiện'))).join('')}` : '';
+    }).join('') || `<p class="mute">${t('Không có món nào khớp.')}</p>`}</div>`;
+  box.scrollTop = keepScroll ? y : 0;
+}
+$('#mgSearch').oninput = () => renderMerge();
+$('#mgBack').onclick = () => { lenderAt = ''; lenderParts = null; $('#mgSearch').value = ''; hidePeek(); renderMerge(); };
+$('#mgList').onclick = async e => {
+  if (flipFav(e)) return;
+  const c = e.target.closest('[data-lender]'), p = e.target.closest('[data-lw]');
+  if (p) return setSwap(p.dataset.slot, {w: p.dataset.lw, name: p.dataset.name, from: p.dataset.from});
+  if (!c) return;
+  const at = lenderAt = c.dataset.lender, m = cur.model; lenderParts = null; $('#mgSearch').value = ''; renderMerge();
+  const r = await get(`/api/borrow?m=${encodeURIComponent(m)}&from=${encodeURIComponent(at)}`).catch(() => ({}));
+  if (lenderAt === at && cur.model === m){ lenderParts = r.slots || {}; renderMerge(); }
+};
+
+/* ---------- the small window: what the pointer or the keyboard is on, by itself in 3D ---------- */
+let peekT = 0, peekKey = '', tried = false;
+function peekOf(el){
+  if (!el || !el.closest) return null;
+  const car = el.closest('[data-pcar], .car[data-m]');
+  if (car){ const m = car.dataset.pcar || car.dataset.m, x = MODELS.find(q => q.model === m); return x && x.has_3d ? {model: m, name: x.label, sub: t(x.class)} : x ? {name: x.label, sub: t(x.class), none: true, car: x} : null; }
+  const b = el.closest('.opts [data-w], .opts [data-lw]'); if (!b || !cur) return null;
+  if (b.dataset.lw){ const it = allItems().find(i => !i.extra && i.id === b.dataset.slot); return it && {model: b.dataset.from, cat: it.data.hash, word: b.dataset.lw, name: b.dataset.name, sub: t('mượn từ {x}', {x: carName(b.dataset.from)}), it, from: b.dataset.from}; }
+  const it = tabItems().find(i => i.key === b.closest('.part').dataset.key), o = it && it.data.options.find(o => o.w === b.dataset.w);
+  return o ? {model: o.from || cur.model, from: o.from || '', pic: o.pic || '', page: o.page || '', cat: it.extra ? it.data.id : it.data.hash, word: o.w, name: nameOf(o), sub: title(it), it} : null;
+}
+function hidePeek(){
+  clearTimeout(peekT); peekKey = ''; $('#peek').hidden = true;
+  if (window.CarViewer3D && window.CarViewer3D.closePart) window.CarViewer3D.closePart();
+  untry();
+}
+function untry(){ if (tried){ tried = false; syncViewer3D(); } }
+function tryOn(p){        // on the car itself, only in the 3D view: the build is not touched
+  if (!$('#tryOn').checked || !p.it || !window.CarViewer3D) return untry();
+  const list = activeSelections().filter(s => s.slot !== p.it.id);
+  list.push({slot: p.it.id, cat: p.cat, label: p.it.data.label || p.it.id, word: p.word, name: p.name, from: p.from || ''});
+  tried = true; window.CarViewer3D.applyBuild(list.map(s => s.word), list);
+}
+const PEEK_MSG = {lack: 'Chưa có file 3D của món này.', none: 'Món này không có hình riêng.', colour: ''};
+async function peek(p){
+  const v = window.CarViewer3D, key = [p.model, p.word || '', p.name].join('|');
+  if (key === peekKey) return;
+  peekKey = key;
+  $('#peek').hidden = false; $('#peekName').textContent = p.name; $('#peekFrom').textContent = p.sub; $('#peekTry').hidden = !p.it;
+  $('#peekMsg').textContent = t('Đang tải...'); $('#peekView').style.visibility = 'hidden';       // not the last car under this one's name
+  tryOn(p);
+  const got = p.pic ? 'pic' : p.none ? (v && v.closePart && v.closePart(), 'car') : v && v.previewPart ? await v.previewPart($('#peekView'), p).catch(() => 'lack') : 'none';
+  if (peekKey !== key || got === 'old') return;
+  $('#peekView').style.visibility = got === 'shown' || got === 'colour' ? '' : 'hidden';
+  if (p.pic){ $('#peekMsg').innerHTML = `<figure class="pic whole"><img src="${esc(p.pic)}" alt="" onerror="this.replaceWith(${esc(JSON.stringify(t('Không tải được ảnh.')))})"></figure>`; if (p.page) $('#peekFrom').textContent = t('Ảnh minh họa: {x}', {x: 'GTA Wiki'}); $('#peekView').style.visibility = 'hidden'; return; }
+  if (got === 'car' && p.car && p.car.pic){ $('#peekMsg').innerHTML = picHtml(p.car, true); return; }
+  $('#peekMsg').textContent = got === 'shown' ? '' : got === 'car' || (!p.word && got !== 'shown') ? t('Xe này chưa có file 3D') : PEEK_MSG[got] ? t(PEEK_MSG[got]) : '';
+}
+function point(e){
+  const p = peekOf(e.target);
+  clearTimeout(peekT);
+  if (p) peekT = setTimeout(() => peek(p), p.word ? 140 : 320);      // a car is a bigger file: only when the pointer rests
+  else if (!(e.target.closest && e.target.closest('#peek'))) leave();
+}
+function leave(){ clearTimeout(peekT); if (!$('#peek').hidden) peekT = setTimeout(hidePeek, 250); }       // time to reach the small window itself
+document.addEventListener('pointerover', point);
+document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) point(e); });
+document.addEventListener('pointerout', e => { if (!e.relatedTarget) leave(); });       // out of the page
+window.addEventListener('blur', leave);
+$('#tryOn').onchange = () => { peekKey = ''; untry(); };
+
+/* ---------- several cars at once ---------- */
+$('#bRun').onclick = async () => {
+  const target = $('#bTarget').value, count = Math.max(1, Math.min(15, parseInt($('#bCount').value || '5', 10)));
+  $('#bRun').disabled = true; say('#bStatus', 'Đang tạo {n} xe...', {n: count}); $('#bOut').innerHTML = ''; $('#bActs').hidden = true;
+  try {
+    const r = await post('/api/batch', {model: target === 'CUR' && cur ? cur.model : '', car_class: target.startsWith('CLS:') ? target.slice(4) : 'ALL', count,
+      style: $('#bStyle').value, mix_style: $('#bMix').value, mode: $('#bMode').value, theme: $('#bTheme').value, seed: $('#bSeed').value.trim(), borrow: $('#rBorrow').value, learn: $('#rLearn').value});
+    if (!r.ok) say('#bStatus', r.error);
+    else {
+      batchItems = r.items || []; const ok = batchItems.filter(x => x.ok).length;
+      say('#bStatus', 'Xong {a}/{b} xe · seed {s}', {a: ok, b: batchItems.length, s: r.seed}); $('#bActs').hidden = !batchItems.length; $('#bCopyAll').disabled = !ok;
+      renderBatch();
+    }
+  } catch(e){ say('#bStatus', 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+  $('#bRun').disabled = false;
+};
+function renderBatch(){
+      $('#bOut').innerHTML = batchItems.map((x, i) => `<div class="item"><div><b>${esc(x.label)}</b> <span class="mute">${esc(x.plate)} · ${esc(styleName(x.style))}</span></div>
+        ${x.ok ? '' : `<div class="code err">${esc(t(x.error))}</div>`}<div class="row"><button class="btn small" data-bopen="${i}">${t('Mở')}</button>${x.ok ? `<button class="btn small" data-bcopy="${i}">${t('Copy mã')}</button>` : ''}</div></div>`).join('');
+}
+$('#bOut').onclick = e => {
+  const d = e.target.dataset;
+  if (d.bcopy !== undefined) copyText(batchItems[d.bcopy].code);
+  if (d.bopen !== undefined){ { const x = batchItems[d.bopen]; openModel(x.model, {...x, info: x}); } switchTab('tune'); }
+};
+$('#bCopyAll').onclick = () => copyText(batchItems.filter(x => x.ok).map(x => `${x.label} (${x.plate})\n${x.code}`).join('\n\n'));
+$('#bTxt').onclick = () => download('savecar_builder_builds.txt', batchItems.map(x => `${x.label} (${x.model}) · ${x.plate}\n${summary(x)}\n${x.ok ? x.code : t('Lỗi: {x}', {x: t(x.error)})}\n`).join('\n'), 'text/plain;charset=utf-8');
+$('#bJson').onclick = () => download('savecar_builder_builds.json', JSON.stringify(batchItems.map(x => ({...x, summary: summary(x), error: x.error && t(x.error)})), null, 2), 'application/json');
+
+/* ---------- codes from other people ---------- */
+let codeItems = [];
+$('#openCode').onclick = () => { $('#codeModal').showModal(); $('#codeText').select(); };
+function openCodeItem(x){ $('#codeModal').close(); openModel(x.model, {...x, info: {imported: true}}); switchTab('tune'); }
+function renderCodes(){
+  $('#codeOut').innerHTML = codeItems.map((x, i) => x.ok
+    ? `<div class="item"><div><b>${esc(x.label)}</b> <span class="mute">${esc(x.plate)}</span></div><div class="row"><button type="button" class="btn small" data-cin="${i}">${t('Mở')}</button><button type="button" class="btn small" data-csave="${i}">${t('Lưu')}</button></div></div>`
+    : `<div class="item"><div class="code">${esc(x.code)}…</div><div class="code err">${esc(t(x.error))}</div></div>`).join('');
+}
+$('#codeForm').onsubmit = async e => {
+  e.preventDefault();
+  $('#codeRead').disabled = true; say('#codeMsg', 'Đang tải...'); codeItems = []; renderCodes();
+  try {
+    const r = await post('/api/import', {text: $('#codeText').value});
+    codeItems = r.items || [];
+    const ok = codeItems.filter(x => x.ok);
+    say('#codeMsg', !r.ok ? r.error : codeItems.length > 1 ? 'Đọc được {a}/{b} mã.' : '', {a: ok.length, b: codeItems.length});
+    if (codeItems.length === 1 && ok.length){ $('#codeText').value = ''; openCodeItem(ok[0]); }
+    else renderCodes();
+  } catch(x){ say('#codeMsg', 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+  $('#codeRead').disabled = false;
+};
+$('#codeOut').onclick = async e => {
+  const d = e.target.dataset;
+  if (d.cin !== undefined) openCodeItem(codeItems[d.cin]);
+  if (d.csave !== undefined){
+    const x = codeItems[d.csave];
+    const ok = await store.add({name: [x.label, x.plate].filter(Boolean).join(' '), model: x.model, label: x.label, plate: x.plate, set: x.set, fit: x.fit, swap: x.swap, unknown: x.unknown, rest: x.rest, code: x.code, summary: '', info: {imported: true}});
+    toast(ok ? t('Đã lưu') : t('Không lưu được vào máy')); renderSaved(); e.target.disabled = ok;
+  }
+};
+
+/* ---------- dialogs ---------- */
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+function openImport(){ renderSources(); $('#importModal').showModal(); }
+$('#openImport3D').onclick = openImport;
+function renderSources(msg){
+  const s3 = STATUS_3D;
+  $('#importMsg').textContent = msg || t('Đang có {n} file 3D.', {n: num(s3.total_glb)});
+  $('#srcList').innerHTML = (s3.sources || []).map((s, i) => `<div class="item"><div class="row"><div class="grow"><code style="overflow-wrap:anywhere">${esc(s.path)}</code><div class="mute">${s.auto ? t('Tự tìm') + ' · ' : ''}${s.ok ? t('{n} file 3D', {n: num(s.glb_count)}) : esc(t('Lỗi: {x}', {x: t(s.error)}))}</div></div><button class="btn small" data-rm="${i}">${t('Gỡ')}</button></div></div>`).join('');
+}
+async function sourcesTask(wait, job){
+  $('#importMsg').textContent = wait;
+  try {
+    const [st, msg] = await job();
+    if (!st) return renderSources(msg);
+    STATUS_3D = st; window.CarViewer3D && window.CarViewer3D.sourcesChanged && window.CarViewer3D.sourcesChanged();
+    { const o = MODELS.map(m => m.model); MODELS = (await get('/api/models')).sort((a, b) => o.indexOf(a.model) - o.indexOf(b.model)); } if (cur) cur = MODELS.find(m => m.model === cur.model) || cur;
+    renderList(); renderSources(msg);
+    if (cur && window.CarViewer3D) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());
+  } catch(e){ $('#importMsg').textContent = t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+}
+const added = r => [r.status, r.errors && r.errors.length ? r.errors.join(' | ') : t('Đã thêm.')];
+const pick3D = kind => sourcesTask(t('Chọn trong cửa sổ vừa mở...'), async () => { const r = await post('/api/3d/pick', {kind}); return r.cancelled ? [null, t('Chưa chọn gì.')] : added(r); });
+$('#pickZip').onclick = () => pick3D('zip'); $('#pickFolder').onclick = () => pick3D('folder');
+// which vehicles have no 3D file here, by class; those with a picture only are marked
+function no3dText(){
+  const by = {}; for (const m of MODELS) if (!m.has_3d) (by[t(m.class)] ||= []).push(m.label + (m.pic ? ' *' : ''));
+  return Object.entries(by).map(([c, l]) => `${c} (${l.length}): ${l.join(', ')}`).join('\n');
+}
+function renderNo3d(){
+  const n = MODELS.filter(m => !m.has_3d).length;
+  $('#no3dSum').textContent = t('Xe chưa có 3D: {n}/{all}', {n, all: MODELS.length});
+  const at = MODELS.filter(m => !m.has_3d && m.in_sg).map(m => m.label);
+  $('#no3dSg').textContent = at.length ? t('Save Garage có 3D của {n} xe này, mở từng xe ở đó một lần là hiện ở đây: {x}', {n: at.length, x: at.join(', ')}) : '';
+  $('#no3dList').textContent = no3dText() + (n ? '\n\n' + t('* có ảnh thay cho 3D') : '');
+}
+$('#no3dCopy').onclick = () => copyText($('#no3dList').textContent);
+let fitText = '';
+$('#fitRun').onclick = async () => {
+  $('#fitRun').disabled = true; $('#fitGet').hidden = true;
+  try {
+    let r = await post('/api/fitcheck', {start: true});
+    while (r.run){ say('#fitMsg', 'Đang đo: {a}/{b} xe', {a: r.at, b: r.of || '?'}); await new Promise(k => setTimeout(k, 700)); r = await post('/api/fitcheck', {}); }
+    if (r.error || !r.sum) say('#fitMsg', 'Lỗi: {x}', {x: r.error || '?'});
+    else if (!r.sum.cars) say('#fitMsg', 'Chưa có file 3D nào để đo.');
+    else { fitText = r.text; $('#fitGet').hidden = false; say('#fitMsg', 'Đã đo {n} xe: {a} món đúng chỗ, {b} món lệch, {c} món không đo được.', {n: r.sum.cars, a: r.sum.right, b: r.sum.off, c: r.sum.unknown}); }
+  } catch(e){ say('#fitMsg', 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+  $('#fitRun').disabled = false;
+};
+$('#fitGet').onclick = () => download('savecar_builder_borrow_check.txt', fitText, 'text/plain;charset=utf-8');
+// what the scan found of Save Garage's own models, and if nothing, why
+function keptText(k){
+  const on = k.places.some(p => p.cache), name = h => (MODELS.find(m => m.hash === h) || {}).label || h;
+  $('#keepOn').hidden = !k.places.some(p => p.cache === false);
+  const why = k.dev && !k.list ? t('Garage Development Build không tải được 3D của Save Garage, nó chỉ có bộ 184 xe. Muốn thêm xe thì cần Save Garage bản chính thức.')
+    : k.places.length && !on ? t('Save Garage đang tắt lưu 3D nên xe mở ở đó không được giữ lại. Đóng Save Garage rồi bấm Bật lưu 3D.')
+    : !k.places.length && !k.list ? t('Không thấy dữ liệu của Save Garage trên máy này. Mở nó một lần rồi quét lại.')
+    : !k.list ? t('Đã bật lưu 3D nhưng Save Garage chưa lưu xe nào. Mở lại nó rồi mở một xe ở dạng 3D. Chỉ bản chính thức tải được 3D, bản chạy từ mã nguồn thì không.') : '';
+  return [t('Lấy được {n} xe từ Save Garage.', {n: k.shown}), why, k.part.length ? t('Chưa đủ chi tiết, mở lại ở đó và chờ tải xong: {x}', {x: k.part.map(name).join(', ')}) : ''].filter(Boolean).join(' ');
+}
+$('#rescanBtn').onclick = () => sourcesTask(t('Đang quét...'), async () => { const r = await post('/api/3d/rescan'); return [r.status, t('Đang có {n} file 3D.', {n: num(r.status.total_glb)}) + ' ' + keptText(r.kept)]; });
+$('#keepOn').onclick = async () => {
+  try { const r = await post('/api/3d/keepon'); $('#keepOn').hidden = !r.kept.places.some(p => p.cache === false);
+    say('#importMsg', r.changed ? 'Đã bật. Mở lại Save Garage, mở xe ở dạng 3D, rồi bấm Quét lại Save Garage.' : 'Không bật được: không đọc được config.json của Save Garage.');
+  } catch(e){ $('#importMsg').textContent = t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
+};
+$('#addPath').onclick = () => { const p = $('#manualPath').value.trim(); if (p) sourcesTask(t('Đang đọc file...'), async () => { const r = await post('/api/3d/import', {paths: [p]}); $('#manualPath').value = ''; return added(r); }); };
+$('#srcList').onclick = e => { const i = e.target.dataset.rm; if (i !== undefined) sourcesTask(t('Đang gỡ...'), async () => [(await post('/api/3d/remove', {path: STATUS_3D.sources[i].path})).status, t('Đã gỡ.')]); };
+
+function openBumperDb(){ $('#bDbCurOnly').disabled = !cur; $('#bDbCurOnly').checked = !!cur; $('#bumperModal').showModal(); loadBumpers(); }
+let bumpSeq = 0;
+async function loadBumpers(){
+  const seq = ++bumpSeq, m = $('#bDbCurOnly').checked && cur ? cur.model : '';
+  const r = await get(`/api/bumpers?q=${encodeURIComponent($('#bDbSearch').value.trim())}&side=${$('#bDbSide').value}&m=${encodeURIComponent(m)}`);
+  if (seq !== bumpSeq) return;
+  $('#bDbCount').textContent = t('{n} món', {n: r.returned});
+  const side = {front: 'Phía trước', rear: 'Phía sau', both: 'Cả hai'};
+  $('#bDbList').innerHTML = (r.items || []).map(it => {
+    const on = cur && (it.m || []).includes(cur.model), other = (it.m || []).map(n => MODELS.find(m => m.model === n)).filter(Boolean).slice(0, 4);
+    return `<div class="item"><div class="row"><div class="grow"><b>${esc(it.n)}</b><div class="mute">${t(side[it.s] || 'Cả hai')} · ${t('hợp {n} xe', {n: it.c})}</div></div>${on ? `<button class="btn small" data-hash="${esc(it.h)}">${t('Lắp')}</button>` : ''}</div>
+      ${on ? '' : `<div class="chips">${other.map(m => `<button class="btn small" data-jump="${esc(m.model)}">${esc(t('Mở {x}', {x: m.label}))}</button>`).join('')}</div>`}</div>`;
+  }).join('') || `<p class="mute">${t('Không có cản nào khớp.')}</p>`;
+}
+$('#bDbSearch').oninput = $('#bDbSide').onchange = $('#bDbCurOnly').onchange = loadBumpers;
+$('#bDbList').onclick = e => {
+  const {hash, jump} = e.target.dataset;
+  if (hash){
+    const w = hash.toLowerCase(), it = allItems().find(it => it.data.options.some(o => o.w.toLowerCase() === w));
+    if (!it) return toast(t('Xe này không lắp được món đó'));
+    setPart(it, w); $('#bumperModal').close(); activeCat = 'body'; switchTab('tune'); renderRail(); renderParts(); toast(t('Đã lắp {x}', {x: optName(it, w)}));
+  } else if (jump){ $('#bumperModal').close(); activeCat = 'body'; switchTab('tune'); openModel(jump); }
+};
+
+/* ---------- language ---------- */
+const fixed = [];       // every text written in the page itself, with its Vietnamese original
+(function collect(){
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  while (w.nextNode()){
+    const n = w.currentNode;
+    if (n.nodeType === 3){ const s = n.data.trim(); if (s && window.I18N.has(s) && !n.parentElement.closest('script,style')) fixed.push([n, 'data', n.data, s]); }
+    else for (const a of ['placeholder', 'title', 'aria-label']){ const s = n.getAttribute(a); if (s && window.I18N.has(s)) fixed.push([n, a, s, s]); }
+  }
+})();
+function applyLang(){
+  document.documentElement.lang = window.I18N.lang === 'zh' ? 'zh-CN' : window.I18N.lang;
+  for (const [n, a, full, s] of fixed) if (a === 'data') n.data = full.replace(s, () => t(s)); else n.setAttribute(a, t(s));
+  fillSelects(); fillBatchTargets(); renderList(); renderStyles(); renderSaved(); renderRail(); renderParts(true); renderCounts(); renderNotes(); renderRandInfo(); renderBatch(); renderCodes(); renderMerge(); hidePeek(); if (cur) renderCfgBtn(); suggest();
+  for (const [id, [k, v]] of said) say(id, k, v);
+  if ($('#importModal').open) renderSources();
+  if (!lastCode && $('#go').textContent) $('#go').textContent = t('Tạo mã');
+  if (hit) window.CarViewer3D.closePick();
+  if (lastView) onViewer(lastView);
+  if (window.CarViewer3D && window.CarViewer3D.showStatus) window.CarViewer3D.showStatus();
+}
+$('#lang').innerHTML = Object.entries(window.I18N.LANGS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+$('#lang').value = window.I18N.lang;
+$('#lang').onchange = e => { window.I18N.lang = e.target.value; $('#out').classList.contains('err') && setCode('', ''); applyLang(); };
+
+(async function init(){
+  const first = ['Sports', 'Coupes', 'Muscle Cars', 'Supercars', 'Sedans', 'SUVs', 'Pickups', 'Off-Road Vehicles', 'Vans', 'Bikes'], at = c => (first.indexOf(c) + 1) || 99;
+  try { [MODELS, PRESETS, STATUS_3D] = await Promise.all([get('/api/models'), get('/api/presets'), get('/api/3d/status')]); }
+  catch(e){ $('#emptyCard').innerHTML = `<h3>${t('Không tải được dữ liệu')}</h3><p>${t('Mở lại SAVECAR_builder.bat rồi tải lại trang.')}</p>`; return; }
+  MODELS.sort((a, b) => at(a.class) - at(b.class));      // cars first, planes and trailers last
+  await store.load();
+  applyLang(); initViewer();
+  try { const b = localStorage.getItem('cb_borrow'); if (b) $('#rBorrow').value = b; } catch(e){}
+  $('#rBorrow').onchange = () => { try { localStorage.setItem('cb_borrow', $('#rBorrow').value); } catch(e){} };
+})();
+</script>
+</body>
+</html>

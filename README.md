@@ -1,0 +1,130 @@
+<p align="center"><img src="docs/images/banner.png" alt="SAVECAR_builder: a black '90 Elegy with a wide body, tuned by the tool" width="100%"></p>
+
+<p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.0.1-ff6a3d" alt="Version 0.0.1">
+  <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
+  <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
+  <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
+</p>
+
+SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. It tunes a car by the rules of a real style, shows it in 3D and gives you an `SGV2` code to import in Save Garage. It never opens your save.
+
+> **Unofficial.** This is not Save Garage. It uses Save Garage's engine and a modified version of its 3D viewer. NotHGM does not make, check or support it.
+>
+> Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+## One car, seven styles
+
+<p align="center"><img src="docs/images/one-car.gif" alt="The same '90 Elegy built as drift, street, drag, show car, rally, track and murdered-out" width="80%"></p>
+
+All seven builds are the tool's own, made with one press each.
+
+## Why use it
+
+Save Garage already has a very good car studio, and its randomizer rolls random parts. SAVECAR_builder does a different job: **it plans the whole car around a style.**
+
+| | What you get |
+|---|---|
+| **14 styles, 45 kinds** | Each has its own rules for rims, tyres, stance, aero, materials and colours. A lowrider never gets off-road rims |
+| **Learns from players** | It studied what players change on the cars they share, and what they leave alone |
+| **Real wide bodies** | Cars that have a wide body wear it. A few others can borrow one that lines up with their wheels |
+| **Parts that sit right** | It measures where a borrowed part lands and skips the ones that would float beside the car |
+| **Click the car** | Click any part in 3D to see its name, hide it or change it |
+| **A Police tab** | Livery, light set, light bar, siren, scanner and Police spec in one place |
+| **Your taste** | Paste codes of cars you like and random builds lean towards them |
+
+## The styles
+
+<p align="center"><img src="docs/images/styles.png" alt="Six builds: donk, drag, lowrider, off-road, street and track" width="100%"></p>
+
+<details>
+<summary><b>All 14 styles and their kinds</b></summary>
+
+| Style | Kinds |
+|---|---|
+| **Street** | OEM Plus, JDM, Euro, Street Racer |
+| **Drift** | Pro Drift, Touge, Missile Car, Style Drift |
+| **Track** | GT Race, Time Attack, Club Sport |
+| **Drag** | Strip Car, Pro Street, Old School |
+| **Off-road** | Overland, Rock Crawler, Desert Runner |
+| **Rally** | Gravel, Tarmac, Classic Rally |
+| **Luxury** | VIP, Chauffeur, Grand Tourer |
+| **Lowrider** | Traditional, Bomb, Boulevard Cruiser |
+| **Donk** | Candy Donk, Gold Donk, Clean Hi-Riser |
+| **Retro** | '80s, '90s, Period Classic |
+| **Show car** | Stance, Full Carbon, Wide Body, Candy Show |
+| **Stealth** | Matte, Black Carbon, Blacked-Out Stock |
+| **Police** | Patrol, Pursuit, Undercover |
+| **Rat rod** | Rust Bucket, Hot Rod, Primer Black |
+
+</details>
+
+## Wide bodies
+
+<p align="center"><img src="docs/images/wide.png" alt="wide bodies on the '90 Elegy, Growler, Lowline and Hellion" width="100%"></p>
+
+The '90 Elegy, '88 Comet and Dubsta have a wide body of their own. The tool compared them with every car it had a model of, and lends them only where the arches land over the wheels. **Lent wide bodies have not been tried in the game yet**, so test one car first and tell us how it looks.
+
+## It knows when to stop
+
+Early versions changed too much. So we counted what players change on 24 cars they shared, and taught the tool to leave the same things alone.
+
+<p align="center"><img src="docs/images/learned.png" alt="Share of cars with a changed part. Trim paint: players 16%, before 95%, now 36%. Brake caliper paint: 12, 86, 28. Body kit: 12, 54, 18. Splitter: 16, 51, 39. Window stickers: 4, 44, 16." width="80%"></p>
+
+Only counts and part names are kept, never a code or a plate.
+
+**Help it get better.** 24 cars is a small start, and some styles have none yet. [Share a car you built](https://github.com/Barryhuynh03/SAVECAR_Builder/issues/new?title=Car%20for%20training) with its style and code, and a later version can learn from it.
+
+## Click a part, change a part
+
+<p align="center"><img src="docs/images/click.png" alt="The hood of a Sultan clicked in the 3D view, with its name and the buttons Hide and Change part" width="100%"></p>
+
+## Police cars in one tab
+
+<p align="center"><img src="docs/images/police.png" alt="A Stanier G2 with the Police tab: livery, light set, light bar and siren" width="100%"></p>
+
+17 vehicles have police or rescue versions, and all 80 police liveries are named by department. The 3D view can't draw liveries, so the tab links to photos on GTA Wiki.
+
+## Get started
+
+You need Windows and **Save Garage 1.59.0 or later**.
+
+1. Press **Code > Download ZIP** above and unpack it.
+2. Copy `savecar_builder` and `SAVECAR_builder.bat` into Save Garage's `app` folder.
+3. Run `SAVECAR_builder.bat`. The page opens in your browser.
+4. Pick a car, open **Styles** and press **Tune this car**.
+5. Press **Make code** and import the code in Save Garage.
+
+**Back up your save before you import a code, and try one car first.**
+
+### See cars in 3D
+
+No 3D models come with this project, and builds and codes work without them. If you have an `mm-hq` set, open **3D files** and add its folder or `.zip`. A set you already use in Save Garage is found by itself. The [guide](docs/guide.md#3d-files) has the details.
+
+## Good to know
+
+- This first version was tested with automatic tests and Save Garage's engine. The Windows `.bat` and importing on a PS5 still need testers.
+- A few cars show more parts in 3D than the game may draw.
+- The translations (Vietnamese, English, Spanish, Simplified Chinese, Portuguese, French) were not checked by native speakers.
+
+Found something odd? [Open an issue](https://github.com/Barryhuynh03/SAVECAR_Builder/issues) with the car, the style and the **seed**.
+
+## Using this in your project
+
+You're welcome to, under the GPL-3.0. Please keep this line in your README and in your program's credits, as [NOTICE](NOTICE) asks:
+
+> SAVECAR_builder by Barryhuynh03 (https://github.com/Barryhuynh03/SAVECAR_Builder)
+
+If a feature from here goes into Save Garage or another project, please also list **Barryhuynh03** as a contributor.
+
+## Credits
+
+- [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM: the engine and the 3D viewer. Support its author at https://savegarage.dev/support
+- [zemabinks/save-garage](https://github.com/zemabinks/save-garage), an unofficial version: extra part tables and viewer fixes
+- [GTA VI Explorer](https://six.mics.dev) by Mic Scripts: pictures of 24 vehicles, shown from that site
+- [GTA Wiki](https://gta.wiki): photos of police cars, shown from that site
+- Every player who shared a car
+
+Licence: [GNU GPL v3](LICENSE) with the additional terms in [NOTICE](NOTICE). Not made, approved or endorsed by Rockstar Games or Take-Two Interactive.

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use SAVECAR_builder or bring a part of it into another project, please credit it."
+title: SAVECAR_builder
+version: 0.0.1
+type: software
+license: GPL-3.0
+authors:
+  - name: Barryhuynh03
+repository-code: "https://github.com/Barryhuynh03/SAVECAR_Builder"

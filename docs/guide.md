@@ -1,0 +1,146 @@
+# SAVECAR_builder: guide
+
+**Version 0.0.1.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+
+SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
+
+> **Unofficial.** This is not Save Garage. It uses Save Garage's engine and a modified version of its 3D viewer, and NotHGM does not make, check or support it.
+> Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+## Features
+
+### Tune by hand
+- One row per part, in groups: body, wheels, paint, interior, lights, engine and more.
+- Search with or without accents, pinned favourites, undo, redo and reset.
+- Rims sorted by kind: street, race, high end, muscle, lowrider, donk, off-road, steel and others.
+- Point at a part or a car name to see it in a small 3D window.
+
+### Click a part in the 3D view
+- Left-click any part of the car to see its name and which list it is in.
+- **Hide** it to look behind it. This changes the picture only, never the code.
+- **Back to stock** or **Take off the car** changes the build itself. Undo brings it back.
+- **Change part** opens its list.
+
+### Random builds by style
+- Street, drift, track, drag, off-road, rally, VIP, lowrider, donk, retro, show car, murdered out, police and rat rod.
+- Each style has its own rules for rims, tyres, ride height, camber, body kit, materials and colours, and knows which kinds of car it suits.
+- One set of materials per car, so one build does not mix five kinds of carbon.
+- Three or four **kinds** within a style, such as OEM Plus, JDM, Euro and Street Racer. Each press gives another kind, and a batch goes through all of them.
+- **Example cars**: paste the SGV code of a car you like and random builds of that style follow its stance, wheels and parts. Only names and numbers are kept, never the code or the plate. It can be turned off.
+- Camber, wheel spacing, tyre width and ride height, front and rear, on every road car, and a 75° steering angle.
+- The tool has also learned from 24 cars that players shared: what they change in each style, and what they leave stock.
+- Wide bodies: the '90 Elegy, '88 Comet and Dubsta wear theirs in the styles it suits. Growler, Animus, Lowline, V-STR, Carbonizzare, Coquette D10, Vectre, APOC, Feroci, Woodland, Hellion, Aleutian and Granger can borrow one when borrowing is on. A few more offer one in the **Body Kit** list, for a pick by hand. Lent ones have not been tried in the game yet.
+- Lock the parts you like and build the rest again, or make up to 15 cars at once.
+
+### Police and emergency cars
+- 95 cars on 17 models: the game's own 43 police and rescue cars, and 52 with another department's livery.
+- All 80 police liveries are named by department. The department's light set goes with its livery.
+- Police Riot, Granger, Blast and one Ambulance have no plain build in Save Garage. They are built on their police version.
+- A **Police** tab holds the livery, light set, light bar, siren, scanner and Police spec. It links to photos of the liveries on GTA Wiki.
+- The Montagne's police versions cannot be refuelled or modded in the game (reported by another player).
+
+### Borrow parts from other cars
+- Up to 4 or 8 parts per random build, from at most two or three similar cars.
+- Suggestions: parts of other cars that suit the chosen style, with the reason.
+- A check over your own 3D files says which borrowed parts sit right, as a report you can save.
+- Take a spoiler, diffuser or other part from another car, if your car has a slot for it.
+- The game places a part by its mount point and a code cannot move it. SAVECAR_builder measures the 3D files of both cars, warns when a part would hang in the wrong place, and random builds skip those parts.
+
+### Ready-made versions and codes
+- Start from ready-made versions of a car that Save Garage knows, and change any part. Everything else stays.
+- Read and make Save Garage studio codes (`SGT3`) as well.
+- Import `SGV1` and `SGV2` codes from other people: one, several, or a whole chat message.
+- Saved builds are kept in a file on your PC, with a backup of the state before the last change.
+
+### Languages
+Vietnamese, English, Spanish, Simplified Chinese, Portuguese and French. Part names stay in English, as in the game. The translations have not been checked by native speakers.
+
+## Install (Windows)
+
+You need **Save Garage 1.59.0 or later** (tested with 1.67.0 and 1.68.0). It brings the engine and Python; nothing else has to be installed.
+
+1. Download this repository: **Code > Download ZIP**, and unpack it.
+2. Copy `savecar_builder` and `SAVECAR_builder.bat` into Save Garage's `app` folder, next to `engine`, `python` and `ui`.
+3. Run `SAVECAR_builder.bat`. The page opens in your browser.
+4. Make a code, copy it, and import it in Save Garage.
+
+**Back up your save before you import a code**, and try one car first.
+
+Coming from **Car Builder**, this tool's first name? Your saved builds and learned cars are copied over at the first start. To keep your list of 3D sources too, copy `config.json` from the old `car_builder` folder into `savecar_builder`.
+
+## 3D files
+
+No 3D models are included. Without them you can still tune cars and make codes, and many vehicles show a picture instead. Use the **3D files** button to add a folder or `.zip`:
+
+| Kind of file | What you see |
+|---|---|
+| High-quality set (`<car>.glb` with `<car>_parts.opts.json`) | The car with every part you pick |
+| [SixNG](https://github.com/holdmysocks/SixNG) export or a single `<car>.glb` | The whole car as in the file: paint, tint and wheels change, parts do not |
+
+The 3D files window lists the vehicles that have no 3D file yet.
+
+Use files from your own copy of the game, or files you are allowed to use.
+
+### Models kept by Save Garage
+
+For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that Save Garage itself keeps on your PC. Set `"models3d": {"cache": true}` in Save Garage's `config.json` (in its data folder), start Save Garage again and open the vehicle there in 3D once. This needs an official release of Save Garage. SAVECAR_builder only reads that folder and asks savegarage.dev for nothing. It keeps its own copy of those vehicles in its data folder (`models3d`, beside your saved builds), when it starts and when you open one, so you don't have to open them in Save Garage again. Such a vehicle is one of the game's own configurations; a part you pick shows only if its model was kept too. The models are not part of this project and must not be shared with it.
+
+## Known limits
+
+- **Not yet tested:** the Windows `.bat`, import on a PS5, and real 3D car files. Automatic tests use made-up test cars and Save Garage's own engine.
+- Whether the game shows every one of the extra part choices is not known.
+- Tyre decal prints, police and aircraft liveries and livery patterns are not drawn. They are still in the code.
+- Some vehicles can be viewed but not made into a code, because Save Garage does not support them.
+
+## How it works
+
+`server.py` runs a small local server (`127.0.0.1` only) with Save Garage's own Python. For a code, `make_car_code.py` lets Save Garage's engine build the car on a throw-away save and export it, so parts the engine refuses never get into a code.
+
+| File in `savecar_builder/` | Role |
+|---|---|
+| `server.py` | Local server: cars, parts, code export and import |
+| `make_car_code.py` | Makes one code with Save Garage's engine |
+| `data.json`, `data.py` | Data of all cars and parts, and its reader |
+| `random_builder.py` | Random builds |
+| `style_rules.py` | What each style looks like, one block per style |
+| `kinds.py` | The kinds of build within a style |
+| `learn.py` | Example cars that random builds follow |
+| `taste.py`, `taste.json` | What players choose in each style |
+| `restraint.py`, `restraint.json` | What players leave stock |
+| `paint.py`, `paint.json` | Colours and paint finishes |
+| `wide.py` | Wide bodies and the cars that can borrow one |
+| `studio.py` | Save Garage studio codes |
+| `stock.py` | The stock build of each car |
+| `policeparts.py`, `policepics.py` | The Police tab and its links to photos |
+| `kept.py` | Reads the 3D models Save Garage kept on this PC |
+| `palette.py` | One set of materials per car |
+| `borrow.py`, `floats.json` | Which parts of other cars fit |
+| `assets3d.py` | Finds and reads 3D files in folders and zips |
+| `sg_ui.py` | Save Garage's viewer with small fixes (`web/patches`), and its pictures |
+| `saves.py` | Saved builds file |
+| `index.html`, `web/i18n.js` | The page and its texts |
+| `web/viewer-*.js`, `web/hqspec.js` | The 3D views and clicking on parts |
+
+### Tests
+
+Run them inside Save Garage's `app` folder:
+
+    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_studio, test_taste, test_policeparts, test_wide)
+    node --test savecar_builder/tests/hqspec.test.mjs
+
+## Changes
+
+- **0.0.1**: first version under this name. It grew out of Car Builder 0.3.1. New since then: the Police tab, studio codes, wide bodies, what the tool learned from players, better paint and materials, and fewer needless parts.
+
+## Credits
+
+- **[Save Garage](https://github.com/NotHGM/save-garage)** by NotHGM: the engine and the 3D viewer. If you like it, support its author at https://savegarage.dev/support
+- **[zemabinks/save-garage](https://github.com/zemabinks/save-garage)**, an unofficial version: extra part tables and viewer fixes.
+- **[GTA VI Explorer](https://six.mics.dev)** by Mic Scripts: pictures of 24 vehicles, shown from that site with a link and not copied.
+- **[GTA Wiki](https://gta.wiki)**: photos of police cars, shown from that site with a link and not copied.
+
+## Licence
+
+GNU GPL v3 with the additional terms in NOTICE. See LICENSE and NOTICE in the repository.
+
+Not made, approved or endorsed by Rockstar Games or Take-Two Interactive.

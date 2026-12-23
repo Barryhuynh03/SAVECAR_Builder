@@ -1,0 +1,2036 @@
+{
+ "drag": {
+  "bare": {
+   "canard": 3,
+   "diffuser": 3,
+   "splitter": 1,
+   "spoiler": 1
+  },
+  "body": {
+   "black": 1,
+   "blue": 1,
+   "purple": 1,
+   "white": 2
+  },
+  "n": 5,
+  "pairs": {
+   "black>grey": 1,
+   "blue>black": 1,
+   "white>black": 2
+  },
+  "parts": {
+   "accent 2 respray": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "air filter casing respray": {
+    "Chrome": 2
+   },
+   "bonnet respray": {
+    "Stainless Steel": 1
+   },
+   "bonnet_catches": {
+    "Pinned Catches": 1
+   },
+   "braided hose respray": {
+    "Anodized Red": 1
+   },
+   "brakediscs": {
+    "Brake Disc Race 1": 1,
+    "Brake Disc Standard 1": 1
+   },
+   "calipers": {
+    "Caliper 6Pot 3": 1
+   },
+   "calipers front": {
+    "Caliper 2Pot 1": 1
+   },
+   "chassis underbody respray": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "door handle respray": {
+    "Twill Weave Gloss Carbon": 2
+   },
+   "engine": {
+    "Engine Upgrade Stage 4": 3
+   },
+   "engine belt respray": {
+    "DriveShaft Hustler": 1
+   },
+   "engine block respray": {
+    "Stainless Steel": 1
+   },
+   "engine cables respray": {
+    "Sandblasted Cliffhanger": 1,
+    "Stainless Steel": 2
+   },
+   "engine cover respray": {
+    "Carbon fibre finish": 1
+   },
+   "engine cylinder head cover respray": {
+    "24K Brushed Gold": 2,
+    "Black Metal": 1,
+    "Chrome": 1,
+    "Enforcer Coquette": 1
+   },
+   "engine fan respray": {
+    "Venturas BLVD Elegy": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 1
+   },
+   "engine hoses 2 respray": {
+    "Stainless Steel": 2
+   },
+   "engine pullies respray": {
+    "Anodized Green": 1,
+    "Anodized Red": 1
+   },
+   "exhaust": {
+    "Exhaust Offr 1": 1,
+    "Welded Twin Pipe Exhaust": 1
+   },
+   "exterior front splitter respray": {
+    "Twill Weave Gloss Carbon": 4
+   },
+   "exterior rear splitter respray": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "exterior side splitter respray": {
+    "Twill Weave Gloss Carbon": 3
+   },
+   "exterior vinyl roof material": {
+    "DriveShaft Gauntlet": 1
+   },
+   "grill detail respray": {
+    "Chrome": 1,
+    "Twill Weave Gloss Carbon": 3
+   },
+   "grill respray": {
+    "Twill Weave Gloss Carbon": 2
+   },
+   "induction base respray": {
+    "Chrome": 2
+   },
+   "intakes": {
+    "Torque +20": 1
+   },
+   "light_tint_front": {
+    "No Tint": 1
+   },
+   "light_tint_rear": {
+    "Tail Light Tint 8": 1,
+    "Tail Light Tint 9": 3
+   },
+   "radiator housing respray": {
+    "Satin Chrome": 2
+   },
+   "rear diffuser respray": {
+    "Twill Weave Gloss Carbon": 2
+   },
+   "respray_eng_exh_tips": {
+    "Black Steel": 2
+   },
+   "respray_ext_bonnet": {
+    "Twill Weave Gloss Carbon": 2
+   },
+   "respray_ext_mirrors": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "respray_ext_roof": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "respray_ext_spoiler_body": {
+    "Painted": 2,
+    "Plain Gloss Carbon": 1,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "respray_ext_trim1": {
+    "Twill Weave Gloss Carbon": 2
+   },
+   "rims": {
+    "Beaded Off-Road Rims": 1,
+    "Inset Classic Five Rims": 1,
+    "Rebel Rims Snowflakes": 1,
+    "Standard Steelies": 1
+   },
+   "skirt_splitter": {
+    "Custom Skirts": 1,
+    "Street Skirts": 2
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Manifold pressure rate +1.5 · Turbo torque +0.1": 1,
+    "Torque +0.15": 1,
+    "Turbo Upgrade": 1
+   },
+   "splitter": {
+    "Custom Splitter w/ Winglets": 3
+   },
+   "spoiler": {
+    "Flat Spoiler": 2
+   },
+   "spoiler blade tips respray": {
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "strutbrace bar respray": {
+    "Carbon fibre finish": 2
+   },
+   "strutbrace mount respray": {
+    "Strut brace Mount Respray · Venturas BLVD Elegy": 2
+   },
+   "suspension damper respray": {
+    "Anodized Yellow": 1
+   },
+   "suspension damper2 respray": {
+    "Anodized Yellow": 1
+   },
+   "tyre tread swap": {
+    "Atomic Sport Tires": 1,
+    "Tread · Drag 2": 4
+   },
+   "tyre wall swap": {
+    "Atomic Sport Tires": 1,
+    "Sidewall · Drag 2": 1,
+    "Sidewall · Race 2": 1
+   },
+   "tyres": {
+    "Tyre Track 2": 2,
+    "Tyre Vdrag 2": 2
+   },
+   "wheel center cap": {
+    "Anodized Black": 1,
+    "Chrome": 1
+   },
+   "wheel center detail": {
+    "Anodized Black": 1,
+    "Chrome finish": 1
+   },
+   "wheel rim accent line": {
+    "18K Gold finish": 2,
+    "Chrome finish": 1
+   },
+   "wheel rim barrel inner": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel outer": {
+    "18K Gold finish": 1,
+    "Chrome finish": 2
+   },
+   "wheel rim bolts 1": {
+    "18K Gold": 1,
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 2": {
+    "18K Gold": 2,
+    "Chrome finish": 1
+   },
+   "wheel rim center": {
+    "18K Gold finish": 1,
+    "Chrome finish": 1
+   },
+   "wheel rim face 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim face 2": {
+    "Chrome finish": 1
+   },
+   "wheel rim face machined": {
+    "Chrome finish": 1
+   },
+   "wheel rim insert": {
+    "Chrome finish": 1
+   },
+   "wheel rim lip": {
+    "18K Gold finish": 2,
+    "Chrome finish": 1
+   },
+   "wheel rim side 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim side 2": {
+    "18K Gold finish": 1,
+    "Chrome finish": 1
+   },
+   "wheel valve cap": {
+    "Chrome": 1
+   },
+   "wheelie bar": {
+    "Double Wheelie Bars": 1
+   },
+   "windscreen wiper respray": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "wings respray": {
+    "Twill Weave Gloss Carbon": 1
+   }
+  },
+  "sheen": {
+   "gloss": 2,
+   "metallic": 2
+  },
+  "stance": {
+   "camber_f": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "camber_r": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "ride_f": [
+    -0.03,
+    -0.03,
+    -0.03,
+    -0.04,
+    -0.05
+   ],
+   "ride_r": [
+    -0.01,
+    -0.02,
+    -0.02,
+    0.0,
+    -0.05
+   ],
+   "spacing_f": [
+    -0.01,
+    0.03,
+    0.03,
+    0.04,
+    0.01
+   ],
+   "spacing_r": [
+    -0.02,
+    -0.01,
+    0.0,
+    -0.02,
+    -0.03
+   ],
+   "tyre_radius_f": [
+    0.0,
+    -0.025,
+    -0.025,
+    -0.013,
+    -0.013
+   ],
+   "tyre_radius_r": [
+    0.013,
+    0.025,
+    0.025,
+    0.05,
+    -0.013
+   ],
+   "tyre_width_f": [
+    0.0,
+    -0.09,
+    -0.09,
+    -0.09,
+    0.09
+   ],
+   "tyre_width_r": [
+    0.09,
+    0.12,
+    0.12,
+    0.12,
+    0.12
+   ]
+  }
+ },
+ "drift:show": {
+  "bare": {
+   "canard": 2,
+   "diffuser": 2,
+   "skirt": 1,
+   "splitter": 1,
+   "spoiler": 1
+  },
+  "body": {
+   "black": 1
+  },
+  "n": 2,
+  "pairs": {
+   "black>black": 1
+  },
+  "parts": {
+   "bonnet": {
+    "Sport Hood": 1,
+    "Stripped Hood": 1
+   },
+   "brakediscs": {
+    "Brake Disc Sport 1": 1
+   },
+   "calipers": {
+    "Caliper 4Pot 2": 1
+   },
+   "door handle respray": {
+    "Chrome": 1
+   },
+   "engine cables respray": {
+    "Stainless Steel": 2
+   },
+   "engine cover respray": {
+    "Carbon fibre finish": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine fan respray": {
+    "Shiny Black Plastic": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 2
+   },
+   "engine pullies respray": {
+    "Anodized Red": 2
+   },
+   "exhaust": {
+    "Carbon Wrapped Tips": 1
+   },
+   "exterior front splitter respray": {
+    "Apply Primary body paint": 2
+   },
+   "exterior rear splitter respray": {
+    "Bareback Cypher": 1,
+    "Party Girl Penumbra": 1
+   },
+   "exterior side skirt respray": {
+    "Painted": 1
+   },
+   "exterior side splitter respray": {
+    "Apply Primary body paint": 1
+   },
+   "front tow decorations": {
+    "Tow Strap": 1
+   },
+   "grill detail respray": {
+    "Black Plastic": 1
+   },
+   "radiator housing respray": {
+    "Satin Chrome": 2
+   },
+   "rear diffuser respray": {
+    "Apply Primary body paint": 1
+   },
+   "rims": {
+    "Forgbilt Ice Kids": 1,
+    "K.G Speed Rounded Spoke Rims": 1
+   },
+   "skirt_splitter": {
+    "Large Profile Skirts": 1
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Supercharger Upgrade": 1,
+    "Turbo Upgrade": 1
+   },
+   "spoiler": {
+    "Custom Spoiler": 1
+   },
+   "spoiler blade respray": {
+    "Painted": 1
+   },
+   "suspension damper respray": {
+    "Black Metal": 1
+   },
+   "suspension damper2 respray": {
+    "Black Metal": 1
+   },
+   "tyre tread swap": {
+    "Tread · Race 2": 1,
+    "Tread · Swept directional grooves": 1
+   },
+   "tyre wall swap": {
+    "Sidewall · Drift": 1,
+    "Sidewall · Race 2": 1
+   },
+   "tyres": {
+    "Tyre Drift 2": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 1": {
+    "Chrome finish": 2
+   },
+   "wheel rim bolts 2": {
+    "Chrome finish": 2
+   },
+   "wheel rim lip": {
+    "Chrome finish": 1
+   }
+  },
+  "sheen": {
+   "pearl": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.09,
+    0.15
+   ],
+   "camber_r": [
+    0.03,
+    0.09
+   ],
+   "ride_f": [
+    -0.1,
+    -0.05
+   ],
+   "ride_r": [
+    -0.1,
+    -0.07
+   ],
+   "rim": [
+    22,
+    19
+   ],
+   "spacing_f": [
+    0.04,
+    0.04
+   ],
+   "spacing_r": [
+    0.02,
+    0.01
+   ],
+   "tyre_radius_f": [
+    0.013,
+    -0.013
+   ],
+   "tyre_radius_r": [
+    0.013,
+    0.0
+   ],
+   "tyre_width_f": [
+    0.0,
+    0.0
+   ],
+   "tyre_width_r": [
+    0.0,
+    0.05
+   ]
+  }
+ },
+ "drift:touge": {
+  "bare": {
+   "canard": 1,
+   "diffuser": 1,
+   "skirt": 1,
+   "splitter": 1
+  },
+  "body": {},
+  "n": 1,
+  "pairs": {},
+  "parts": {
+   "engine cables respray": {
+    "Stainless Steel": 1
+   },
+   "engine cover respray": {
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 1
+   },
+   "engine pullies respray": {
+    "Anodized Red": 1
+   },
+   "exterior front splitter respray": {
+    "Apply Primary body paint": 1
+   },
+   "exterior side splitter respray": {
+    "Party Girl Penumbra": 1
+   },
+   "light_tint_front": {
+    "30% Black Tint": 1
+   },
+   "respray_ext_spoiler_body": {
+    "Painted": 1
+   },
+   "rims": {
+    "TORQ Super Fives": 1
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Supercharger Upgrade": 1
+   },
+   "spoiler": {
+    "Ducktail": 1
+   },
+   "suspension coil/spring respray": {
+    "Anodized Black": 1
+   },
+   "tyre tread swap": {
+    "Anarchist Dominator": 1
+   },
+   "tyre wall swap": {
+    "Sidewall · Lowpro 1": 1
+   },
+   "tyres": {
+    "Tyre Drift 1": 1
+   },
+   "wheel center cap": {
+    "Chrome": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 2": {
+    "Chrome finish": 1
+   },
+   "wheel rim lip": {
+    "Chrome finish": 1
+   }
+  },
+  "sheen": {},
+  "stance": {
+   "camber_f": [
+    0.12
+   ],
+   "camber_r": [
+    0.03
+   ],
+   "ride_f": [
+    -0.04
+   ],
+   "ride_r": [
+    -0.04
+   ],
+   "spacing_f": [
+    0.03
+   ],
+   "spacing_r": [
+    0.01
+   ],
+   "tyre_radius_f": [
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.0
+   ],
+   "tyre_width_f": [
+    0.0
+   ],
+   "tyre_width_r": [
+    0.0
+   ]
+  }
+ },
+ "luxury:vip": {
+  "bare": {
+   "canard": 1,
+   "diffuser": 1,
+   "spoiler": 1
+  },
+  "body": {},
+  "n": 1,
+  "pairs": {},
+  "parts": {
+   "light_tint_rear": {
+    "Tail Light Tint 7": 1
+   },
+   "rims": {
+    "Upper Class Donk Rims": 1
+   },
+   "skirt_splitter": {
+    "Custom Skirts": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel outer": {
+    "Chrome finish": 1
+   },
+   "wheel rim lip": {
+    "Chrome finish": 1
+   }
+  },
+  "sheen": {},
+  "stance": {
+   "camber_f": [
+    0.09
+   ],
+   "camber_r": [
+    0.09
+   ],
+   "ride_f": [
+    -0.06
+   ],
+   "ride_r": [
+    -0.06
+   ],
+   "rim": [
+    27
+   ],
+   "spacing_f": [
+    0.03
+   ],
+   "spacing_r": [
+    0.03
+   ],
+   "tyre_radius_f": [
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.0
+   ],
+   "tyre_width_f": [
+    0.0
+   ],
+   "tyre_width_r": [
+    0.0
+   ]
+  }
+ },
+ "offroad": {
+  "bare": {
+   "canard": 1,
+   "diffuser": 1,
+   "skirt": 1,
+   "splitter": 1
+  },
+  "body": {
+   "blue": 1
+  },
+  "n": 1,
+  "pairs": {
+   "blue>yellow": 1
+  },
+  "parts": {
+   "brakediscs": {
+    "Brake Disc Race 4": 1
+   },
+   "door handle respray": {
+    "Shiny Black Plastic": 1
+   },
+   "engine": {
+    "Engine Upgrade Stage 2": 1
+   },
+   "engine cover respray": {
+    "Shiny Black Plastic": 1
+   },
+   "exterior roof attachments": {
+    "Stainless Steel": 1
+   },
+   "light_tint_front": {
+    "50% Black Tint": 1
+   },
+   "light_tint_rear": {
+    "Tail Light Tint 7": 1
+   },
+   "respray_ext_bumper_r": {
+    "Black Metal": 1
+   },
+   "respray_ext_spoiler_body": {
+    "Painted": 1
+   },
+   "rims": {
+    "Rebel Rims Telephone Steelie": 1
+   },
+   "roof_attachments": {
+    "Modern Roof Bars": 1
+   },
+   "spoiler": {
+    "Cut Drag Spoiler": 1
+   },
+   "suspension coil/spring respray": {
+    "Anodized Black": 1
+   },
+   "tyre tread swap": {
+    "Tread · Off-Road 2": 1
+   },
+   "tyre wall swap": {
+    "Sidewall · Off-Road 1": 1
+   },
+   "tyres": {
+    "Tyre Off-Road 2": 1
+   },
+   "wheel rim bolts 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 2": {
+    "Chrome finish": 1
+   },
+   "windscreen wiper respray": {
+    "24K Gold": 1
+   }
+  },
+  "sheen": {
+   "matte": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.0
+   ],
+   "camber_r": [
+    0.0
+   ],
+   "ride_f": [
+    0.18
+   ],
+   "ride_r": [
+    0.18
+   ],
+   "spacing_f": [
+    0.05
+   ],
+   "spacing_r": [
+    0.05
+   ],
+   "tyre_radius_f": [
+    0.075
+   ],
+   "tyre_radius_r": [
+    0.075
+   ],
+   "tyre_width_f": [
+    0.03
+   ],
+   "tyre_width_r": [
+    0.06
+   ]
+  }
+ },
+ "ratrod:rust": {
+  "bare": {
+   "skirt": 1,
+   "splitter": 1,
+   "spoiler": 1
+  },
+  "body": {
+   "black": 1
+  },
+  "n": 1,
+  "pairs": {},
+  "parts": {
+   "air filter casing respray": {
+    "Shiny Black Plastic": 1
+   },
+   "exterior front splitter respray": {
+    "Apply Primary body paint": 1
+   },
+   "exterior side skirt respray": {
+    "Painted": 1
+   },
+   "rims": {
+    "Super Meshes": 1
+   },
+   "spoiler blade respray": {
+    "Painted": 1
+   },
+   "tyre tread swap": {
+    "Zenshin Sport Tires": 1
+   },
+   "tyre wall swap": {
+    "Sidewall · Track 1": 1
+   },
+   "tyres": {
+    "Tyre Lowpro 1": 1
+   },
+   "wheel center detail": {
+    "Chrome finish": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel inner": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel outer": {
+    "Chrome finish": 1
+   },
+   "wheel rim center": {
+    "Chrome finish": 1
+   },
+   "wheel rim face 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim lip": {
+    "Chrome finish": 1
+   }
+  },
+  "sheen": {},
+  "stance": {
+   "camber_f": [
+    0.0
+   ],
+   "camber_r": [
+    0.0
+   ],
+   "ride_f": [
+    -0.03
+   ],
+   "ride_r": [
+    -0.06
+   ],
+   "rim": [
+    21
+   ],
+   "spacing_f": [
+    0.01
+   ],
+   "spacing_r": [
+    0.02
+   ],
+   "tyre_radius_f": [
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.013
+   ],
+   "tyre_width_f": [
+    0.0
+   ],
+   "tyre_width_r": [
+    0.01
+   ]
+  }
+ },
+ "showcar:stance": {
+  "bare": {
+   "canard": 6,
+   "diffuser": 4,
+   "skirt": 3,
+   "splitter": 3,
+   "spoiler": 2
+  },
+  "body": {
+   "blue": 1,
+   "grey": 2,
+   "white": 1
+  },
+  "n": 6,
+  "pairs": {
+   "blue>white": 1,
+   "grey>grey": 1,
+   "grey>white": 1,
+   "white>white": 1
+  },
+  "parts": {
+   "accent 2 respray": {
+    "Forged Gloss Carbon": 1
+   },
+   "air filter casing respray": {
+    "Chrome": 1
+   },
+   "arch cover respray": {
+    "Chrome finish": 1
+   },
+   "bonnet": {
+    "Street Hood": 1,
+    "Vented Hood": 1
+   },
+   "braided hose respray": {
+    "Chrome": 1,
+    "Stainless Steel": 1
+   },
+   "brake reservior respray": {
+    "Chrome": 1
+   },
+   "brake resovior cap respray": {
+    "Chrome": 1
+   },
+   "brakediscs": {
+    "Brake Disc Sport 1": 1,
+    "Brake Disc Track 3": 2
+   },
+   "calipers": {
+    "Caliper 6Pot 3": 3
+   },
+   "chassis frame respray": {
+    "Chrome": 1
+   },
+   "chassis underbody respray": {
+    "Stainless Steel": 1
+   },
+   "diffuser": {
+    "Flat Street Diffuser": 1,
+    "Performance Diffuser": 1
+   },
+   "door handle respray": {
+    "Shiny Black Plastic": 2
+   },
+   "engine": {
+    "Engine Upgrade Stage 4": 1,
+    "Engine stage 2": 1
+   },
+   "engine block respray": {
+    "Chrome": 1
+   },
+   "engine cables respray": {
+    "Stainless Steel": 6
+   },
+   "engine cover respray": {
+    "Carbon fibre finish": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine cylinder head cover respray": {
+    "Enforcer Coquette": 2
+   },
+   "engine dressings respray": {
+    "Anodized Red": 2,
+    "Chrome": 1
+   },
+   "engine fan respray": {
+    "Chrome": 1,
+    "Shiny Black Plastic": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 5
+   },
+   "engine hoses 2 respray": {
+    "Stainless Steel": 1
+   },
+   "engine pullies respray": {
+    "Anodized Red": 4,
+    "Chrome": 1
+   },
+   "exhaust": {
+    "Carbon Wrapped Tips": 1,
+    "Tuner Exhaust": 1
+   },
+   "exhaust_vfx": {
+    "Cyan flame": 1,
+    "White flame": 1
+   },
+   "exterior front splitter respray": {
+    "Apply Primary body paint": 4,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "exterior rear splitter respray": {
+    "Bareback Cypher": 1,
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 2
+   },
+   "exterior roof accessories": {
+    "Shiny Black Plastic": 1
+   },
+   "exterior roof attachments": {
+    "Black Metal": 1,
+    "Stainless Steel": 1
+   },
+   "exterior side splitter respray": {
+    "Apply Primary body paint": 5,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "exterior wing mirror detail respray": {
+    "Black Plastic": 1
+   },
+   "front bumper trim detail respray": {
+    "Black Plastic": 3,
+    "Forged Gloss Carbon": 1,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "front tow decorations": {
+    "Heart Tow Charm": 1,
+    "Tow Strap": 1
+   },
+   "fuel tank respray": {
+    "Chrome": 1
+   },
+   "grill detail respray": {
+    "Carbon fibre finish": 1,
+    "Chrome": 1,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "grill respray": {
+    "Carbon fibre finish": 1,
+    "Shiny Black Plastic": 2
+   },
+   "induction cast base respray": {
+    "Chrome": 1
+   },
+   "intakes": {
+    "Torque +20": 2
+   },
+   "light_tint_front": {
+    "10% Black Tint": 1,
+    "Yellow Tint": 1
+   },
+   "light_tint_rear": {
+    "Tail Light Tint 5": 2
+   },
+   "radiator housing respray": {
+    "Chrome": 1,
+    "Satin Chrome": 3
+   },
+   "rear bumper trim detail respray": {
+    "Shiny Black Plastic": 1
+   },
+   "rear diffuser respray": {
+    "Apply Primary body paint": 2
+   },
+   "respray_ext_bumper_f": {
+    "Black Metal": 1
+   },
+   "respray_ext_bumper_r": {
+    "Black Metal": 2
+   },
+   "respray_ext_spoiler_body": {
+    "Painted": 1
+   },
+   "respray_ext_trim1": {
+    "Painted": 3,
+    "Shiny Black Plastic": 1
+   },
+   "respray_wheel_brake_caliper": {
+    "Chrome": 1,
+    "Yellow": 1
+   },
+   "rims": {
+    "Classic Mesh Snowflakes": 1,
+    "Dash VIP Rims": 1,
+    "Muscle Fives": 1,
+    "SFW Retro Stars": 1,
+    "TORQ Ruff Weld Mega Deeps": 1
+   },
+   "roll cage respray": {
+    "Painted": 2
+   },
+   "roof_attachments": {
+    "Roof Box": 2
+   },
+   "secondary trim respray": {
+    "Painted": 1
+   },
+   "skirt_splitter": {
+    "Custom Skirts": 2,
+    "Dual Winged Skirts": 1
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Manifold pressure rate +1.5 · Turbo torque +0.1": 2,
+    "Turbo Upgrade": 4
+   },
+   "splitter": {
+    "Curved Winged Splitter": 1,
+    "Custom Splitter w/ Winglets": 1,
+    "Race Splitter": 1
+   },
+   "spoiler": {
+    "Curved Wing": 1,
+    "Flat Spoiler": 1,
+    "Large Ducktail": 1,
+    "Tall Curved Wing": 1
+   },
+   "spoiler blade tips respray": {
+    "Murica Dominator": 1,
+    "Shiny Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 1
+   },
+   "spoiler struts respray": {
+    "Anodized Black": 1,
+    "Shiny Black Plastic": 1
+   },
+   "strutbrace bar respray": {
+    "Carbon fibre finish": 2,
+    "Chrome": 1
+   },
+   "strutbrace mount respray": {
+    "Chrome": 1,
+    "Strut brace Mount Respray · Venturas BLVD Elegy": 1
+   },
+   "sunstrip": {
+    "Solid Sunstrip": 1
+   },
+   "suspension axles respray": {
+    "Chrome": 1
+   },
+   "suspension coil/spring respray": {
+    "White": 1
+   },
+   "suspension damper respray": {
+    "Anodized Blue": 1,
+    "Anodized Purple": 2,
+    "Black Metal": 1
+   },
+   "suspension damper2 respray": {
+    "Anodized Purple": 2,
+    "Blue": 1
+   },
+   "suspension wishbones respray": {
+    "Anodized Blue": 1,
+    "Pink": 1,
+    "White": 1
+   },
+   "tow hook": {
+    "Anodized Red": 1
+   },
+   "tyre tread swap": {
+    "Allegiance Dorado": 1,
+    "Tread · Swept directional grooves": 3,
+    "Tread · Track 2": 2
+   },
+   "tyre wall swap": {
+    "Sidewall · Car 1": 1,
+    "Sidewall · Drift": 3,
+    "Sidewall · Drift 3": 2
+   },
+   "tyres": {
+    "Tyre Drift 2": 3,
+    "Tyre Drift 3": 2
+   },
+   "wash cap respray": {
+    "Chrome": 1
+   },
+   "wash reservior respray": {
+    "Chrome": 1
+   },
+   "wheel arch covers": {
+    "Off-Road Arches": 1
+   },
+   "wheel center cap": {
+    "Chrome": 1
+   },
+   "wheel center detail": {
+    "Anodized Black": 2,
+    "Chrome": 1,
+    "Chrome finish": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 5
+   },
+   "wheel rim barrel inner": {
+    "Chrome finish": 2
+   },
+   "wheel rim barrel outer": {
+    "Chrome finish": 2
+   },
+   "wheel rim bolts 1": {
+    "12K Gold": 1,
+    "Chrome finish": 3
+   },
+   "wheel rim bolts 2": {
+    "12K Gold": 1,
+    "Chrome finish": 3
+   },
+   "wheel rim center": {
+    "Chrome finish": 1
+   },
+   "wheel rim face 1": {
+    "Chrome finish": 2
+   },
+   "wheel rim face 2": {
+    "Chrome finish": 2
+   },
+   "wheel rim face machined": {
+    "Chrome finish": 1
+   },
+   "wheel rim insert": {
+    "Chrome finish": 2
+   },
+   "wheel rim lip": {
+    "Chrome finish": 5
+   },
+   "wheel rim side 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim side 2": {
+    "Chrome finish": 2
+   },
+   "wheel valve cap": {
+    "Chrome": 1
+   },
+   "wings respray": {
+    "Twill Weave Gloss Carbon": 1
+   }
+  },
+  "sheen": {
+   "gloss": 1,
+   "metallic": 2,
+   "pearl": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.06,
+    0.12,
+    0.18,
+    0.21,
+    0.18,
+    0.12
+   ],
+   "camber_r": [
+    0.0,
+    0.06,
+    0.18,
+    0.18,
+    0.0,
+    0.09
+   ],
+   "ride_f": [
+    -0.11,
+    -0.04,
+    -0.13,
+    -0.13,
+    -0.08,
+    -0.07
+   ],
+   "ride_r": [
+    -0.1,
+    -0.04,
+    -0.13,
+    -0.14,
+    -0.09,
+    -0.09
+   ],
+   "rim": [
+    22,
+    23,
+    27,
+    19
+   ],
+   "spacing_f": [
+    0.01,
+    0.01,
+    0.03,
+    0.03,
+    0.03,
+    0.0
+   ],
+   "spacing_r": [
+    0.0,
+    -0.01,
+    0.03,
+    0.03,
+    0.02,
+    0.01
+   ],
+   "tyre_radius_f": [
+    0.0,
+    -0.025,
+    -0.013,
+    -0.038,
+    -0.025,
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.0,
+    -0.025,
+    -0.013,
+    -0.038,
+    -0.025,
+    0.0
+   ],
+   "tyre_width_f": [
+    0.01,
+    0.09,
+    0.05,
+    0.03,
+    0.06,
+    0.06
+   ],
+   "tyre_width_r": [
+    0.02,
+    0.15,
+    0.05,
+    0.02,
+    0.06,
+    0.06
+   ]
+  }
+ },
+ "showcar:wide": {
+  "bare": {
+   "canard": 2,
+   "diffuser": 2,
+   "skirt": 2,
+   "splitter": 2,
+   "spoiler": 2
+  },
+  "body": {
+   "purple": 1,
+   "white": 1
+  },
+  "n": 2,
+  "pairs": {},
+  "parts": {
+   "body kit": {
+    "Body Kit Widearch 1": 2
+   },
+   "braided hose respray": {
+    "Stainless Steel": 2
+   },
+   "chassis frame respray": {
+    "Black": 2
+   },
+   "distributor respray": {
+    "Anodized Red": 2
+   },
+   "door handle respray": {
+    "Shiny Black Plastic": 2
+   },
+   "engine cables respray": {
+    "Stainless Steel": 2
+   },
+   "engine cover respray": {
+    "Chrome": 2
+   },
+   "engine dressings respray": {
+    "Anodized Red": 2
+   },
+   "engine fan respray": {
+    "Shiny Black Plastic": 2
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 2
+   },
+   "engine pullies respray": {
+    "Anodized Red": 2
+   },
+   "exterior rear splitter respray": {
+    "Black Plastic": 2
+   },
+   "intakes": {
+    "Full Intake Upgrade": 2
+   },
+   "radiator housing respray": {
+    "Satin Chrome": 2
+   },
+   "respray_ext_bumper_f": {
+    "Black Metal": 2
+   },
+   "respray_ext_bumper_r": {
+    "Black Metal": 2
+   },
+   "rims": {
+    "Forgbilt Saisoku": 1
+   },
+   "roll cage respray": {
+    "Painted": 2
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Turbo Upgrade": 2
+   },
+   "suspension damper respray": {
+    "Black Metal": 2
+   },
+   "suspension damper2 respray": {
+    "Black Metal": 2
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 2
+   },
+   "wheel rim barrel inner": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel outer": {
+    "Chrome finish": 2
+   },
+   "wheel rim bolts 1": {
+    "Chrome finish": 2
+   },
+   "wheel rim bolts 2": {
+    "Chrome finish": 2
+   },
+   "wheel rim insert": {
+    "Chrome finish": 1
+   },
+   "wheel rim lip": {
+    "Chrome finish": 2
+   },
+   "wheel rim side 2": {
+    "Chrome finish": 1
+   },
+   "wheel valve cap": {
+    "Chrome": 1
+   }
+  },
+  "sheen": {
+   "gloss": 1,
+   "satin": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.03,
+    0.06
+   ],
+   "camber_r": [
+    -0.03,
+    0.06
+   ],
+   "ride_f": [
+    -0.08,
+    -0.06
+   ],
+   "ride_r": [
+    -0.08,
+    -0.05
+   ],
+   "rim": [
+    19,
+    19
+   ],
+   "spacing_f": [
+    -0.02,
+    0.01
+   ],
+   "spacing_r": [
+    -0.04,
+    0.01
+   ],
+   "tyre_radius_f": [
+    0.013,
+    -0.013
+   ],
+   "tyre_radius_r": [
+    0.013,
+    -0.013
+   ],
+   "tyre_width_f": [
+    0.12,
+    0.0
+   ],
+   "tyre_width_r": [
+    0.21,
+    0.06
+   ]
+  }
+ },
+ "street": {
+  "bare": {
+   "canard": 9,
+   "diffuser": 9,
+   "skirt": 8,
+   "splitter": 8,
+   "spoiler": 4
+  },
+  "body": {
+   "black": 2,
+   "green": 1,
+   "orange": 2,
+   "purple": 1,
+   "red": 1,
+   "white": 2
+  },
+  "n": 9,
+  "pairs": {
+   "black>black": 1,
+   "green>white": 1,
+   "orange>white": 1,
+   "red>grey": 1,
+   "white>grey": 1,
+   "white>white": 1
+  },
+  "parts": {
+   "accent 2 respray": {
+    "Apply Primary body paint": 1
+   },
+   "air filter casing respray": {
+    "Chrome": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "body kit": {
+    "Body Kit Widearch 1": 1
+   },
+   "bonnet": {
+    "Inset Hood": 1
+   },
+   "bonnet respray": {
+    "Stainless Steel": 1
+   },
+   "braided hose respray": {
+    "Stainless Steel": 2
+   },
+   "brakediscs": {
+    "Brake Disc Race 3": 2,
+    "Brake Disc Sport 1": 1
+   },
+   "calipers": {
+    "Caliper 4Pot 2": 1,
+    "Caliper 6Pot 3": 1
+   },
+   "canard respray": {
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 2,
+    "Twill Weave Matte Carbon": 1
+   },
+   "chassis frame respray": {
+    "Black": 3
+   },
+   "distributor respray": {
+    "Anodized Red": 1
+   },
+   "door handle respray": {
+    "Painted": 1,
+    "Shiny Black Plastic": 2
+   },
+   "engine cables respray": {
+    "Stainless Steel": 4
+   },
+   "engine cover respray": {
+    "Carbon fibre finish": 1,
+    "Chrome": 1,
+    "Twill Weave Matte Carbon": 3
+   },
+   "engine cylinder head cover respray": {
+    "Black Metal": 2
+   },
+   "engine dressings respray": {
+    "12K Brushed Gold": 1,
+    "Anodized Blue": 1,
+    "Anodized Red": 1
+   },
+   "engine fan respray": {
+    "Shiny Black Plastic": 2,
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 3
+   },
+   "engine plastic respray": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "engine pullies respray": {
+    "Anodized Red": 3
+   },
+   "exhaust": {
+    "Bolted Exhaust": 1,
+    "Carbon Wrapped Tips": 1,
+    "Small Bore Exhaust": 1
+   },
+   "exterior front splitter respray": {
+    "Apply Primary body paint": 1,
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 1,
+    "Twill Weave Matte Carbon": 2
+   },
+   "exterior rear splitter respray": {
+    "Party Girl Penumbra": 1,
+    "Twill Weave Gloss Carbon": 3,
+    "Twill Weave Matte Carbon": 1
+   },
+   "exterior roof scoop": {
+    "Apply Primary body paint": 1,
+    "Carbon fibre finish": 1
+   },
+   "exterior side splitter respray": {
+    "Apply Primary body paint": 1,
+    "Twill Weave Gloss Carbon": 2,
+    "Twill Weave Matte Carbon": 2
+   },
+   "exterior wing mirror detail respray": {
+    "Black Plastic": 2,
+    "Twill Weave Matte Carbon": 2
+   },
+   "front bumper trim detail respray": {
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "front tow decorations": {
+    "Tow Charm": 1,
+    "Tow Strap": 1
+   },
+   "fuel tank respray": {
+    "Stainless Steel": 1
+   },
+   "grill detail respray": {
+    "Large Forged Gloss Carbon": 1
+   },
+   "grill respray": {
+    "Painted": 1,
+    "Shiny Black Plastic": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "intakes": {
+    "Full Intake Upgrade": 2
+   },
+   "light_tint_front": {
+    "10% Black Tint": 1
+   },
+   "light_tint_rear": {
+    "Tail Light Tint 9": 1
+   },
+   "radiator housing respray": {
+    "Satin Black": 1,
+    "Satin Chrome": 3
+   },
+   "rear bumper trim detail respray": {
+    "Black Plastic": 1,
+    "Twill Weave Gloss Carbon": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "rear diffuser respray": {
+    "Apply Primary body paint": 2,
+    "Twill Weave Matte Carbon": 2
+   },
+   "respray_eng_exh_tips": {
+    "Black Steel": 1
+   },
+   "respray_ext_bumper_f": {
+    "Black Metal": 1
+   },
+   "respray_ext_bumper_r": {
+    "Black Metal": 1
+   },
+   "respray_ext_spoiler_body": {
+    "Painted": 1
+   },
+   "respray_wheel_brake_caliper": {
+    "White": 1,
+    "Yellow": 1
+   },
+   "rims": {
+    "Dash VIP Rims": 1,
+    "Forgbilt Inset Rims": 1,
+    "Split Spoke Rims": 1,
+    "Widened Fives": 1
+   },
+   "roll cage respray": {
+    "Painted": 4
+   },
+   "roof_scoops": {
+    "Curved Roof Scoop": 1
+   },
+   "skirt_splitter": {
+    "Front Winged Skirts": 1
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Supercharger Upgrade": 1,
+    "Turbo Upgrade": 3
+   },
+   "spoiler": {
+    "Ducktail": 1
+   },
+   "spoiler blade respray": {
+    "Painted": 1
+   },
+   "spoiler blade tips respray": {
+    "Black Plastic": 2,
+    "Twill Weave Gloss Carbon": 1,
+    "Twill Weave Matte Carbon": 2
+   },
+   "spoiler struts respray": {
+    "Anodized Black": 2,
+    "Black Plastic": 1,
+    "Twill Weave Matte Carbon": 3
+   },
+   "strutbrace bar respray": {
+    "Carbon fibre finish": 1,
+    "Twill Weave Matte Carbon": 1
+   },
+   "strutbrace mount respray": {
+    "Strut brace Mount Respray · Venturas BLVD Elegy": 1
+   },
+   "suspension damper respray": {
+    "Anodized Purple": 1,
+    "Anodized Yellow": 1,
+    "Black Metal": 3
+   },
+   "suspension damper2 respray": {
+    "Anodized Purple": 1,
+    "Anodized Yellow": 1,
+    "Black Metal": 2
+   },
+   "suspension wishbones respray": {
+    "White": 1
+   },
+   "tow hook": {
+    "Anodized Red": 3
+   },
+   "tyre tread swap": {
+    "Allegiance Dorado": 1,
+    "Anarchist Dominator": 1,
+    "Tread · Drift 5": 1,
+    "Tread · Race 2": 1,
+    "Tread · Swept directional grooves": 1,
+    "Zenshin Sport Tires": 3
+   },
+   "tyre wall swap": {
+    "Sidewall · Drift": 1,
+    "Sidewall · Drift 1": 1,
+    "Sidewall · Drift 3": 1,
+    "Sidewall · Race 2": 1,
+    "Sidewall · Rally 1": 2,
+    "Sidewall · Track 1": 2
+   },
+   "tyres": {
+    "Tyre Car 1": 1,
+    "Tyre Drift 2": 1,
+    "Tyre Drift 3": 1,
+    "Tyre Lowpro 1": 2,
+    "Tyre Lowpro 2": 1,
+    "Tyre Race 1": 1,
+    "Tyre Rally 1": 1
+   },
+   "wheel center detail": {
+    "Anodized Black": 1
+   },
+   "wheel rim accent line": {
+    "Chrome finish": 1
+   },
+   "wheel rim barrel outer": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 1": {
+    "Black with color lip": 1,
+    "Chrome finish": 3
+   },
+   "wheel rim bolts 2": {
+    "Black with color lip": 1,
+    "Chrome finish": 4
+   },
+   "wheel rim lip": {
+    "Black with color lip": 1,
+    "Chrome finish": 2
+   },
+   "windscreen wiper respray": {
+    "Twill Weave Matte Carbon": 1
+   }
+  },
+  "sheen": {
+   "gloss": 5,
+   "metallic": 2,
+   "pearl": 1,
+   "satin": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.0,
+    0.15,
+    0.03,
+    0.03,
+    0.18,
+    0.06,
+    0.0,
+    0.03,
+    0.03
+   ],
+   "camber_r": [
+    0.0,
+    0.09,
+    0.03,
+    0.0,
+    0.09,
+    0.0,
+    0.0,
+    0.03,
+    0.03
+   ],
+   "ride_f": [
+    -0.08,
+    -0.05,
+    0.0,
+    -0.01,
+    -0.05,
+    -0.04,
+    0.0,
+    -0.07,
+    -0.01
+   ],
+   "ride_r": [
+    -0.06,
+    -0.07,
+    0.0,
+    -0.01,
+    -0.05,
+    -0.04,
+    0.0,
+    -0.07,
+    -0.01
+   ],
+   "rim": [
+    18,
+    21,
+    22
+   ],
+   "spacing_f": [
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "spacing_r": [
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.01,
+    0.01,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tyre_radius_f": [
+    0.0,
+    -0.013,
+    0.0,
+    0.0,
+    0.0,
+    -0.013,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.0,
+    0.0,
+    0.013,
+    0.0,
+    0.0,
+    0.013,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tyre_width_f": [
+    0.0,
+    0.0,
+    0.0,
+    0.03,
+    0.06,
+    0.0,
+    0.0,
+    0.0,
+    0.03
+   ],
+   "tyre_width_r": [
+    0.06,
+    0.05,
+    0.0,
+    0.03,
+    0.06,
+    0.0,
+    0.0,
+    0.0,
+    0.03
+   ]
+  }
+ },
+ "street:euro": {
+  "bare": {
+   "canard": 2,
+   "diffuser": 2,
+   "skirt": 2,
+   "splitter": 2,
+   "spoiler": 2
+  },
+  "body": {
+   "grey": 1
+  },
+  "n": 2,
+  "pairs": {
+   "grey>black": 1
+  },
+  "parts": {
+   "door handle respray": {
+    "Anodized Black": 1,
+    "Shiny Black Plastic": 1
+   },
+   "engine cables respray": {
+    "Stainless Steel": 1
+   },
+   "engine cover respray": {
+    "Twill Weave Matte Carbon": 1
+   },
+   "engine fan respray": {
+    "Shiny Black Plastic": 1
+   },
+   "engine hoses 1 respray": {
+    "Stainless Steel": 1
+   },
+   "engine pullies respray": {
+    "Anodized Red": 1
+   },
+   "grill detail respray": {
+    "Shiny Black Plastic": 1
+   },
+   "grill respray": {
+    "Shiny Black Plastic": 1
+   },
+   "radiator housing respray": {
+    "Satin Chrome": 1
+   },
+   "respray_eng_exh_tips": {
+    "Black Steel": 1
+   },
+   "respray_ext_mirrors": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "respray_ext_roof": {
+    "Twill Weave Gloss Carbon": 1
+   },
+   "rims": {
+    "Classic Mesh Snowflakes": 1,
+    "Webbed Rims": 1
+   },
+   "slot for adding forced induction (turbo, supercharger)": {
+    "Supercharger Upgrade": 1
+   },
+   "tyre tread swap": {
+    "Zenshin Sport Tires": 1
+   },
+   "tyre wall swap": {
+    "Sidewall · Track 1": 1
+   },
+   "tyres": {
+    "Tyre Lowpro 1": 1,
+    "Tyre Track 2": 1
+   },
+   "wheel center cap": {
+    "Chrome": 1
+   },
+   "wheel rim bolts 1": {
+    "Chrome finish": 1
+   },
+   "wheel rim bolts 2": {
+    "Chrome finish": 1
+   }
+  },
+  "sheen": {
+   "gloss": 1
+  },
+  "stance": {
+   "camber_f": [
+    0.12,
+    0.03
+   ],
+   "camber_r": [
+    0.12,
+    0.0
+   ],
+   "ride_f": [
+    -0.05,
+    -0.07
+   ],
+   "ride_r": [
+    -0.05,
+    -0.07
+   ],
+   "rim": [
+    22
+   ],
+   "spacing_f": [
+    0.03,
+    0.01
+   ],
+   "spacing_r": [
+    0.03,
+    0.01
+   ],
+   "tyre_radius_f": [
+    0.0,
+    0.0
+   ],
+   "tyre_radius_r": [
+    0.0,
+    0.0
+   ],
+   "tyre_width_f": [
+    0.0,
+    0.0
+   ],
+   "tyre_width_r": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}
