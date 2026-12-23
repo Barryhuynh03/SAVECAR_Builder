@@ -103,6 +103,16 @@ You need Windows and **Save Garage 1.59.0 or later**.
 
 No 3D models come with this project, and builds and codes work without them. If you have an `mm-hq` set, open **3D files** and add its folder or `.zip`. A set you already use in Save Garage is found by itself. The [guide](docs/guide.md#3d-files) has the details.
 
+### Help with 3D, without sending models
+
+Game models can't be shared here, but what you measure and see can:
+
+- **Have 3D files?** Open **3D files > Check borrowed parts on this PC's 3D files**, press **Start**, then **Download report**. It holds only names and numbers.
+- **Tried a borrowed wide body in the game?** Post a screenshot with the car, style and seed.
+- **Missing a car in 3D?** **Keep 3D models** saves the ones you open in the official Save Garage, on your own PC only.
+
+[Send a report or screenshot](https://github.com/Barryhuynh03/SAVECAR_Builder/issues/new?template=fit-report.yml). Please don't attach or link `.glb` files or `mm-hq` sets. Those issues are closed.
+
 ## Good to know
 
 - This first version was tested with automatic tests and Save Garage's engine. The Windows `.bat` and importing on a PS5 still need testers.

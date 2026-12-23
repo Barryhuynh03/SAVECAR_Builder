@@ -1,0 +1,52 @@
+name: How a car looks in the game or in 3D
+description: A part in the wrong place, a borrowed wide body you tried, or a report of the 3D check
+title: "[Fit] "
+body:
+  - type: markdown
+    attributes:
+      value: Please don't attach or link `.glb` files, `mm-hq` sets or saves. Issues with them are closed.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      placeholder: Growler
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: Style and kind
+      placeholder: Show car, Wide Body
+  - type: input
+    id: seed
+    attributes:
+      label: Seed
+      description: The seed lets others make the same build again.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - In the game
+        - In the tool's 3D view
+        - Both
+        - Only sending a report
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: What did you see?
+      description: What sits right and what doesn't. Drop screenshots here.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report of the 3D check (optional)
+      description: "In the tool: 3D files > Check borrowed parts on this PC's 3D files > Start > Download report. Drop the .txt file here."
+  - type: input
+    id: version
+    attributes:
+      label: Version of SAVECAR_builder
+      placeholder: 0.0.1
