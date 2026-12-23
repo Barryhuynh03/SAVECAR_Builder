@@ -29,7 +29,7 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - **Example cars**: paste the SGV code of a car you like and random builds of that style follow its stance, wheels and parts. Only names and numbers are kept, never the code or the plate. It can be turned off.
 - Camber, wheel spacing, tyre width and ride height, front and rear, on every road car, and a 75° steering angle.
 - The tool has also learned from 24 cars that players shared: what they change in each style, and what they leave stock.
-- Wide bodies: the '90 Elegy, '88 Comet and Dubsta wear theirs in the styles it suits. Growler, Animus, Lowline, V-STR, Carbonizzare, Coquette D10, Vectre, APOC, Feroci, Woodland, Hellion, Aleutian and Granger can borrow one when borrowing is on. A few more offer one in the **Body Kit** list, for a pick by hand. Lent ones have not been tried in the game yet.
+- Wide bodies: the '90 Elegy, '88 Comet and Dubsta wear theirs in the styles it suits. Growler, Animus, Lowline, V-STR, Carbonizzare, Coquette D10, Vectre, APOC, Feroci, Woodland, Hellion, Aleutian and Granger can borrow one when borrowing is on. A few more offer one in the **Body Kit** list, for a pick by hand. Borrowed ones are experimental.
 - Lock the parts you like and build the rest again, or make up to 15 cars at once.
 
 ### Police and emergency cars
@@ -53,7 +53,7 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - Saved builds are kept in a file on your PC, with a backup of the state before the last change.
 
 ### Languages
-Vietnamese, English, Spanish, Simplified Chinese, Portuguese and French. Part names stay in English, as in the game. The translations have not been checked by native speakers.
+Vietnamese, English, Spanish, Simplified Chinese, Portuguese and French. Part names stay in English, as in the game. Better wording is welcome.
 
 ## Install (Windows)
 
@@ -87,8 +87,8 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 
 ## Known limits
 
-- **Not yet tested:** the Windows `.bat`, import on a PS5, and real 3D car files. Automatic tests use made-up test cars and Save Garage's own engine.
-- Whether the game shows every one of the extra part choices is not known.
+- The author has run it on Windows and imported builds on a PS5, and both work. Automatic tests run against Save Garage's own engine. More testers are welcome.
+- Some of the extra part choices are experimental: the game may not show every one.
 - Tyre decal prints, police and aircraft liveries and livery patterns are not drawn. They are still in the code.
 - Some vehicles can be viewed but not made into a code, because Save Garage does not support them.
 

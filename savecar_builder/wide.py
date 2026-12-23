@@ -3,7 +3,7 @@
 
 A kit is one part word in the Body Kit list. The game hangs its pieces on the bones of the same name (chassis, front wings, front
 bumper), so on another car the arches are over the wheels only when those bones and the wheels sit at the same spots. HOSTS was
-measured on the game's own models and looked at one by one in 3D; it holds names only. Not tried in the game yet.
+measured on the game's own models and looked at one by one in 3D; it holds names only. Experimental.
 """
 SLOT = '9bbfb64c'       # the list "Body Kit"
 KITS = {'elegy': ('dd804ee6', "Body Kit Widearch ('90 Elegy)"), 'cometretro': ('6840fec1', "Body Kit Widearch ('88 Comet)"), 'dubsta': ('f4649856', 'Dre Bodywork (Dubsta)')}

@@ -65,7 +65,7 @@ Save Garage already has a very good car studio, and its randomizer rolls random 
 
 <p align="center"><img src="docs/images/wide.png" alt="wide bodies on the '90 Elegy, Growler, Lowline and Hellion" width="100%"></p>
 
-The '90 Elegy, '88 Comet and Dubsta have a wide body of their own. The tool compared them with every car it had a model of, and lends them only where the arches land over the wheels. **Lent wide bodies have not been tried in the game yet**, so test one car first and tell us how it looks.
+The '90 Elegy, '88 Comet and Dubsta have a wide body of their own. The tool compared them with every car it had a model of, and lends them only where the arches land over the wheels. Borrowed wide bodies are **experimental**: try one and show us a screenshot.
 
 ## It knows when to stop
 
@@ -115,9 +115,9 @@ Game models can't be shared here, but what you measure and see can:
 
 ## Good to know
 
-- This first version was tested with automatic tests and Save Garage's engine. The Windows `.bat` and importing on a PS5 still need testers.
-- A few cars show more parts in 3D than the game may draw.
-- The translations (Vietnamese, English, Spanish, Simplified Chinese, Portuguese, French) were not checked by native speakers.
+- The author has run it on Windows and imported builds on a PS5, and both work. It's still an early release, and there are far more cars and parts than one person can try, so [tell us how yours turned out](https://github.com/Barryhuynh03/SAVECAR_Builder/issues/new?template=fit-report.yml).
+- The 3D view is a preview. The game can look a little different.
+- The page speaks Vietnamese, English, Spanish, Simplified Chinese, Portuguese and French. Better wording is welcome.
 
 Found something odd? [Open an issue](https://github.com/Barryhuynh03/SAVECAR_Builder/issues) with the car, the style and the **seed**.
 
