@@ -59,10 +59,7 @@ Vietnamese, English, Spanish, Simplified Chinese, Portuguese and French. Part na
 
 You need **Save Garage 1.59.0 or later** (tested with 1.67.0 and 1.68.0). It brings the engine and Python; nothing else has to be installed.
 
-1. Download this repository: **Code > Download ZIP**, and unpack it.
-2. Copy `savecar_builder` and `SAVECAR_builder.bat` into Save Garage's `app` folder, next to `engine`, `python` and `ui`.
-3. Run `SAVECAR_builder.bat`. The page opens in your browser.
-4. Make a code, copy it, and import it in Save Garage.
+Follow the [step-by-step install guide with pictures](install.md). In short: install the `.exe` version of Save Garage, copy `savecar_builder` and `SAVECAR_builder.bat` into its `app` folder (`%LOCALAPPDATA%\Programs\Save Garage\app`), and run `SAVECAR_builder.bat`.
 
 **Back up your save before you import a code**, and try one car first.
 

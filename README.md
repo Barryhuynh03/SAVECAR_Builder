@@ -89,13 +89,18 @@ Only counts and part names are kept, never a code or a plate.
 
 ## Get started
 
-You need Windows and **Save Garage 1.59.0 or later**.
+You need Windows and the `.exe` version of **Save Garage 1.59.0 or later**.
 
-1. Press **Code > Download ZIP** above and unpack it.
-2. Copy `savecar_builder` and `SAVECAR_builder.bat` into Save Garage's `app` folder.
-3. Run `SAVECAR_builder.bat`. The page opens in your browser.
-4. Pick a car, open **Styles** and press **Tune this car**.
-5. Press **Make code** and import the code in Save Garage.
+**New to this? Follow the [step-by-step guide with pictures](docs/install.md).** It shows every click, from the first download to your first car.
+
+1. **Get Save Garage.** On its [official download page](https://github.com/NotHGM/save-garage/releases/latest), scroll down to **Assets** and click the file that ends in `windows-x64-setup.exe`. Install it and keep the folder it offers.
+2. **Get this tool.** At the top of this page, click **Code > Download ZIP** and extract it.
+3. **Copy it in.** Press **Windows + R**, paste `%LOCALAPPDATA%\Programs\Save Garage\app` and press **Enter**. Copy the folder `savecar_builder` and the file `SAVECAR_builder.bat` into the folder that opens.
+4. **Start it.** Double-click `SAVECAR_builder.bat`. The tool opens in your browser.
+
+<p align="center"><img src="docs/images/install/4-copy-files.gif" alt="Animation: open Save Garage's app folder and copy the two items into it" width="80%"></p>
+
+Then pick a car, open **Styles**, press **Tune this car** and **Make code**, and import the code in Save Garage.
 
 **Back up your save before you import a code, and try one car first.**
 

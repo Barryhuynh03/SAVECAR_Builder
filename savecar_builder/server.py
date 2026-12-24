@@ -29,9 +29,10 @@ VERSION = '0.0.1'
 WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js')}}
 
 if not os.path.isdir(ENGINE):
-    print('Khong tim thay thu muc engine cua Save Garage: %s' % ENGINE)
-    print('Hay dat thu muc savecar_builder vao trong thu muc "app" cua Save Garage (cung cap voi "engine" va "python").')
-    input('Nhan Enter de thoat...')
+    print("Save Garage's engine folder was not found: %s" % ENGINE)
+    print('Put the savecar_builder folder in the "app" folder of Save Garage, next to "engine" and "python".')
+    print('Khong tim thay thu muc engine. Hay dat thu muc savecar_builder vao trong thu muc "app" cua Save Garage (cung cap voi "engine" va "python").')
+    input('Press Enter to close / Nhan Enter de thoat...')
     sys.exit(1)
 
 sys.path.insert(0, ENGINE)
@@ -1628,12 +1629,14 @@ def main():
     url = 'http://127.0.0.1:%d/' % srv.server_address[1]
     saves.move_in()
     st = status_3d()
-    print('SAVECAR_builder v%s dang chay: %s' % (VERSION, url))
-    print('3D Assets: %d .glb | %d .json (%d nguon)' % (st['total_glb'], st['total_json'], len(st['sources'])))
+    print('SAVECAR_builder v%s is running: %s' % (VERSION, url))
+    print('3D Assets: %d .glb | %d .json (%d sources)' % (st['total_glb'], st['total_json'], len(st['sources'])))
     if not st['hq_viewer']:
+        print('Note: this Save Garage has no HQ car viewer (1.59.0 or later has it), so 3D uses the old one.')
         print('Luu y: ban Save Garage nay chua co bo ve xe HQ (can 1.59.0 tro len), 3D se dung ban cu.')
     print('Copyright (C) 2026 Barryhuynh03, GPL-3.0: https://github.com/Barryhuynh03/SAVECAR_Builder')
-    print('Dong cua so nay de tat.')
+    print('Keep this window open while you use the tool. Close it to stop.')
+    print('Giu cua so nay mo khi dung. Dong cua so de tat.')
     threading.Thread(target=keep_3d, daemon=True).start()
     if '--no-browser' not in sys.argv:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

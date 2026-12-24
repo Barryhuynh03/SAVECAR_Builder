@@ -1,0 +1,113 @@
+# Install guide for beginners (Windows)
+
+Never used GitHub before? Follow the pictures. Nothing here needs coding.
+
+You will download two things:
+
+1. **Save Garage**, the GTA VI save editor. You use its `.exe` version.
+2. **SAVECAR_builder**, this tool. It lives inside Save Garage's folder.
+
+**Already have the `.exe` version of Save Garage (1.59.0 or later)?** Start at [step 3](#step-3-download-savecar_builder).
+
+> The Windows windows in these pictures are simplified drawings. Yours may look a little different, but the buttons have the same names.
+
+## Step 1: Download Save Garage
+
+1. Open the **[official download page](https://github.com/NotHGM/save-garage/releases/latest)**.
+2. Scroll to the **very bottom**, to the list named **Assets**. The file names higher up on the page are only text and can't be clicked. If the list is closed, click **Assets** to open it.
+3. Click the file that ends in **`windows-x64-setup.exe`**.
+
+<p align="center"><img src="images/install/1-download-save-garage.gif" alt="Animation: scroll to Assets at the bottom of the page and click the file that ends in setup.exe" width="85%"></p>
+
+**Which file is the right one?** Only this one. The number in the name changes with each version.
+
+<p align="center"><img src="images/install/which-file.png" alt="The Assets list with the file that ends in windows-x64-setup.exe marked" width="85%"></p>
+
+## Step 2: Install Save Garage
+
+1. Open your **Downloads** folder and double-click the file.
+2. Windows may show a blue box, **Windows protected your PC**. If you got the file from the official page in step 1, click **More info**, then **Run anyway**. If you got it anywhere else, delete it and go back to step 1.
+3. Click **Next**. **Keep the folder it offers** and click **Install**.
+4. Tick **Put a shortcut on the desktop**, then click **Finish**.
+
+<p align="center"><img src="images/install/2-install.gif" alt="Animation: More info, Run anyway, Next, Install, tick the desktop shortcut, Finish" width="85%"></p>
+
+If Windows Firewall asks about Save Garage or Python, allow it on **private networks**. Save Garage needs that to reach your PS5.
+
+## Step 3: Download SAVECAR_builder
+
+1. Open the **[SAVECAR_builder page](https://github.com/Barryhuynh03/SAVECAR_Builder)** and scroll to the top.
+2. Click the green **Code** button, then **Download ZIP**.
+3. Open **Downloads**, right-click **SAVECAR_Builder-main** and choose **Extract All…**, then **Extract**.
+4. Open the new folder. If there is another **SAVECAR_Builder-main** inside, open that one too. Stop when you see `savecar_builder` and `SAVECAR_builder`.
+
+<p align="center"><img src="images/install/3-download-tool.gif" alt="Animation: click Code, Download ZIP, then extract the ZIP file" width="85%"></p>
+
+Leave this window open.
+
+## Step 4: Copy two things into Save Garage
+
+1. Copy this line:
+
+   ```
+   %LOCALAPPDATA%\Programs\Save Garage\app
+   ```
+
+2. Press **Windows + R**, paste the line and click **OK**. Save Garage's `app` folder opens.
+3. Go back to the window from step 3. Click the folder **`savecar_builder`**, hold **Ctrl** and click the file **`SAVECAR_builder`**. Press **Ctrl + C**.
+4. Click an empty spot in the `app` folder and press **Ctrl + V**.
+
+<p align="center"><img src="images/install/4-copy-files.gif" alt="Animation: open the app folder with Windows + R, then copy the folder and the file into it" width="85%"></p>
+
+The two names look almost the same, and you need **both**:
+
+| Name | What it is |
+|---|---|
+| `savecar_builder` | A yellow folder |
+| `SAVECAR_builder` | A file that starts the tool. Windows may show it as `SAVECAR_builder.bat` |
+
+**It should look like the right side of this picture**, next to `engine` and `python`:
+
+<p align="center"><img src="images/install/app-folder.png" alt="The app folder with savecar_builder and SAVECAR_builder added next to engine and python" width="85%"></p>
+
+## Step 5: Build your first car
+
+1. In the `app` folder, double-click the file **`SAVECAR_builder`**. A black window opens, then the tool opens in your browser. **Keep the black window open** while you use the tool.
+2. Find a car and click it.
+3. Open **Styles**, pick a style and click **Tune this car**. Don't like it? Click again for another one.
+4. Click **Make code**, then **Copy code**.
+
+<p align="center"><img src="images/install/5-first-car.gif" alt="Animation: start the tool, pick a car and a style, tune it, make the code and copy it" width="85%"></p>
+
+The tool works without 3D files, so **No 3D file for this car** is not an error.
+
+## Step 6: Put the car in your save
+
+**Back up your save first, and try one car.**
+
+1. Open Save Garage and load your save. New to it? Read [its own guide](https://savegarage.dev/guide) first.
+2. Go to **Edit > Garage > Share & import** and find **Import a shared car**.
+3. Paste the code with **Ctrl + V** and check the car it shows.
+4. Pick where the car goes and click **Add to my changes**.
+5. Click **Save edits** at the bottom of the page, then send the save back to your console as Save Garage shows you.
+
+**Next time**, open the `app` folder and double-click `SAVECAR_builder`. For a shortcut, right-click that file and choose **Send to > Desktop (create shortcut)**. On Windows 11, choose **Show more options** first.
+
+## Something went wrong?
+
+| What you see | What to do |
+|---|---|
+| Windows can't find the folder in step 4 | Save Garage is in another folder. Right-click its desktop icon, choose **Open file location**, then open `app` |
+| `python\python.exe was not found` | `SAVECAR_builder` is in the wrong place. Move both items into the `app` folder, next to `python` |
+| The black window says it can't find `engine`, or closes at once | The folder `savecar_builder` is missing or in the wrong place. Do step 4 again and copy **both** items |
+| Windows warns about `SAVECAR_builder` | Windows does this with files from the internet. If you downloaded it from this page, choose **Run**, or **More info > Run anyway** |
+| The browser doesn't open | Look in the black window for an address that starts with `http://127.0.0.1` and open it in your browser |
+| The page stopped working | The black window was closed. Double-click `SAVECAR_builder` again |
+| The tool is gone after you moved or uninstalled Save Garage | Do steps 3 and 4 again. Your saved builds are kept |
+
+Still stuck? [Open an issue](https://github.com/Barryhuynh03/SAVECAR_Builder/issues) with a screenshot.
+
+## Good to know
+
+- **Updating Save Garage** keeps SAVECAR_builder.
+- **Using the `.zip` version of Save Garage?** Skip steps 1 and 2. In step 4, open the `app` folder next to `Start Save Garage.bat` instead.

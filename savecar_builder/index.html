@@ -167,7 +167,8 @@
   .code.err{color:var(--err)}
   .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px} .facts dt{color:var(--mute)} .facts dd{margin:0;overflow-wrap:anywhere}
 
-  .foot{border-top:1px solid var(--line);padding:11px 14px;display:grid;gap:9px}
+  .foot{border-top:1px solid var(--line);padding:11px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .foot .row{flex-wrap:wrap} .foot .btn{min-width:max-content}
   .foot #out:empty{display:none}
   #plate{width:128px;flex:none;text-transform:uppercase;font-family:Consolas,ui-monospace,monospace;letter-spacing:.12em}
 
