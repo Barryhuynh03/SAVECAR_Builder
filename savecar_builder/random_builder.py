@@ -10,6 +10,7 @@ import re
 import zlib
 
 import borrow as lending
+import colours
 import data
 import kinds as variants
 import learn
@@ -1139,6 +1140,9 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         inches = (max(inches[0], min(inches[1], led['stance']['rim'] - 1)), min(inches[1] + 1, max(inches[0], led['stance']['rim'] + 1)))
     style_cfg = dict(style_cfg, rim_sizing=inches)
 
+    colour_dice, had = random.Random('colours/%s' % seed), (have or {}).get(paint.COLOUR)
+    coloured = style != 'police' and mix != 'police'
+    asked, pool_t = theme != 'auto' and theme in THEMES, [theme]
     # Resolve authentic real-world theme for the style
     if theme == 'auto' or theme not in THEMES:
         style_theme_map = {
@@ -1160,7 +1164,19 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         pool_t = list(var.get('themes') or style_theme_map.get(style, list(THEMES.keys())))
         if mix and mix in style_theme_map:
             pool_t.extend(style_theme_map[mix])
-        theme = rng.choice(pool_t)
+        theme = ''
+    shade = ''
+    if coloured:            # the body's colour first (colours.py); the theme is one that has it
+        if had in paint.WHERE:
+            tint = paint.WHERE[had][1]
+        elif is_deep and paint.COLOUR not in keep:
+            shade, tint = colours.body(colour_dice, style, pool_t, known.get('body'), asked)
+        else:               # a build that doesn't paint: the colour the car comes in
+            zin = next((x.get('factory') for x in extra if x['id'] == paint.COLOUR), None)
+            tint = paint.WHERE[zin][1] if zin in paint.WHERE else None
+        shade = shade or (paint.FAMILY[tint] if tint is not None else 'grey')
+        suits_it = [t for t in pool_t if shade in colours.THEME.get(t, ())]
+    theme = theme or rng.choice(coloured and suits_it or pool_t)
 
     theme_cfg = THEMES[theme]
     extra = [x for x in extra if x['id'] not in paint.LABEL]
@@ -1168,13 +1184,13 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         extra = [dict(x, options=[o for o in x['options'] if not paint.glaring(o['name'])]) if paint.RIM[0].match(x['label'].lower()) or paint.RIM[1].match(x['label'].lower())
                  or paint.RIM[2].match(x['label'].lower()) else x for x in extra]
         slots = [dict(x, options=[o for o in x['options'] if re.search(r'no tint|black tint', o['name'], re.I)]) if x['slot'] == 'light_tint_front' else x for x in slots]
-    painted, rims_like = {}, None
-    if is_deep and style != 'police' and mix != 'police' and paint.COLOUR not in keep:
-        painted, rims_like = paint.choose(random.Random('paint/%s' % seed), style, theme_cfg, known, taste.pairs())
-    elif (have or {}).get(paint.COLOUR) in paint.WHERE:
-        rims_like = paint.choose(random.Random('paint/%s' % seed), style, theme_cfg, known, taste.pairs(), paint.WHERE[have[paint.COLOUR]][1])[1]
-    if rims_like:
-        theme_cfg = dict(theme_cfg, wheel_colors=rims_like)
+    painted = {}
+    if coloured:
+        slots, extra = ([dict(x, options=[o for o in x['options'] if not colours.wrap(o['name'])]) if x['label'].lower() == 'livery' else x for x in l] for l in (slots, extra))
+        look = colours.scheme(colour_dice, shade, theme, style, taste.pairs())
+        theme_cfg = colours.tune(theme_cfg, look)
+        if is_deep and paint.COLOUR not in keep:
+            painted = paint.choose(random.Random('paint/%s' % seed), style, theme_cfg, known, {}, tint)[0]
     locked_trim = theme_cfg['trim_finish'][0]
 
     # Combined capability flags
@@ -1747,11 +1763,17 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
                 break
     if is_deep:
         paint.tidy(extra, fit, keep, have)
+    if coloured:
+        colours.settle(slots, extra, pick, fit, look, set(keep), style in paint.LOUD)
+        colours.panels(slots, extra, pick, fit, look, style, set(keep))
+        palette.unify(slots, extra, pick, fit, style, colour_dice, have)          # what was changed takes the kinds the car has
+        if is_deep:
+            colours.seats(extra, fit, look, set(keep))
     fit.update({k: w for k, w in painted.items() if k not in keep})
     _give_way(every, pick, fit, swap, set(keep), have or {})
     mode_label = 'Cực Sâu / Đặc Biệt' if is_wild else ('Sâu (Full + Fitment thực tế)' if is_deep else 'An toàn (Chỉ Mod shop)')
     notes.append(f"Style: {style_summary}" + (f" · {kind_label}" if kind_label else ''))
-    notes.append(f"Tone màu: {theme_cfg['label']}")
+    notes.append(f"Tone màu: {theme_cfg['label'] if not coloured or shade in colours.THEME.get(theme, ()) else 'Theo màu xe'}")
     notes.append(f"Chế độ: {mode_label}")
     notes.append(f"Độ {len(pick)} mục Mod + {len(fit)} chi tiết sâu")
     notes.append(f"Seed: {seed}")
@@ -1768,6 +1790,8 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         'kind': kind,
         'like': {'model': led['model'], 'style': style, 'kind': led.get('kind') or ''} if led else None,
         'theme': theme,
+        'suits': not coloured or shade in colours.THEME.get(theme, ()),       # whether the body has a colour of the theme
+        'colour': paint.name(tint) if painted else '',
         'mode': mode,
         'seed': seed,
         'summary': ' · '.join(notes),

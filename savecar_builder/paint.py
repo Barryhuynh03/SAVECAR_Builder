@@ -182,6 +182,7 @@ def choose(rng, style, theme, known, pooled, body=None):
 # ---------- one colour, one finish: what nearly every car sent by players keeps to
 
 RIM = [re.compile(r'^wheel rim %d %s$' % (i, w)) for w in ('colour', 'paint type') for i in (1, 2, 3)]
+SHINE = [re.compile(r'^wheel rim %d specular colour$' % i) for i in (1, 2, 3)]
 CLOTH = [re.compile(r'^interior %s textile colour$' % w) for w in ('primary', 'secondary', 'tertiary', 'quaternary')]
 LOUD = ('donk', 'lowrider')
 
@@ -217,7 +218,7 @@ def tidy(extra, fit, keep=(), have=None):
     """The three layers of a rim take one colour and one finish, the four cloths of a cabin one colour: that of the first one
     picked, or of a locked one (have: {id: word}). A list that can't follow goes back to stock."""
     have = have or {}
-    for group in (RIM[:3], RIM[3:], CLOTH):
+    for group in (RIM[:3], RIM[3:], SHINE, CLOTH):
         lists = [c for p in group for c in extra if p.match(c['label'].lower())]
         lead = next((c for c in lists if c['id'] in have), None) or next((c for c in lists if c['id'] in fit), None)
         if not lead:

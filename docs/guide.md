@@ -27,6 +27,7 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 ### Random builds by style
 - Street, drift, track, drag, off-road, rally, VIP, lowrider, donk, retro, show car, murdered out, police and rat rod.
 - Each style has its own rules for rims, tyres, ride height, camber, body kit, materials and colours, and knows which kinds of car it suits.
+- One colour scheme per car: the paint is chosen first, then rims, calipers, stitching, cloth and dress-up parts follow it. What goes with what was counted on the game's own cars.
 - One set of materials per car, so one build does not mix five kinds of carbon.
 - Three or four **kinds** within a style, such as OEM Plus, JDM, Euro and Street Racer. Each press gives another kind, and a batch goes through all of them.
 - **Example cars**: paste the SGV code of a car you like and random builds of that style follow its stance, wheels and parts. Only names and numbers are kept, never the code or the plate. It can be turned off.
@@ -116,6 +117,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `stock.py` | The stock build of each car |
 | `policeparts.py`, `policepics.py` | The Police tab and its links to photos |
 | `kept.py` | Reads the 3D models Save Garage kept on this PC |
+| `colours.py` | One colour scheme per car: everything follows the paint |
 | `palette.py` | One set of materials per car |
 | `borrow.py`, `floats.json` | Which parts of other cars fit |
 | `assets3d.py` | Finds and reads 3D files in folders and zips |
@@ -132,11 +134,12 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 
 Run them inside Save Garage's `app` folder:
 
-    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
+    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
     node --test savecar_builder/tests/hqspec.test.mjs
 
 ## Changes
 
+- **24 December 2026, evening**: colours of random builds. The paint comes first and the rest follows it, so a build no longer mixes colours that have nothing to do with each other. Doors, wings, boot and bumpers keep the paint, sports seats match the cabin, and a theme you pick is kept to. A seed gives another car than before.
 - **24 December 2026**: stance sliders and quick stances, measured fit of borrowed parts, factory builds, bulletproof set, car specs and part hashes. Codes no longer lose parts, 3D no longer fills the memory, and a damaged file no longer wipes the learned cars. The random builds were corrected too, so a seed gives another car than before.
 - **0.0.1**: first version under this name. It grew out of Car Builder 0.3.1. New since then: the Police tab, studio codes, wide bodies, what the tool learned from players, better paint and materials, and fewer needless parts.
 
