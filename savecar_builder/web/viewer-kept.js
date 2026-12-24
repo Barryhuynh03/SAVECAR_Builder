@@ -20,7 +20,7 @@ export class KeptView extends HQView {
     const r = await fetch('/api/3d/kept?m=' + encodeURIComponent(model));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), base = new URL(j.base, location.href).href;
-    return {...j, base, have: new Set(j.files.map(f => base + f)), car: this.read(j, base)};
+    return {...j, model, base, have: new Set(j.files.map(f => base + f)), car: this.read(j, base)};
   }
   read(j, base) {
     const v = Object.fromEntries(Object.entries(j.manifest.vehicles).map(([h, c]) => [h, onlyHere(c, j.files)]));
@@ -28,7 +28,8 @@ export class KeptView extends HQView {
   }
   async draw({model, picks}, signal, current) {
     const same = this.shown?.model === model;
-    if (!same) { this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); this.kept = null; }
+    if (!same) { this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
+    if (this.kept?.model !== model) this.kept = null;
     const d = this.kept ||= await this.data(model);
     if (!current()) return false;
     if (!d.car) throw new Error('manifest.json');
@@ -42,11 +43,13 @@ export class KeptView extends HQView {
     const files = asm.files.filter(f => here(f.src)), key = files.map(f => f.src.url).join() + asm.hidden.join();
     if (!same || this.shown.key !== key) {
       await this.view().loadAssembly({...asm, files}, {signal, keepView: same});
-      this.shown = {model, key};
+      this.shown = {model, key}; this.stage = model;
       if (!current()) return false;
     }
-    this.view().setPaint(this.paint?.hex || asm.paint || null);
-    if (asm.paint) this.on.paint(asm.paint);
+    // the body paint of the build (its list, 'Vehicle Paint Colour', has the colour in the name), else the configuration's
+    const hex = (picks || []).map(p => p.cat === 'fdb508cb' && p.name.match(/#[0-9A-F]{6}/i)?.[0]).find(Boolean) || asm.paint;
+    this.view().setPaint(this.paint?.hex || hex || null);
+    if (hex) this.on.paint(hex.toLowerCase());
     const left = asm.files.length - files.length;
     this.on.status(`${model} · Mẫu 3D lấy từ Save Garage trên máy này` + (left ? ` · Thiếu ${left} chi tiết 3D` : ''));
     this.on.state('ready', {model, format: 'kept', strays: []});

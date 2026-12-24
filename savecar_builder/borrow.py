@@ -221,6 +221,7 @@ class Lender:
     def __init__(self, garage, name_of, read_glb=None):
         self.g, self.name_of, self.read_glb = garage, name_of, read_glb or (lambda m: None)
         self.shapes, self._stock = {}, None
+        self.likeness = functools.lru_cache(maxsize=60000)(self._likeness)      # its own, so that it goes with this Lender
         self.chute_sits = lambda model, _: False       # set by server.py, which has the chutes' data
 
     def ready(self):
@@ -273,8 +274,7 @@ class Lender:
         x, y, z = OFF_LIMIT[slot in SHAPED]
         return d[0] <= x and d[1] <= y and d[2] <= z
 
-    @functools.lru_cache(maxsize=60000)
-    def likeness(self, a, b):
+    def _likeness(self, a, b):
         """0..100: how alike two bodies are. Below 0: not the same kind of vehicle at all."""
         p, q = rules.profile(a), rules.profile(b)
         big = lambda x: x['class'] in rules.BIG

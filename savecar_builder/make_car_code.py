@@ -301,8 +301,11 @@ def main():
         b, _ = garage.apply(b, {'mmSwaps': [{'key': fl.hexid(key), 'put': put, 'drop': drop}], 'experimental': True})
     swap = dict(x.split('=', 1) for x in A.swap)
     if swap:
+        held = {w & M32 if not isinstance(w, str) else int(w, 16) for c in garage.read(b)['vehicles'] if c.get('key') in (fl.hexid(key), key) for w in (c['mods'].get('words') or [])}
         b, _ = garage.apply(b, {'partSwaps': [{'key': fl.hexid(key), 'set': swap}], 'experimental': True})
     car = next(c for c in garage.read(b)['vehicles'] if c.get('key') in (fl.hexid(key), key))
+    if swap:            # the parts the lent ones took the place of
+        replaced |= held - {w & M32 if not isinstance(w, str) else int(w, 16) for w in (car['mods'].get('words') or [])}
     have = set(fl.hexid(w) if not isinstance(w, str) else w.lower() for w in (car['mods'].get('words') or []))
     miss = [w for w in put if w not in have] + [w for w in drop if w in have]
     if miss:
@@ -321,6 +324,9 @@ def main():
             sys.exit('parts of the base lost: %s' % sorted(gone)[:5])
     # round trip: decode, then import into a second synthetic save and read it back
     car2 = vs.decode(code)
+    left = {fl.hexid(w) if not isinstance(w, str) else w.lower() for w in [*put, *(v for v in want.values() if v)]} - {w.lower() for w in car2['words']}
+    if left:            # never a code without something the page shows
+        sys.exit('fitment not applied: %s' % sorted(left))
     if swap:
         lost = [w for w in swap.values() if w.lower() not in {x.lower() for x in car2['words']}]
         if hasattr(vs, 'other_parts'):      # what an import would leave out

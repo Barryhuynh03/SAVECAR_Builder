@@ -408,6 +408,11 @@ Lỗi đọc 3D {x}|3D error {x}|Error 3D {x}|3D 错误 {x}|Erro 3D {x}|Erreur 3
 Đang tải {x}...|Loading {x}...|Cargando {x}...|正在加载 {x}…|Carregando {x}...|Chargement de {x}...
 Đang gắn {n} chi tiết 3D...|Fitting {n} 3D parts...|Montando {n} piezas 3D...|正在安装 {n} 个 3D 部件…|Montando {n} peças 3D...|Montage de {n} pièces 3D...
 Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.|The browser ran out of graphics memory. Reload the page.|El navegador se quedó sin memoria gráfica. Recarga la página.|浏览器显存不足，请刷新页面。|O navegador ficou sem memória gráfica. Recarregue a página.|Mémoire graphique épuisée. Rechargez la page.
+Không mở được 3D. Hãy bật WebGL (tăng tốc phần cứng) trong trình duyệt.|3D could not start. Turn on WebGL (hardware acceleration) in the browser.|No se pudo iniciar el 3D. Activa WebGL (aceleración por hardware) en el navegador.|无法启动 3D。请在浏览器中开启 WebGL（硬件加速）。|Não foi possível iniciar o 3D. Ative o WebGL (aceleração de hardware) no navegador.|Impossible de démarrer la 3D. Activez WebGL (accélération matérielle) dans le navigateur.
+Không mở được 3D|3D could not start|No se pudo iniciar el 3D|无法启动 3D|Não foi possível iniciar o 3D|Impossible de démarrer la 3D
+File bản đã lưu bị hỏng, đã cất riêng: {x}|The saved builds file was damaged and put aside: {x}|El archivo de autos guardados estaba dañado y se apartó: {x}|已保存方案的文件已损坏，已另行保留：{x}|O arquivo de carros salvos estava danificado e foi separado: {x}|Le fichier des voitures enregistrées était abîmé, il a été mis de côté : {x}
+Không tồn tại: {x}|Not found: {x}|No existe: {x}|不存在：{x}|Não existe: {x}|Introuvable : {x}
+Chỉ hỗ trợ file .zip hoặc thư mục: {x}|Only .zip files and folders work: {x}|Solo archivos .zip o carpetas: {x}|仅支持 .zip 文件或文件夹：{x}|Só arquivos .zip ou pastas: {x}|Seulement un fichier .zip ou un dossier : {x}
 {n} phụ tùng 3D|{n} 3D parts|{n} piezas 3D|{n} 个 3D 部件|{n} peças 3D|{n} pièces 3D
 Thiếu {n} chi tiết 3D|{n} 3D parts missing|Faltan {n} piezas 3D|缺少 {n} 个 3D 部件|Faltam {n} peças 3D|{n} pièces 3D manquantes
 {n} món chưa xem được 3D|{n} parts without 3D|{n} piezas sin 3D|{n} 个配件无 3D|{n} peças sem 3D|{n} pièces sans 3D

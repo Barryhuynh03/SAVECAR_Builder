@@ -3,6 +3,8 @@
 """SAVECAR_builder v5.1: Save Garage's viewer served, 3D index, request guard, parallel reads. Needs ../engine."""
 import json
 import os
+import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -11,6 +13,7 @@ import unittest
 import urllib.error
 import urllib.request
 import zipfile
+from unittest import mock
 
 CB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, CB)
@@ -58,6 +61,70 @@ class Base(unittest.TestCase):
                 return x.status, x.read(), x.headers
         except urllib.error.HTTPError as e:
             return e.code, e.read(), e.headers
+
+
+class TestAnswers(Base):
+    """Whatever is asked, there is an answer, and one request never holds up the others."""
+    def test_bad_requests(self):
+        for body in (b'null', b'[]', b'1', b'{', b'[' * 100000):
+            self.assertEqual(self.req('/api/build', body)[0], 400, body[:9])
+        for path, body in (('/api/build', {'model': 'sultan', 'set': 5}), ('/api/randomize', {'model': 'sultan', 'have': 3}), ('/api/3d/import', {'paths': 7})):
+            s, b, _ = self.req(path, json.dumps(body).encode())
+            self.assertIn(s, (200, 500), path)
+            self.assertIsInstance(json.loads(b), dict)
+
+    def test_too_long(self):
+        for n in ('-1', str(10 ** 12)):
+            with socket.create_connection(('127.0.0.1', self.port), 5) as c:
+                c.sendall(('POST /api/build HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nContent-Length: %s\r\n\r\n' % (self.port, n)).encode())
+                self.assertIn(b' 400 ', c.recv(100))
+
+    def test_a_page_that_stops_reading(self):
+        """The answer is sent after LOCK is let go."""
+        held = []
+        real = server.H.send
+
+        def send(h, *a, **k):
+            held.append(server.LOCK.locked())
+            return real(h, *a, **k)
+        with mock.patch.object(server.H, 'send', send):
+            for p in ('/api/model?m=sultan', '/api/model?m=nope', '/api/configs?m=sultan', '/api/borrow?m=sultan&slot=spoiler', '/api/borrow?m=sultan', '/api/borrow?m=nope'):
+                self.assertEqual(self.req(p)[0], 404 if 'nope' in p else 200, p)
+        self.assertEqual(held, [False] * 6)
+
+    def test_not_in_a_page_of_another_site(self):
+        for p in ('/', '/api/presets'):
+            self.assertEqual(self.req(p)[2]['Content-Security-Policy'], "frame-ancestors 'self'")
+
+    def test_every_listed_car_opens(self):
+        got = [m['model'] for m in server.models()]
+        self.assertTrue(all(got))
+        self.assertEqual(len(got), len(set(got)))
+
+    def test_words_as_a_seed(self):
+        run = lambda salt: subprocess.run([sys.executable, '-c', "import server, random_builder as rb; print(rb.text_seed('abc'), server.batch_req({'model': 'sultan', 'count': 1, 'seed': 'abc'})['items'][0]['code'])"],
+                                          cwd=os.path.dirname(server.__file__), env=dict(os.environ, PYTHONHASHSEED=salt), capture_output=True, text=True, check=True).stdout
+        self.assertEqual(run('1'), run('2'))
+
+
+class TestDamaged(Base):
+    def test_damaged_file_in_a_zip(self):
+        p = os.path.join(self.tmp.name, 'x.zip')
+        with zipfile.ZipFile(p, 'w') as z:
+            z.writestr('index.json', b'{"paint": {}}' * 50)
+            z.writestr('sultan.glb', b'GLB')
+        with open(p, 'r+b') as f:
+            f.seek(60)
+            f.write(b'XXXX')
+        self.mgr.add_sources([p])
+        self.assertEqual(self.req('/api/3d/index')[0], 200)
+        self.assertEqual(self.req('/3d/index.json')[0], 404)
+        self.assertEqual(self.req('/3d/sultan.glb')[1], b'GLB')
+
+    def test_rim_file_that_is_a_list(self):
+        self.put('mm-hq/wheel_y_parts.opts.json', '[1]')
+        self.mgr.rescan_auto_sources()
+        self.assertEqual(json.loads(self.req('/api/3d/index')[1])['rimZones'], {'rimmesh': 'wheel_x_parts.opts.json'})
 
 
 class TestRoutes(Base):

@@ -14,6 +14,7 @@ import shutil
 import sys
 import threading
 
+import files
 import saves
 
 FOLDER = 'assets3d-cache'
@@ -46,16 +47,17 @@ class Kept:
             found.append((st.st_mtime_ns, st.st_size, p, root))
         found.sort(reverse=True)
         if found != self._at:
-            self._at, self._cars, self._roots = found, {}, [f[3] for f in found]
+            cars = {}
             for _, _, p, _ in found:
                 try:
                     with open(p, encoding='utf-8') as f:
                         j = json.load(f)
                     if str(j.get('format', '')).startswith('save-garage-web3d/') and isinstance(j.get('vehicles'), dict):
-                        self._cars = {k.lower(): v for k, v in j['vehicles'].items() if isinstance(v, dict)}
+                        cars = {k.lower(): v for k, v in j['vehicles'].items() if isinstance(v, dict)}
                         break
                 except (OSError, ValueError, AttributeError):
                     continue
+            self._cars, self._roots, self._at = cars, [f[3] for f in found], found      # last: another request may ask meanwhile
         return self._cars
 
     def file(self, rel):
@@ -112,17 +114,13 @@ class Kept:
                 continue
             m = c.get('models3d')
             c['models3d'] = dict(m if isinstance(m, dict) else {}, cache=True)
-            shutil.copymode(p, self._new(p, c))
-            os.replace(p + '.new', p)
+            try:                                        # it can hold the sign-in: no one else reads the new file either
+                files.write_whole(p, json.dumps(c, indent=1, ensure_ascii=False), mode=0o600)
+            except (OSError, ValueError) as e:          # open in Save Garage, or no rights: it stays as it was
+                print('Save Garage config: %s' % type(e).__name__, file=sys.stderr)
+                continue
             n += 1
         return n
-
-    @staticmethod
-    def _new(p, c):
-        fd = os.open(p + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)       # it can hold the sign-in
-        with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump(c, f, indent=1, ensure_ascii=False)
-        return p + '.new'
 
     def _has(self, x):
         return isinstance(x, dict) and isinstance(x.get('file'), str) and self.file(x['file']) is not None

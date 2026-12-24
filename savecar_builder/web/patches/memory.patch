@@ -1,0 +1,12 @@
+--- viewer3d.js
++++ viewer3d.js
+@@ -2328,3 +2328,3 @@
+       if (!z && !rz && !mats.some(layerOf) && !meshLayer) return;
+-      if (!o.userData.mmOwnGeo) { o.geometry = o.geometry.clone(); o.userData.mmOwnGeo = true; }   // the kept file's geometry stays as it is
++      if (!o.userData.mmOwnGeo) { o.geometry = o.geometry.clone(); o.geometry.userData = {}; o.userData.mmOwnGeo = true; }   // the kept file's geometry stays as it is
+       const g = o.geometry, n = g.getAttribute('position').count;
+@@ -2972,3 +2972,3 @@
+           if (!o.isMesh || o.isSkinnedMesh || !isTyre(o) || !shown(o, w) || !o.geometry?.attributes?.position) return;
+-          const g = o.geometry = o.geometry.clone(), at = g.attributes.position;
++          const g = o.geometry = o.geometry.clone(), at = g.attributes.position; g.userData = {};   // its own copy: freed with the car
+           const to = M().multiplyMatrices(inv, o.matrixWorld), from = M().copy(to).invert();

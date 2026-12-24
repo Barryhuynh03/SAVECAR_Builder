@@ -12,13 +12,16 @@ const getJson = async (url, optional = false) => {
   throw new Error(`${url}: HTTP ${r.status}`);
 };
 
+const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
+
 export class HQView {
   // Showroom: the class of Save Garage's viewer. on: {status(text, details), state(state, extra), paint(hex), spin(on)}
   constructor(host, Showroom, on) {
     this.host = host; this.Showroom = Showroom; this.on = on;
     this.viewer = null; this.quality = 'web';
     this.want = null;            // {model, picks}: what the page asked for last
-    this.shown = null;           // {model, key}: what is on screen
+    this.shown = null;           // {model, key}: what is on screen, null when it has to be made anew
+    this.stage = '';             // the model that is on screen
     this.paint = null; this.spinning = false;
     this.version = 0; this.running = null; this.ctl = null;
     this.shared = null; this.cars = new Map();
@@ -42,7 +45,7 @@ export class HQView {
     let ok = false, retries = 0;
     while (this.want) {
       const v = this.version, ctl = this.ctl = new AbortController();
-      try { ok = await this.draw(this.want, ctl.signal, () => v === this.version); }
+      try { ok = await this.draw(this.want, ctl.signal, () => v === this.version); if (ok) this.host.style.visibility = ''; }
       catch (e) {
         ok = false;
         if (v === this.version) {
@@ -50,9 +53,10 @@ export class HQView {
           if (e?.name === 'AbortError' && retries++ < 3) { await new Promise(r => setTimeout(r, 20)); continue; }
           console.error(e);
           this.shown = null;
-          const message = String(e?.message || e);
-          this.on.status(`Lỗi đọc 3D ${this.want.model}: ${message}`);
-          this.on.state('error', {model: this.want.model, message});
+          if (this.stage !== this.want.model) this.host.style.visibility = 'hidden';      // the car before, not this one
+          const message = e?.noGL ? 'Không mở được 3D. Hãy bật WebGL (tăng tốc phần cứng) trong trình duyệt.' : String(e?.message || e);
+          this.on.status(e?.noGL ? message : `Lỗi đọc 3D ${this.want.model}: ${message}`);
+          this.on.state('error', {model: this.want.model, message, noFile: !!e?.noGL});
         }
       }
       if (v === this.version) return ok;
@@ -74,7 +78,7 @@ export class HQView {
     else {
       if (same) this.on.status(`${model} · Đang gắn ${spec.pieces.length} chi tiết 3D...`);
       await view.loadHQ(spec, {signal, keepView: same});
-      this.shown = {model, key};
+      this.shown = {model, key}; this.stage = model;
       if (!current()) return false;
       this.failed = this.lostPieces(spec);
       this.strays = this.findStrays();
@@ -158,7 +162,9 @@ export class HQView {
   // ---- the viewer
   view() {
     if (this.viewer) return this.viewer;
-    const v = this.viewer = new this.Showroom(this.host, {quality: this.quality, backdrop: null, backdropButton: false});
+    let v;
+    try { v = this.viewer = new this.Showroom(this.host, {quality: this.quality, backdrop: null, backdropButton: false}); }
+    catch (e) { e.noGL = !hasGL(); throw e; }
     v.setSpin(this.spinning);
     return v;
   }
@@ -169,7 +175,7 @@ export class HQView {
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }
-  dispose() { this.ctl?.abort(); this.viewer?.dispose(); this.viewer = null; this.shown = null; }
+  dispose() { this.ctl?.abort(); this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
   setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
   setCamera(name) {
     const v = this.viewer, d = VIEWS[name];

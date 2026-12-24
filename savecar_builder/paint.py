@@ -100,7 +100,9 @@ def picks(words, stock):
     for cid, k in ((COLOUR, 'Pc'), (FINISH, 'Pf')):
         if k in now and now[k] != zin.get(k):
             out[cid] = WORDS[k][now[k]]
-    if 'Sc' in now and (now['Sc'] != now.get('Pc') if COLOUR in out else now['Sc'] != zin.get('Sc')):
+    # where it would be without a pick of its own: with the body's new colour if the stock car has both in one colour (swaps)
+    follows = COLOUR in out and zin.get('Sc', zin.get('Pc')) == zin.get('Pc')
+    if 'Sc' in now and now['Sc'] != (now.get('Pc') if follows else zin.get('Sc')):
         out[SECOND] = WORDS['Sc'][now['Sc']]
     return out
 
@@ -211,15 +213,16 @@ def glaring(name):
     return s > 0.7 and v > 0.7
 
 
-def tidy(extra, fit, keep=()):
+def tidy(extra, fit, keep=(), have=None):
     """The three layers of a rim take one colour and one finish, the four cloths of a cabin one colour: that of the first one
-    picked. A list that can't follow goes back to stock."""
+    picked, or of a locked one (have: {id: word}). A list that can't follow goes back to stock."""
+    have = have or {}
     for group in (RIM[:3], RIM[3:], CLOTH):
         lists = [c for p in group for c in extra if p.match(c['label'].lower())]
-        lead = next((c for c in lists if c['id'] in fit), None)
+        lead = next((c for c in lists if c['id'] in have), None) or next((c for c in lists if c['id'] in fit), None)
         if not lead:
             continue
-        name = next((o['name'] for o in lead['options'] if o['w'] == fit[lead['id']]), '')
+        name = next((o['name'] for o in lead['options'] if o['w'] == (have.get(lead['id']) or fit.get(lead['id']))), '')
         for c in lists:
             if c is lead or c['id'] in keep:
                 continue

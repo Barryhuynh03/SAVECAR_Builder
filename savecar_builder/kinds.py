@@ -23,7 +23,7 @@ KINDS = {
                      rules=dict(body_kit=None, susp=['lowered suspension kit', 'dropped stance'], susp_prob=0.5), cfg=dict(ride_f=(-0.05, -0.03), ride_r=(-0.05, -0.03)), skip=('body kit',),
                      wants={'spoiler': ['lipped wing', 'small ducktail'], 'skirt_splitter': ['curved skirt', 'small skirts'], 'roof_attachments': ['modern roof box', 'modern roof bars', 'sporty roof box']}),
         'racer': dict(name='Street Racer', themes=['carbon_red', 'stealth_black', 'midnight_purple'], rims=['street freaks', 'street champs', 's racers', 'street demons', 'lightweight', 'open fives'],
-                      rules=dict(body_kit='street racing build', susp=['street racing setup'], susp_prob=0.5),
+                      rules=dict(body_kit='street racing build', susp=['street racing setup', 'lowered suspension kit'], susp_prob=0.5),
                       wants={'spoiler': ['street spoiler', 'custom wing', 'angled wing'], 'splitter': ['street splitter', 'custom splitter'], 'skirt_splitter': ['street skirts', 'custom skirts']}),
     },
     'drift': {
@@ -43,7 +43,7 @@ KINDS = {
     },
     'track': {
         'gt': dict(name='GT Race', themes=['carbon_red', 'white_blue', 'emerald_carbon'], rims=['endurance', 'race rims', 'spoke race', 'multispoke race', 'bolted race'],
-                   rules=dict(body_kit='racing build', susp=['track racing setup'], susp_prob=0.6),
+                   rules=dict(body_kit='racing build', susp=['track racing setup', 'lowered suspension kit'], susp_prob=0.6),
                    wants={'spoiler': ['race wing', 'gt wing', 'top mounted race'], 'diffuser': ['race diffuser', 'multi-part adjustable'], 'splitter': ['race splitter', 'competition splitter'], 'skirt_splitter': ['race skirts']}),
         'attack': dict(name='Time Attack', themes=['stealth_black', 'gold_bronze', 'midnight_purple'], rims=['weight savers', 'low-weight', 'lightweight', 'cup hero', 'speed feelers'],
                        cfg=dict(ride_f=(-0.05, -0.04), ride_r=(-0.05, -0.04)),

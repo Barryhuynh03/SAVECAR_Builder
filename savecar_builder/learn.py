@@ -9,9 +9,11 @@ import json
 import os
 import random
 import re
+import sys
 import threading
 import uuid
 
+import files
 import kinds
 import saves
 import style_rules as rules
@@ -109,17 +111,26 @@ def path():
     return os.path.join(saves.folder(), 'learned.json')
 
 
-def _read(p):
-    try:
-        with open(p, encoding='utf-8') as f:
-            d = json.load(f)
-        return [x for x in d if _fine(x)] if isinstance(d, list) else []
-    except (OSError, ValueError):
-        return []
+def _all():
+    """All that is in the file, also what this version has no use for, so that a change never drops it. A damaged file is put
+    aside and the copy before the last change is used; one that can't be read now raises OSError, and nothing is written."""
+    for p in (path(), path() + '.bak'):
+        try:
+            d = files.read_json(p, list)
+        except ValueError:
+            files.put_aside(p)
+            continue
+        if d is not None:
+            return d
+    return []
 
 
 def own():
-    return _read(path())
+    try:
+        return [x for x in _all() if _fine(x)]
+    except OSError as e:
+        print('learned.json: %s' % e, file=sys.stderr)
+        return []
 
 
 def every():
@@ -128,10 +139,10 @@ def every():
 
 def _write(xs):
     os.makedirs(saves.folder(), exist_ok=True)
-    tmp = path() + '.new'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(xs, f, ensure_ascii=False)
-    os.replace(tmp, path())
+    if os.path.exists(path()):
+        with open(path(), 'rb') as f:
+            files.write_whole(path() + '.bak', f.read())
+    files.write_whole(path(), json.dumps(xs, ensure_ascii=False))
 
 
 def same(a, b):
@@ -143,7 +154,7 @@ def add(x):
     if not _fine(x):
         raise ValueError('bad example')
     with LOCK:
-        xs = [o for o in own() if not same(o, x)]
+        xs = [o for o in _all() if not (isinstance(o, dict) and same(o, x))]
         x = dict(x, id=uuid.uuid4().hex)
         _write(([x] + xs)[:MOST])
     return x
@@ -151,7 +162,7 @@ def add(x):
 
 def remove(i):
     with LOCK:
-        _write([x for x in own() if x.get('id') != i])
+        _write([x for x in _all() if not (isinstance(x, dict) and x.get('id') == i)])
 
 
 def choose(examples, style, kind, prof, seed):

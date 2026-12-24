@@ -7,6 +7,7 @@ Save Garage's NOTICE; commit 53032ec and others), some of them shortened:
   wheels.patch   tilted wheels keep their width at another rim size; ride height keeps each axle's contact with the ground
   livery.patch   liveries of two layers; carbon stays visible under a livery; a body livery stays off the lamps
   loading.patch  bone textures freed with their model; a rim zone file that failed is asked for again
+  memory.patch   the copies of tyre and look geometry freed with their car (about 21 MB at every change of a part)
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 A patch goes in whole or not at all: only when each of its places is in the file exactly once. A later Save Garage that
@@ -18,6 +19,7 @@ Builder: the page shows them from that site, with its name and a link, and only 
 Checked by eye on 22 December 2026. Left out because the picture is broken: rhino, ridgway."""
 import os
 import re
+import sys
 
 
 def file(ui, rel):
@@ -41,7 +43,7 @@ def hq_viewer(ui):
 
 # ---- the viewer and its fixes
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web', 'patches')
-NAMES = ('wheels', 'livery', 'loading')
+NAMES = ('wheels', 'livery', 'loading', 'memory')
 _seen = {}
 
 
@@ -83,6 +85,9 @@ def viewer(path):
         with open(path, encoding='utf-8') as f:
             _seen.clear()
             _seen[key] = apply(f.read())
+        lost = [n for n in NAMES if n not in _seen[key][1]]
+        if lost:
+            print('[3D] this Save Garage takes no: %s' % ', '.join(lost), file=sys.stderr)
     return _seen[key]
 
 

@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import threading
+import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
@@ -38,6 +39,7 @@ if not os.path.isdir(ENGINE):
 sys.path.insert(0, ENGINE)
 import garage  # noqa: E402
 import garagemods as gm  # noqa: E402
+import garageplates  # noqa: E402
 import vehicleshare as vs  # noqa: E402
 
 sys.path.insert(0, HERE)
@@ -74,11 +76,8 @@ def chutes():
     """[(model, word, name)] of the cars that have a drag chute of their own."""
     global _CHUTES
     if _CHUTES is None:
-        _CHUTES = []
-        for m in data.MODELS:
-            for c in data.details(m):
-                if c['id'].lower() == CHUTE:
-                    _CHUTES += [(m, w.lower(), n) for w, n in c['opts']]
+        # set when whole: another request may look at it meanwhile
+        _CHUTES = [(m, w.lower(), n) for m in data.MODELS for c in data.details(m) if c['id'].lower() == CHUTE for w, n in c['opts']]
     return _CHUTES
 
 
@@ -250,6 +249,8 @@ def models():
         except Exception:
             buildable = False
         name = m['name']
+        if not name:                    # Save Garage has no model name for it: there is nothing to open
+            continue
         buildable = buildable and name not in NO_CODE
         vmeta = data.ALL['vehicles'].get(name) or {}
         out.append({
@@ -290,6 +291,8 @@ def group_vi(g):
 
 
 # Cars Save Garage lists but makes no share code for: add-on edition cars, one it holds back, and some without a full record.
+PRINTED = {'%08x' % (w & 0xffffffff) for w in garageplates.PLATE_TEXT_WORDS}      # each a fixed text on the plate; Save Garage takes them off for the plate typed in
+TRACKERS = {'%08x' % (w & 0xffffffff) for w in {*garage.TRACKER_WORDS, *getattr(garage, 'OMITTED_PARTS', ())}}      # never written
 NO_CODE = {'crusher', 'crane', 'lazer', 'stanier55', 'dominatorbuggy', 'traileruld2', 'azure', 'inflatableflamingo', 'inflatabletowring', 'marquis'}
 
 
@@ -335,6 +338,11 @@ def place(name, word):
     return '%08x' % (garage.J(s) & 0xffffffff) if isinstance(s, str) else None
 
 
+def spot(name, word):
+    """place(), or for a part of no known list its name without the number: 'Tyre Aircraft 1' and 'Tyre Aircraft 3' are one spot."""
+    return place(name, word) or re.sub(r'[\s\d]+$', '', part_name(word))
+
+
 def mended(car):
     """A decoded car, repaired when Car Builder (this tool's first name) 0.3.1 or older made it from a stock build it had read backwards."""
     name = garage.MODELS[int(car['model'], 16)]['name']
@@ -369,9 +377,8 @@ def studio_car(code):
             out |= set(axles)
         elif out & set(axles):
             out.add(both)
-    import garageplates
     new = list(dict.fromkeys(w for ws in put.values() for w in ws))
-    words = [w for w in words if place(name, w) not in out and w not in new and int(w, 16) not in garageplates.PLATE_TEXT_WORDS] + new
+    words = [w for w in words if place(name, w) not in out and w not in new and w not in PRINTED] + new
     trunk = 'vehicle_trunk_storage_%d' % (garage.MODELS[mh].get('trunk') or 4)
     rows = [['%08x' % (garage.J(trunk) & 0xffffffff), '%08x' % (garage.J('slotid_trunk') & 0xffffffff), False, 1]]
     car = {'model': p['model'], 'preset': '0' * 8, 'name': ['0' * 8] * 2, 'plate': 'SG CUSTM', 'words': words, 'rows': rows}
@@ -424,8 +431,7 @@ def dropped_on_import(mh):
 KITS, RIDE, RIDE_F, RIDE_R = '8a4a3454', 'e6de018f', '5dabd1fe', 'd2ba6a19'
 STEER = '4c41a65e'
 SIZES = {'70cc453c', '011a656d', 'f58f0e57'}
-PAIRS = [('22102152', ('f75a745a', '96c92330')), ('2709d15c', ('45331854', '7c20a488')), ('aff34718', ('5b3d6626', '3e67c803')),
-         ('70cc453c', ('011a656d', 'f58f0e57')), (RIDE, (RIDE_F, RIDE_R))]
+PAIRS = rb.PAIRS
 STANCE = SIZES | {i for a, b in PAIRS for i in (a, *b)}
 _STANCE = None
 
@@ -435,15 +441,16 @@ def stance_lists(name, have):
     cars and names it on a few of them only; cars shared by players hold its parts on any car, and Save Garage takes them."""
     global _STANCE
     if _STANCE is None:
-        _STANCE = {}
+        all_ = {}
         for m in data.MODELS:
             for c in data.details(m):
-                if c['id'].lower() in STANCE and c['id'].lower() not in _STANCE:
-                    _STANCE[c['id'].lower()] = {
+                if c['id'].lower() in STANCE and c['id'].lower() not in all_:
+                    all_[c['id'].lower()] = {
                         'id': c['id'].lower(), 'label': c['label'], 'group': group_vi(c['group']), 'raw_group': c['group'], 'ui_group': extra_group_to_icon(c['group'], ''),
                         'bumper_role': '', 'source': 'detail', 'factory': None, 'options': [{'w': w.lower(), 'name': n} for w, n in c['opts']]}
-        any_ = _STANCE[RIDE]
-        _STANCE[STEER] = dict(any_, id=STEER, label='Steering Angle', options=[{'w': 'ae9699a7', 'name': 'Steering angle 75°'}])
+        any_ = all_[RIDE]
+        all_[STEER] = dict(any_, id=STEER, label='Steering Angle', options=[{'w': 'ae9699a7', 'name': 'Steering angle 75°'}])
+        _STANCE = all_                  # set when whole: another request may look at it meanwhile
     if name not in data.MODELS or not rb.rules.profile(name)['road']:
         return []
     # the size of the whole wheel stays for picking by hand: too big a wheel goes through the body
@@ -492,7 +499,7 @@ def add_more_to_slots(name, slots, gone):
 
 def model_extra(name, mh, more=True):
     cat_raw = garage._mod_catalogue(mh)
-    modhash = {s['hash'].lower() for s in cat_raw}
+    modhash, slot_names = {s['hash'].lower() for s in cat_raw}, {s['slot'] for s in cat_raw}
     seen_hashes = set()
     for s in cat_raw:
         for w in s.get('options') or []:
@@ -508,7 +515,7 @@ def model_extra(name, mh, more=True):
         for w, n in c['opts']:
             wl = w.lower()
             seen_hashes.add(wl)
-            if not gone(wl):
+            if not gone(wl) and wl not in TRACKERS:
                 opts.append({'w': wl, 'name': n})
         if not opts:
             continue
@@ -541,12 +548,15 @@ def model_extra(name, mh, more=True):
             if wl in seen_hashes:
                 continue
             seen_hashes.add(wl)
-            if gone(wl):
+            if gone(wl) or wl in PRINTED or wl in TRACKERS:
                 continue
             o = {'w': wl, 'name': pname}
             if cid == 'json_livery' and whole_livery(wl):
                 o['whole'] = True
-            if _slot_owner(wl):
+            own = _slot_owner(wl)
+            if own in slot_names:
+                o['of'] = own           # the page leaves only one of the two on
+            if own:
                 o['owned'] = True       # really a Mod Shop part (a livery, a rim): the random builder leaves it alone
             fresh.append(o)
         if not fresh:
@@ -643,7 +653,7 @@ def fit_args(name, fits, donor=None):
         valid = (detail_cats.get(cid_l) or json_cats.get(cid_l) or set()) | new
         if wl not in valid:
             raise ValueError('invalid detail option: %s' % cid)
-        if wl in donor:
+        if wl in donor or wl in PRINTED:
             continue
         for both, axles in PAIRS:       # a part for one axle takes the place of the car's part for both, and the other way round
             if cid_l in axles or cid_l == both:
@@ -651,6 +661,8 @@ def fit_args(name, fits, donor=None):
                     valid = valid | detail_cats.get(other, set())
         if cid_l == 'json_livery' and whole_livery(wl):
             held = held | slot_words.get('%08x' % (garage.J('livery') & 0xffffffff), set())
+        if cid_l in json_cats and cid_l not in detail_cats:     # a bag of unrelated parts: only what sits in the same place goes
+            valid = {x for x in valid if spot(name, x) == spot(name, wl)}
         old = sorted(x for x in valid | held | slot_words.get(cid_l, set()) if x in donor and x != wl and x not in gone)
         gone.update(old)
         out.append((wl, '+'.join(old) if old else 'none'))
@@ -665,9 +677,9 @@ def _pretty_standout(sname, model_name):
     return t.replace('_', ' ').title()
 
 
-def model_standouts(name, cat_raw, extra):
+def model_standouts(name, slots, extra):
     raw_map = data.ALL['standouts'].get(name) or {}
-    slot_by_hash = {s['hash']: (s['slot'], set(s['options']), set(s['stock'])) for s in cat_raw}
+    slot_by_hash = {s['hash']: (s['slot'], {o['w'] for o in s['options']}, set(s['zin'])) for s in slots}
     extra_by_id = {c['id']: (set(o['w'] for o in c['options']), c.get('factory')) for c in extra}
     out = []
     for sname, mapping in raw_map.items():
@@ -758,22 +770,34 @@ def name_police_liveries(mh, slots, extra):
             s['options'].append({'w': w, 'name': n, 'police': True, 'x': True})
 
 
+def never(mh, slot, word):
+    """Whether Save Garage writes no such pick: a boost on a car that crashes with one, a tracker, or a word for 'nothing'."""
+    try:
+        return garage._check_mods(mh, [(slot, int(word, 16))], force=True)[slot][0] is None
+    except garage.fl.FeatureError:
+        return True
+
+
 def model_slots(name, more=True):
     mh = garage.J(name)
     if mh not in garage.MODELS:
         raise ValueError('unknown model')
     cat_raw = garage._mod_catalogue(mh)
     groups = data.ALL['slot_groups']
+    bases = stock.bases(mh)
+    base = {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}
     slots = []
     for s in cat_raw:
         opts = []
         is_bumper_slot = s['slot'].lower() in ('bumper_f', 'bumper_r')
         for w in s['options']:
+            if never(mh, s['slot'], w):
+                continue
             n = part_name(w)
             if is_bumper_slot and re.search(r'\b(?:single|double)\s+(?:rear\s+)?bash\s+bars?\b', n, re.I):
                 continue
             opts.append({'w': w, 'name': n})
-        if not opts:
+        if not opts or len(base & {*s['options'], *s['stock']}) > 1:       # Save Garage leaves a slot alone that holds two parts (Schutzen)
             continue
         dedupe_names(opts)
         shash = (s.get('hash') or '').lower()
@@ -786,11 +810,18 @@ def model_slots(name, more=True):
             'hash': shash,
             'ui_group': ui_group,
             'bumper_role': b_role,
-            'stock': list(s['stock']),
+            'stock': list(s['stock']),      # on some build of the game's; zin: on the stock car itself
+            'zin': [w for w in dict.fromkeys([*s['options'], *s['stock']]) if w in base] if base else list(s['stock']),
             'options': opts,
             'lend': s['slot'] in borrow.SLOTS and LENDER.ready(),
         })
     extra = model_extra(name, mh, more)
+    for c in extra:             # the data names the part of the game's usual build; what counts is the one on the stock car
+        if base and c['source'] == 'detail' and c['id'] not in paint.LABEL:
+            on = next((o['w'] for o in c['options'] if o['w'] in base), None)
+            c['factory'] = on if c['id'] not in STANCE or on == c['factory'] else None
+        if c['id'] in STANCE:       # the 3D view needs it: the 3D files often don't say how the car stands
+            c['zin'] = next((o['w'] for o in c['options'] if o['w'] in base), '')
     if more:
         add_more_to_slots(name, slots, dropped_on_import(mh))
     name_police_liveries(mh, slots, extra)
@@ -812,7 +843,7 @@ def model_slots(name, more=True):
         if s['slot'] == 'plate_front_rear':
             for o in s['options']:
                 o.update(sg_ui.plate(UI_DIR, o['w']))
-    standouts = model_standouts(name, cat_raw, extra)
+    standouts = model_standouts(name, slots, extra)
     return {
         'slots': slots,
         'extra': extra,
@@ -875,22 +906,41 @@ def on_base(model, plate, req):
     was_swap = lent(was['swap'])
     was['fit'].pop(policeparts.SPEC, None)
     if (sets, fits, swaps) == (was['set'], was['fit'], was_swap):
-        import garageplates
-        text = {w & 0xffffffff for w in garageplates.PLATE_TEXT_WORDS}      # a plate in words would be shown and not the one asked for
-        car.update(plate=plate, words=[w for w in car['words'] if int(w, 16) not in text])
+        car.update(plate=plate, words=[w for w in car['words'] if w.lower() not in PRINTED])      # a plate in words would be shown and not the one asked for
         return vs.encode(car), None, None
     mh = garage.J(model)
     bases = stock.bases(mh)
     zin = {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}
     words = {w.lower() for w in car['words']}
-    odd = {(x['slot'], o['w']) for x in model_slots(model)['slots'] for o in x['options'] if o.get('x')}
-    args, new = ['--base-code', code], {}
+    lists = model_slots(model)
+    slots = {x['slot']: x for x in lists['slots']}
+    odd = {(k, o['w']) for k, x in slots.items() for o in x['options'] if o.get('x')}
+    shop = {k: {o['w'] for o in x['options'] if not o.get('x')} for k, x in slots.items()}
+    in_list = {c['id']: {o['w'] for o in c['options']} for c in lists['extra'] if c['source'] != 'json'}
+    for c in data.details(model):       # also those that are not offered
+        in_list.setdefault(c['id'].lower(), set()).update(w.lower() for w, _ in c['opts'])
+    if req.get('old'):          # saved when the page did not show these parts: it did not take them off
+        for k, w in was['set'].items():
+            if k not in sets and k not in swaps and w in (slots[k]['stock'] or ()):
+                sets[k] = w
+    args, new, fills = ['--base-code', code], {}, gm.slots(mh)
+    stock_in = lambda i, ws=(): sorted({*ws, *(x for x in zin if place(model, x) == i)})
+
+    def stock_back(ws):
+        for x in sorted(set(ws) - words):
+            args.extend(['--fit', x + '='])
     for k, w in sets.items():
         if was['set'].get(k) != w:
             new[k] = w
-    for k, w in was['set'].items():             # taken off again: back to the stock part
-        if k not in sets and k not in swaps:
-            if (k, w) in odd:
+    for k, w in was['set'].items():
+        if (k, w) in odd and (sets.get(k, w) != w or k in swaps):       # one the Mod shop does not list is not replaced by itself
+            args += ['--fit', '=' + w]
+        if k not in sets and k not in swaps:                            # taken off again: back to the stock part
+            own = stock_in(slots[k]['hash'], slots[k]['zin'])
+            if len(own) == 1 and own[0] in shop[k]:
+                new[k] = own[0]
+            elif own or (k, w) in odd or not fills[k]['nullable']:
+                stock_back(own)
                 args += ['--fit', '=' + w]
             else:
                 new[k] = 'none'
@@ -898,13 +948,20 @@ def on_base(model, plate, req):
         args += ['--fit', a + '=' + b]
     for k, w in was['fit'].items():
         if k not in fits and k not in paint.LABEL:
-            cat = next((c for c in model_slots(model)['extra'] if c['id'] == k), {'options': []})
-            back = next((o['w'] for o in cat['options'] if o['w'] in zin and o['w'] not in words), '')
-            args += ['--fit', back + '=' + w]
+            # a part for one axle and the part for both take each other's place: the stock ones of the lists without a pick go on again
+            pair = next(((a, *b) for a, b in PAIRS if k in (a, *b)), (k,))
+            free = [] if pair[0] in fits else [i for i in pair if i not in fits and (i != pair[0] or not any(j in fits for j in pair[1:]))]
+            stock_back(x for i in free for x in stock_in(i, in_list.get(i, set()) & zin))
+            if k not in in_list:                # a bag of unrelated parts
+                stock_back(x for x in zin if spot(model, x) == spot(model, w))
+            args += ['--fit', '=' + w]
     for k, w in was_swap.items():
         if swaps.get(k) != w:
             args += ['--fit', '=' + w]
-    return None, args, dict(req, set=new, fit={k: w for k, w in fits.items() if was['fit'].get(k) != w},
+            if k not in swaps and k not in sets and k in slots:
+                stock_back(stock_in(slots[k]['hash'], slots[k]['zin']))
+    # the second colour is said again, or it would follow a new body colour
+    return None, args, dict(req, set=new, fit={k: w for k, w in fits.items() if was['fit'].get(k) != w or k == paint.SECOND},
                             swap={k: w for k, w in swaps.items() if was_swap.get(k) != w}, _donor=words)
 
 
@@ -1042,10 +1099,10 @@ def read_car(car):
         for o in x['options']:
             if o['w'] in have:
                 done.add(o['w'])
-                if o['w'] not in base and o['w'] not in (x['stock'] or []):
+                if o['w'] not in (base or x['stock']):
                     sets[x['slot']] = o['w']
     fits.update(paint.picks(words, stock.factory(mh)))
-    done |= {w for w in words if w in paint.WHERE}
+    done |= {w for w in words if w in paint.WHERE or w in PRINTED}
     for c in data['extra']:
         for o in c['options'] if c['id'] not in paint.LABEL else ():
             if o['w'] in have and o['w'] not in done:
@@ -1056,7 +1113,7 @@ def read_car(car):
         fits[policeparts.SPEC] = policeparts.SPEC_WORD
     if hasattr(vs, 'other_parts'):
         for x in vs.other_parts(car)[0]:
-            if x['slot'] in borrow.SLOTS:
+            if x['slot'] in borrow.SLOTS and x['word'].lower() not in base:
                 w = int(x['word'], 16)
                 own = garage._swap_index()[1].get(w) if hasattr(garage, '_swap_index') else None
                 frm = garage.MODELS.get(own, {}).get('name') or ''
@@ -1205,7 +1262,7 @@ def random_car(name, req, seed):
 
 
 def base_of(c):
-    return {'label': c['name'], **{k: c[k] for k in ('key', 'code', 'unknown', 'rest')}}
+    return {'whole': True, 'label': c['name'], **{k: c[k] for k in ('key', 'code', 'unknown', 'rest')}}
 
 
 FASTER = re.compile(r'engine|turbo|transmission|gearbox|brake|exhaust$|clutch|air filter|intake', re.I)
@@ -1322,7 +1379,7 @@ def batch_req(req):
     try:
         base_seed = int(seed_in) if seed_in not in (None, '') else random.randint(100000, 999999)
     except ValueError:
-        base_seed = abs(hash(str(seed_in))) % 1000000
+        base_seed = rb.text_seed(seed_in)
 
     master_rng = random.Random(base_seed)
     items, used = [], set()
@@ -1453,125 +1510,183 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', cache)
+        self.send_header('X-Frame-Options', 'SAMEORIGIN')               # no other site can lay its own page over this one
+        self.send_header('Content-Security-Policy', "frame-ancestors 'self'")
         if etag:
             self.send_header('ETag', etag)
         self.end_headers()
         self.wfile.write(body)
 
+    def answer(self, act):
+        """Every request ends with an answer: without one the page says that the tool was closed."""
+        try:
+            return act() if self.local() else self.send(403, {'error': 'forbidden'})
+        except ConnectionError:                 # the page was closed or did not wait
+            self.close_connection = True
+        except Exception as e:
+            traceback.print_exc()
+            self.send(500, {'ok': False, 'error': '%s: %s' % (type(e).__name__, str(e)[:200])})
+
     def do_GET(self):
-        if not self.local():
-            return self.send(403, {'error': 'forbidden'})
-        u = urlparse(self.path)
-        if u.path in ('/', '/index.html'):
-            with open(os.path.join(HERE, 'index.html'), encoding='utf-8') as f:
-                return self.send(200, f.read().replace('{{VERSION}}', VERSION), 'text/html; charset=utf-8')
-        if u.path in WEB_FILES:
-            return self.send_file(os.path.join(HERE, 'web', WEB_FILES[u.path]))
-        if u.path.startswith('/pic/') and u.path.endswith('.webp'):
-            path = sg_ui.find(UI_DIR, unquote(u.path[5:-5]))
-            if not path:
-                return self.send(404, {'error': 'not found'})
-            with open(path, 'rb') as f:
-                return self.send(200, f.read(), 'image/webp', cache='max-age=86400')
-        if u.path.startswith('/sg/'):
-            path = sg_ui.file(UI_DIR, unquote(u.path[4:]))
-            if path and os.path.basename(path) == 'viewer3d.js':
-                try:
-                    return self.send(200, sg_ui.viewer(path)[0].encode('utf-8'), 'text/javascript; charset=utf-8', cache='no-cache')
-                except (OSError, UnicodeError):
-                    pass
-            return self.send_file(path) if path else self.send(404, {'error': 'not found'})
-        for prefix in ('/mm-hq/', '/3d/'):          # Save Garage's viewer asks for its files under mm-hq/
-            if u.path.startswith(prefix):
-                return self.send_asset(unquote(u.path[len(prefix):]))
-        if u.path == '/api/saved':
-            try:
-                with saves.LOCK:
-                    return self.send(200, dict(saves.read(), ok=True))
-            except (saves.SaveError, OSError) as e:
-                return self.send(200, {'ok': False, 'items': [], 'favs': [], 'error': str(e)})
-        if u.path == '/api/3d/status':
-            return self.send(200, status_3d())
-        if u.path == '/api/3d/index':
-            return self.send(200, ASSETS_3D.hq_index())
-        if u.path == '/api/3d/meta':
-            qs = parse_qs(u.query)
-            name = (qs.get('m') or [''])[0]
-            if qs.get('brief'):                     # only which kind of 3D files this car has
-                kind = kind_3d(name)
-                return self.send(200, {'model': name, 'has_glb': kind != 'none', 'format': kind})
-            return self.send(200, ASSETS_3D.model_meta(name))
-        if u.path == '/api/3d/kept':
-            h = model_hash((parse_qs(u.query).get('m') or [''])[0])
-            car, base = KEPT.car(h), '/3dkept/'
-            if car:
-                threading.Thread(target=keep_3d, args=(h,), daemon=True).start()
-            else:
-                car, base = OWN.car(h), '/3down/%s/' % h
-            return self.send(200, dict(car, base=base)) if car else self.send(404, {'error': 'not found'})
-        if u.path.startswith(('/3dkept/', '/3down/')):
-            path = KEPT.file(unquote(u.path[8:])) if u.path.startswith('/3dkept/') else OWN.file(*(unquote(u.path[7:]).split('/', 1) + [''])[:2])
-            if not path:
-                return self.send(404, {'error': 'not found'})
-            with open(path, 'rb') as f:
-                return self.send(200, f.read(), 'model/gltf-binary', cache='no-cache')
-        if u.path == '/api/bumpers':
-            qs = parse_qs(u.query)
-            return self.send(200, search_bumpers(
-                q=(qs.get('q') or [''])[0],
-                side=(qs.get('side') or ['all'])[0],
-                model=(qs.get('m') or [''])[0],
-            ))
-        if u.path == '/api/presets':
-            styles = [{'id': k, 'label': v['label'], 'desc': v['desc'], 'kinds': [{'id': x, 'label': y['name']} for x, y in rb.variants.KINDS[k].items()]} for k, v in rb.STYLES.items()]
-            themes = [{'id': k, 'label': v['label']} for k, v in rb.THEMES.items()]
-            return self.send(200, {'styles': styles, 'themes': themes})
-        if u.path == '/api/models':
-            return self.send(200, models_now())
-        if u.path == '/api/borrow':
-            q = parse_qs(u.query)
-            name, slot = (q.get('m') or [''])[0], (q.get('slot') or [''])[0]
-            if name not in rb.rules.VEHICLES:
-                return self.send(404, {'error': 'unknown model'})
-            with LOCK:
-                fine = lambda os: [o for o in os if rb._is_globally_safe(o)]
-                if slot:
-                    return self.send(200, {'items': fine(LENDER.offers(name, slot, True))[:400]})
-                if q.get('from'):
-                    return self.send(200, {'slots': {k: v for k, v in ((k, fine(v)) for k, v in LENDER.from_car(name, q['from'][0]).items()) if v}})
-                return self.send(200, {'cars': LENDER.lenders(name) if LENDER.ready() else []})
-        if u.path == '/api/configs':
-            try:
-                with LOCK:
-                    return self.send(200, configurations((parse_qs(u.query).get('m') or [''])[0]))
-            except ValueError:
-                return self.send(404, {'error': 'unknown model'})
-        if u.path == '/api/model':
-            name = (parse_qs(u.query).get('m') or [''])[0]
-            try:
-                with LOCK:
-                    return self.send(200, model_slots(name))
-            except ValueError:
-                return self.send(404, {'error': 'unknown model'})
-        self.send(404, {'error': 'not found'})
+        self.answer(self.get)
 
     def do_POST(self):
-        if not self.local():
-            return self.send(403, {'error': 'forbidden'})
+        self.answer(self.post)
+
+    def get(self):
+        u = urlparse(self.path)
+        if u.path in GETS:
+            try:
+                body = GETS[u.path]({k: v[0] for k, v in parse_qs(u.query).items()})
+            except NotFound as e:
+                return self.send(404, {'error': str(e) or 'not found'})
+            return self.send(200, body)
+        if not self.get_file(u.path):
+            self.send(404, {'error': 'not found'})
+
+    def get_file(self, path):
+        """The page, its scripts, pictures and 3D files. -> False: there is no such file"""
+        if path in ('/', '/index.html'):
+            with open(os.path.join(HERE, 'index.html'), encoding='utf-8') as f:
+                self.send(200, f.read().replace('{{VERSION}}', VERSION), 'text/html; charset=utf-8')
+        elif path in WEB_FILES:
+            self.send_file(os.path.join(HERE, 'web', WEB_FILES[path]))
+        elif path.startswith('/pic/') and path.endswith('.webp'):
+            return self.send_found(sg_ui.find(UI_DIR, unquote(path[5:-5])), 'image/webp', 'max-age=86400')
+        elif path.startswith('/sg/'):
+            p = sg_ui.file(UI_DIR, unquote(path[4:]))
+            if p and os.path.basename(p) == 'viewer3d.js':
+                try:
+                    self.send(200, sg_ui.viewer(p)[0].encode('utf-8'), 'text/javascript; charset=utf-8', cache='no-cache')
+                    return True
+                except (FileNotFoundError, PermissionError, UnicodeError):
+                    pass
+            return self.send_found(p, 'text/javascript; charset=utf-8')
+        elif path.startswith(('/mm-hq/', '/3d/')):          # Save Garage's viewer asks for its files under mm-hq/
+            self.send_asset(unquote(path.split('/', 2)[2]))
+        elif path.startswith('/3dkept/'):
+            return self.send_found(KEPT.file(unquote(path[8:])), 'model/gltf-binary')
+        elif path.startswith('/3down/'):
+            return self.send_found(OWN.file(*(unquote(path[7:]).split('/', 1) + [''])[:2]), 'model/gltf-binary')
+        else:
+            return False
+        return True
+
+    def send_found(self, path, ctype, cache='no-cache'):
+        if not path:
+            return False
+        with open(path, 'rb') as f:
+            body = f.read()
+        self.send(200, body, ctype, cache=cache)
+        return True
+
+    def post(self):
         act = POSTS.get(urlparse(self.path).path)
         if not act:
             return self.send(404, {'error': 'not found'})
         try:
-            req = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
-        except ValueError:
+            size = int(self.headers.get('Content-Length') or 0)
+            if not 0 <= size <= MAX_POST:
+                raise ValueError
+            req = json.loads(self.rfile.read(size) or b'{}')
+            if not isinstance(req, dict):
+                raise ValueError
+        except (ValueError, RecursionError):
+            self.close_connection = True
             return self.send(400, {'ok': False, 'error': 'bad request'})
         self.send(200, act(req))
+
+
+# ---------- GET: address -> what it answers. Each takes the query as {name: value}. Nothing is sent while LOCK is held ----------
+
+class NotFound(Exception):
+    pass
+
+
+MAX_POST = 100 * 1024 * 1024
+
+
+def asks(lock=False):
+    """The answer as JSON text. lock: worked out and written down under LOCK, as another request may change what it holds."""
+    def wrap(f):
+        def run(q):
+            if not lock:
+                return json.dumps(f(q), ensure_ascii=False)
+            with LOCK:
+                return json.dumps(f(q), ensure_ascii=False)
+        return run
+    return wrap
+
+
+def get_saved(q):
+    try:
+        with saves.LOCK:
+            return dict(saves.read(), ok=True)
+    except (saves.SaveError, OSError) as e:
+        return {'ok': False, 'items': [], 'favs': [], 'error': str(e)}
+
+
+def get_meta(q):
+    name = q.get('m', '')
+    if not q.get('brief'):
+        return ASSETS_3D.model_meta(name)
+    kind = kind_3d(name)                        # only which kind of 3D files this car has
+    return {'model': name, 'has_glb': kind != 'none', 'format': kind}
+
+
+def get_kept(q):
+    h = model_hash(q.get('m', ''))
+    car, base = KEPT.car(h), '/3dkept/'
+    if car:
+        threading.Thread(target=keep_3d, args=(h,), daemon=True).start()
+    else:
+        car, base = OWN.car(h), '/3down/%s/' % h
+    if not car:
+        raise NotFound
+    return dict(car, base=base)
+
+
+def get_presets(q):
+    return {'styles': [{'id': k, 'label': v['label'], 'desc': v['desc'], 'kinds': [{'id': x, 'label': y['name']} for x, y in rb.variants.KINDS[k].items()]}
+                       for k, v in rb.STYLES.items()],
+            'themes': [{'id': k, 'label': v['label']} for k, v in rb.THEMES.items()]}
+
+
+def get_borrow(q):
+    """slot: what other cars lend for it. from: what one car lends. Neither: the cars that lend something."""
+    name = q.get('m', '')
+    if name not in rb.rules.VEHICLES:
+        raise NotFound('unknown model')
+    fine = lambda os: [o for o in os if rb._is_globally_safe(o)]
+    if q.get('slot'):
+        return {'items': fine(LENDER.offers(name, q['slot'], True))[:400]}
+    if q.get('from'):
+        return {'slots': {k: v for k, v in ((k, fine(v)) for k, v in LENDER.from_car(name, q['from']).items()) if v}}
+    return {'cars': LENDER.lenders(name) if LENDER.ready() else []}
+
+
+def of_model(f):
+    def run(q):
+        try:
+            return f(q.get('m', ''))
+        except ValueError:
+            raise NotFound('unknown model') from None
+    return run
+
+
+GETS = {
+    '/api/saved': asks()(get_saved), '/api/presets': asks()(get_presets),
+    '/api/models': asks()(lambda q: models_now()), '/api/model': asks(lock=True)(of_model(model_slots)), '/api/configs': asks(lock=True)(of_model(configurations)),
+    '/api/borrow': asks(lock=True)(get_borrow), '/api/bumpers': asks()(lambda q: search_bumpers(q=q.get('q', ''), side=q.get('side', 'all'), model=q.get('m', ''))),
+    '/api/3d/status': asks()(lambda q: status_3d()), '/api/3d/index': asks()(lambda q: ASSETS_3D.hq_index()),
+    '/api/3d/meta': asks()(get_meta), '/api/3d/kept': asks()(get_kept),
+}
 
 
 def change_saved(req):
     try:
         return dict(saves.change(req if isinstance(req, dict) else {}), ok=True)
-    except (saves.SaveError, OSError) as e:
+    except (saves.SaveError, OSError, ValueError) as e:
         return {'ok': False, 'error': str(e)}
 
 

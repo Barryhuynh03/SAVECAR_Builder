@@ -15,6 +15,8 @@ import sys
 import threading
 import zipfile
 
+import files
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
 CONFIG_PATH = os.path.join(HERE, 'config.json')
@@ -31,6 +33,7 @@ MIME_TYPES = {
 }
 
 ALLOWED_EXTS = set(MIME_TYPES.keys())
+MAX_FILE = 512 * 1024 * 1024            # one file in a zip
 GENERIC_SIXNG_NAMES = {'model.glb', 'model_lod0.glb', 'model_parts.glb', 'model.json', 'wheel.glb'}
 
 
@@ -132,6 +135,7 @@ class AssetManager3D:
         self._zips = {}           # zip_path -> zipfile.ZipFile
         self._zip_locks = {}      # zip_path -> Lock (a ZipFile reads one member at a time)
         self._hq_index = None     # hq_index(), made once per rebuild
+        self._scan = 0            # counts the rebuilds
         self._meta_cache = {}     # model -> parsed metadata dict
         self._game_cache = None   # parsed Save Garage game.json (fit, paint_words, tint_words)
         self._index_paint = None  # parsed Save Garage index.json['paint']
@@ -173,33 +177,31 @@ class AssetManager3D:
         paths = []
         if os.path.isfile(self._config_path):
             try:
-                with open(self._config_path, encoding='utf-8') as f:
-                    cfg = json.load(f)
-                paths = [p for p in (cfg.get('sources_3d') or []) if isinstance(p, str)]
-            except Exception:
-                paths = []
+                cfg = files.read_json(self._config_path, dict) or {}
+                paths = [p for p in cfg.get('sources_3d') or [] if isinstance(p, str)]
+            except (OSError, ValueError, TypeError) as e:
+                _warn(self._config_path, e)
         self._user_sources = []
         for p in paths:
             ap = os.path.abspath(p)
-            if os.path.exists(ap) and ap not in self._user_sources:
+            if ap not in self._user_sources:            # not there now (a drive that is unplugged): it stays in the list
                 self._user_sources.append(ap)
         self._auto_sources = self._discover_auto_sources()
         self.rebuild_index()
 
     def _save_config(self):
-        cfg = {}
-        if os.path.isfile(self._config_path):
-            try:
-                with open(self._config_path, encoding='utf-8') as f:
-                    cfg = json.load(f)
-            except Exception:
-                cfg = {}
-        cfg['sources_3d'] = list(self._user_sources)
+        """-> '' or why the list could not be kept: it then holds until the tool is closed."""
         try:
-            with open(self._config_path, 'w', encoding='utf-8') as f:
-                json.dump(cfg, f, ensure_ascii=False, indent=2)
-        except OSError:
-            pass
+            try:
+                cfg = files.read_json(self._config_path, dict) or {}
+            except ValueError:
+                files.put_aside(self._config_path)
+                cfg = {}
+            files.write_whole(self._config_path, json.dumps(dict(cfg, sources_3d=self._user_sources), ensure_ascii=False, indent=2))
+            return ''
+        except (OSError, ValueError) as e:
+            _warn(self._config_path, e)
+            return str(e)
 
     def _register_entry(self, rel_path, loc):
         rel_norm = rel_path.replace('\\', '/').strip('/')
@@ -250,6 +252,7 @@ class AssetManager3D:
             self._game_cache = None
             self._index_paint = None
             self._hq_index = None
+            self._scan += 1
             self._source_stats = []
 
             # Auto sources first, user sources second so user imports override auto caches
@@ -322,17 +325,19 @@ class AssetManager3D:
                     continue
                 p = os.path.abspath(raw.strip().strip('"'))
                 if not os.path.exists(p):
-                    errors.append(f'Không tồn tại: {p}')
+                    errors.append(['Không tồn tại: {x}', p])
                     continue
                 if os.path.isfile(p) and not p.lower().endswith('.zip'):
-                    errors.append(f'Chỉ hỗ trợ file .zip hoặc thư mục: {p}')
+                    errors.append(['Chỉ hỗ trợ file .zip hoặc thư mục: {x}', p])
                     continue
                 if p not in self._user_sources:
                     self._user_sources.append(p)
                     added.append(p)
             if added:
                 self._auto_sources = self._discover_auto_sources()
-                self._save_config()
+                why = self._save_config()
+                if why:
+                    errors.append(['config.json: {x}', why])
                 self.rebuild_index()
         return {'ok': len(errors) == 0 or len(added) > 0, 'added': added, 'errors': errors, 'status': self.status()}
 
@@ -395,15 +400,28 @@ class AssetManager3D:
                 zf = self._zips[zp] = zipfile.ZipFile(zp, 'r')
             return zf, self._zip_locks.setdefault(zp, threading.Lock())
 
+    def _read_zip(self, filename, loc):
+        for again in (True, False):
+            try:
+                zf, lock = self._zip(loc[1])
+                with lock:
+                    if zf.getinfo(loc[2]).file_size > MAX_FILE:
+                        raise ValueError('too big')
+                    return zf.read(loc[2])
+            except Exception as e:              # damaged, packed in a way Python can't read, or closed by a new scan meanwhile
+                if not again or 'closed' not in str(e):
+                    _warn(filename, e)
+                    return None
+
     def read_bytes(self, filename):
         # the index lock is held for the lookup only, so the parts of a car are read side by side
         loc, ext = self._locate(filename)
         if not loc:
             return None, None
         if loc[0] == 'zip':
-            zf, lock = self._zip(loc[1])
-            with lock:
-                data = zf.read(loc[2])
+            data = self._read_zip(filename, loc)
+            if data is None:
+                return None, None
         else:
             try:
                 with open(loc[1], 'rb') as f:
@@ -441,7 +459,7 @@ class AssetManager3D:
                 return '"z%x-%x"' % (info.CRC, info.file_size)
             st = os.stat(loc[1])
             return '"f%x-%x"' % (st.st_mtime_ns, st.st_size)
-        except (OSError, KeyError):
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile):
             return None
 
     def _read_json(self, filename):
@@ -460,6 +478,7 @@ class AssetManager3D:
         with self._lock:
             if self._hq_index is not None:
                 return self._hq_index
+            scan = self._scan
             files = sorted(k for k in self._index if '/' not in k)
         ix = self._read_json('index.json')
         ix = ix if isinstance(ix, dict) else {}
@@ -468,10 +487,12 @@ class AssetManager3D:
         if not out['rimZones']:
             for f in files:
                 if f.startswith('wheel_') and f.endswith('_parts.opts.json'):
-                    for mesh in (self._read_json(f) or {}).get('meshes') or {}:
+                    opts = self._read_json(f)
+                    for mesh in (opts.get('meshes') if isinstance(opts, dict) else None) or {}:
                         out['rimZones'][mesh] = f
         with self._lock:
-            self._hq_index = out
+            if self._scan == scan:              # not of files that were changed meanwhile
+                self._hq_index = out
         return out
 
     def _get_game_tables(self):

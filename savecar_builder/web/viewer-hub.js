@@ -34,7 +34,11 @@ class CarViewer {
     this.seq = 0; this.active = null; this.hq = null; this.old = null; this.kept = null;
     this.picker = new Picker(container, () => this.active === 'hq' ? this.hq.scene() : this.active === 'kept' ? this.kept.scene() : this.active === 'old' ? this.old.scenery() : null,
       p => this.active === 'hq' ? this.hq.partOf(p) : {}, part => this.emit('part', {part}));
-    this.words = []; this.named = [];
+    this.words = []; this.named = []; this.text = ''; this.details = [];
+    this.on = {
+      status: (t, d) => this.setStatus(t, d), state: (s, x) => this.emit(s, x),
+      paint: hex => { const el = document.getElementById('paintCol'); if (el && !this.paint) el.value = hex; },
+      spin: on => { this.spin = on; this.emit('spin', {on}); }};
   }
   setStatus(text, details = []) { this.text = text; this.details = details; this.open = false; this.showStatus(); }
   showStatus() {
@@ -87,20 +91,24 @@ class CarViewer {
       this.show('hq');
       return this.hq.load(model, picksOf(this.named));
     }
-    this.show('old');
+    try { this.show('old'); }
+    catch (e) {
+      console.error(e);
+      this.old = null; this.show(null);
+      this.setStatus('Không mở được 3D. Hãy bật WebGL (tăng tốc phần cứng) trong trình duyệt.');
+      this.emit('error', {model, noFile: true, message: 'Không mở được 3D. Hãy bật WebGL (tăng tốc phần cứng) trong trình duyệt.'});
+      return false;
+    }
     const ok = await this.old.loadModel(model, this.words, this.named);
     if (ok && seq === this.seq && meta.format === 'mm-hq') this.setStatus(this.text + ' · Cần Save Garage 1.59.0 trở lên để xem 3D đúng');
     return ok;
   }
   // which of the two is on show (null: neither)
   show(which) {
-    const on = {
-      status: (t, d) => this.setStatus(t, d), state: (s, x) => this.emit(s, x),
-      paint: hex => { const el = document.getElementById('paintCol'); if (el && !this.paint) el.value = hex; },
-      spin: on => { this.spin = on; this.emit('spin', {on}); }};
-    if (which === 'hq') this.hq ||= new HQView(this.hqHost, Showroom, on);
-    if (which === 'kept') this.kept ||= new KeptView(this.keptHost, Showroom, on);
+    if (which === 'hq') this.hq ||= new HQView(this.hqHost, Showroom, this.on);
+    if (which === 'kept') this.kept ||= new KeptView(this.keptHost, Showroom, this.on);
     if (which === 'old' && !this.old) { this.old = new LegacyViewer(); this.old.mount(this.oldHost, {set textContent(t) { hub.setStatus(t); }}, e => this.emit(e.state, e)); }
+    if (which !== 'old' && this.old) this.old.loadSeq++;     // a car it still loads is not wanted any more
     this.active = which;
     this.hqHost.hidden = which !== 'hq'; this.oldHost.hidden = which !== 'old'; this.keptHost.hidden = which !== 'kept';
     if (which !== 'kept') this.kept?.close();
@@ -124,7 +132,7 @@ class CarViewer {
   // one part by itself in the small window, or the whole car without a word. part: {model, cat, word}; -> 'shown' | 'colour' | 'lack' | 'none' | 'old' (a newer one is asked)
   previewPart(host, part) {
     if (!Showroom) return Promise.resolve('none');
-    if (!this.hq) { this.show('hq'); this.show(null); }
+    this.hq ||= new HQView(this.hqHost, Showroom, this.on);      // for its data only: what is on show stays
     this.part ||= new PartView(host, Showroom, m => this.hq.data(m));
     return this.part.show(part);
   }

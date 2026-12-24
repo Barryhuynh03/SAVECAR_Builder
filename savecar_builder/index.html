@@ -187,7 +187,7 @@
   @media (max-width:900px){
     html,body{overflow:auto}
     .app,.app.nocars{display:block;height:auto}
-    header{height:52px} .cars{height:250px;border-right:0;border-bottom:1px solid var(--line)} .app.nocars .cars{display:none}
+    #app>header{height:auto;min-height:52px;flex-wrap:wrap;padding:6px 14px} .cars{height:250px;border-right:0;border-bottom:1px solid var(--line)} .app.nocars .cars{display:none}
     .stage{height:46vh;min-height:300px} .side{border-left:0} .side .pane.on{height:72vh} .foot{position:sticky;bottom:0;background:var(--panel);z-index:8}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -391,7 +391,9 @@ const openSecs = new Map();     // sections the user opened or closed, by catego
 const store = {
   items: [], error: '',
   get(){ return this.items; },
-  take(r){ if (r.items){ this.items = r.items; favs.clear(); (r.favs || []).forEach(w => favs.add(w)); } this.error = r.ok ? '' : r.error || '?'; return !!r.ok; },
+  take(r){ if (r.items){ this.items = r.items; favs.clear(); (r.favs || []).forEach(w => favs.add(w)); } this.error = r.ok ? '' : r.error || '?';
+    if (r.damaged && r.damaged.length) toast(t('File bản đã lưu bị hỏng, đã cất riêng: {x}', {x: r.damaged.join(', ')}), 9000);
+    return !!r.ok; },
   async send(req){ try { return this.take(await post('/api/saved', req)) ; } catch(e){ return false; } },
   add(x){ return this.send({add: [].concat(x)}); },
   remove(id){ return this.send({remove: id}); },
@@ -405,19 +407,27 @@ const store = {
     }
   }
 };
-function toast(t){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1700); }
+function toast(t, ms = 1700){ const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 
 const said = new Map();
 function say(id, key, vals){ said.set(id, [key, vals]); $(id).textContent = key ? t(key, vals) : ''; }
 
 /* ---------- 3D viewer ---------- */
 const activeWords = () => [...Object.values(pick), ...Object.entries(fit).filter(([k]) => k !== 'police_spec').map(([, w]) => w), ...Object.values(swap).map(x => x.w)].filter(Boolean);
+// ride height, camber, spacing, tyre width: the list for both axles, front, rear
+const RIDE = 'e6de018f', RIDE_KIT = '8a4a3454';
+const STANCE = [[RIDE, '5dabd1fe', 'd2ba6a19'], ['22102152', 'f75a745a', '96c92330'], ['2709d15c', '45331854', '7c20a488'], ['aff34718', '5b3d6626', '3e67c803']];
 function activeSelections(){
   const out = [];
   for (const it of allItems()){
     const w = value(it); if (!w || it.id === 'police_spec') continue;
     const d = it.data, o = d.options.find(o => o.w === w);
     out.push({slot: it.id, cat: it.extra ? d.id : d.hash, label: d.label || it.id, word: w, name: o ? o.name : optName(it, w), from: it.extra ? o && o.from || '' : swap[it.id] ? swap[it.id].from : ''});
+  }
+  for (const ids of STANCE){       // the stock stance too: the 3D files often don't have it, and the first other height would then look far too big a step
+    const L = ids.map(id => extra.find(c => c.id === id));
+    if (ids.some(id => fit[id]) || (ids[0] === RIDE && fit[RIDE_KIT])) continue;
+    for (const c of L){ const o = c && c.zin && c.options.find(o => o.w === c.zin); if (o) out.unshift({slot: c.id, cat: c.id, label: c.label, word: o.w, name: o.name, from: ''}); }
   }
   return base && base.rest ? [...base.rest.map(w => ({slot: '', cat: '', label: '', word: w, name: '', from: '', quiet: true})), ...out] : out;
 }
@@ -450,7 +460,7 @@ function onViewer(ev){
   $('#cams').hidden = bad;
   if (bad) $('#emptyCard').innerHTML = (ev.state === 'missing'
     ? `${picHtml(cur)}<h3>${t('Xe này chưa có file 3D')}</h3><p>${t('Vẫn độ và tạo mã được như bình thường. Muốn xem hình thì thêm file 3D của xe.')}</p>`
-    : `<h3>${t('Không đọc được file 3D')}</h3><p>${esc(t(ev.message || 'File bị lỗi hoặc thiếu dữ liệu.'))}</p>`) + `<button class="btn" data-import>${t('Thêm file 3D')}</button>`;
+    : `<h3>${t(ev.noFile ? 'Không mở được 3D' : 'Không đọc được file 3D')}</h3><p>${esc(t(ev.message || 'File bị lỗi hoặc thiếu dữ liệu.'))}</p>`) + (ev.noFile ? '' : `<button class="btn" data-import>${t('Thêm file 3D')}</button>`);
 }
 /* ---------- a click on the car: which part it is, where it is listed; hide it, take it off or change it ---------- */
 let hit = null;
@@ -606,7 +616,7 @@ const value = it => (it.extra ? fit[it.id] : swap[it.id] ? swap[it.id].w : pick[
 const carName = m => (MODELS.find(x => x.model === m) || {label: m}).label;
 const lentText = x => `${x.name} · ${t('mượn từ {x}', {x: carName(x.from)})}`;
 const stockText = it => it.data.none ? t('Không gắn · {n} lựa chọn', {n: it.data.options.length}) : t('Zin · {n} lựa chọn', {n: it.data.options.length});
-const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.stock || []).includes(w);
+const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.zin || []).includes(w);
 const optName = (it, w) => { const s = !it.extra && swap[it.id]; if (s && s.w === w) return lentText(s); const o = it.data.options.find(o => o.w === w); return o ? nameOf(o) : w; };
 const nameOf = o => o.name.replace(/Mẫu(?= #?\d)/g, t('Mẫu'));
 const POLICE_FIRST = ['plivery', 'police_lights', 'police_bar', 'police_siren', 'police_spec'];
@@ -684,7 +694,7 @@ function lentHtml(it){
 }
 function setSwap(slot, o){
   if (swap[slot] && swap[slot].w === o.w){ remember(); delete swap[slot]; }
-  else { remember(); swap[slot] = {w: o.w, name: o.name, from: o.from}; delete pick[slot]; }
+  else { remember(); swap[slot] = {w: o.w, name: o.name, from: o.from}; delete pick[slot]; makeRoom(slot); }
   changed(false); renderParts(true); renderMerge(true);
 }
 function renderRail(){
@@ -695,7 +705,8 @@ function renderRail(){
   }).join('');
 }
 function renderParts(keepScroll){
-  const box = $('#partList'), y = box.scrollTop;
+  const box = $('#partList'), y = box.scrollTop, flt = keepScroll && box.querySelector('.part .flt');
+  const was = flt && {key: flt.closest('.part').dataset.key, q: flt.value, on: document.activeElement === flt, at: flt.selectionStart, y: flt.closest('.pick').querySelector('.opts').scrollTop};
   if (!cur){ box.innerHTML = '<p class="mute" style="padding:24px 14px;text-align:center">' + t('Chọn xe để xem các món độ.') + '</p>'; return; }
   const q = plain($('#partSearch').value.trim()), only = $('#onlyChg').checked;
   let items = tabItems();
@@ -724,6 +735,10 @@ function renderParts(keepScroll){
   if (!q && !only && activeCat === 'police' && site.length) html += `<p class="note" style="padding:14px">${t('Xem ảnh tem trên GTA Wiki:')} ${site.map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>`;
   if (!q && !only && activeCat === 'advanced') html += factsHtml();
   box.innerHTML = html;
+  if (was){        // what was typed in the open list, and the place in it, stay
+    const pk = box.querySelector(`.part[data-key="${was.key}"] .pick`), f = pk && pk.querySelector('.flt');
+    if (f){ f.value = was.q; sift(pk); pk.querySelector('.opts').scrollTop = was.y; if (was.on){ f.focus({preventScroll: true}); f.setSelectionRange(was.at, was.at); } }
+  }
   box.scrollTop = keepScroll ? y : 0;
 }
 function factsHtml(){
@@ -735,12 +750,13 @@ function renderCounts(){
   $('#cnt').textContent = t('Chỉ món đã đổi ({n})', {n});
   $('#reset').disabled = !n && !base; $('#undo').disabled = !history.length; $('#redo').disabled = !future.length;
 }
-const snapshot = () => ({base, pick: {...pick}, fit: {...fit}, swap: {...swap}, plate: $('#plate').value, s: lastSummary, w: lastWarnings});
-function remember(){ history.push(snapshot()); if (history.length > 60) history.shift(); future = []; }
+const snapshot = () => ({base, pick: {...pick}, fit: {...fit}, swap: {...swap}, plate: $('#plate').value, s: lastSummary, w: lastWarnings, kept: [...kept]});
+let plateTyped = false;      // one undo step for a plate, not one for each letter
+function remember(){ plateTyped = false; history.push(snapshot()); if (history.length > 60) history.shift(); future = []; }
 function step(from, to){
   const h = from.pop(); if (!h) return;
   to.push(snapshot());
-  base = h.base; pick = h.pick; fit = h.fit; swap = h.swap; $('#plate').value = h.plate; lastSummary = h.s; lastWarnings = h.w; changed(true);
+  base = h.base; pick = h.pick; fit = h.fit; swap = h.swap; $('#plate').value = h.plate; lastSummary = h.s; lastWarnings = h.w; kept = new Set(h.kept); plateTyped = false; changed(true);
 }
 function changed(full){       // the build is no longer the one the shown code was made from
   setCode('', '');
@@ -758,6 +774,9 @@ function syncPaint(){
   $('#paintCol').value = hex.toLowerCase(); $('#paintFin').value = /matte/i.test(f) ? 'matte' : /metal|pearl|flake/i.test(f) ? 'metallic' : 'gloss';
   v.setPreviewPaint($('#paintCol').value, $('#paintFin').value);
 }
+// a part of the extra lists that belongs to a Mod shop slot ('livery' for a full livery) and the slot's own take each other's place
+const slotOf = (id, w) => { const o = extra.find(c => c.id === id)?.options.find(o => o.w === w); return o ? o.whole ? 'livery' : o.of || '' : ''; };
+function makeRoom(slot, but){ let n = 0; for (const [id, w] of Object.entries(fit)) if (id !== but && slotOf(id, w) === slot){ delete fit[id]; n++; } return n; }
 function setPart(it, w){
   if (value(it) === w) return;
   remember();
@@ -765,10 +784,9 @@ function setPart(it, w){
   if (!it.extra) delete swap[it.id];
   if (!w) kept.delete(it.id);
   if (w && !(it.extra && w === it.data.factory)) bag[it.id] = w; else delete bag[it.id];
-  // one livery on a car: a full one of the extra list and one of the Mod shop's take each other's place
-  const more = allItems().find(x => x.id === 'json_livery'), full = v => !!more?.data.options.find(o => o.w === v)?.whole;
-  if (w && !it.extra && it.id === 'livery' && full(fit.json_livery)) delete fit.json_livery;
-  if (w && it.id === 'json_livery' && full(w)){ delete pick.livery; delete swap.livery; }
+  const slot = w && (it.extra ? slotOf(it.id, w) : it.id), before = slot && it.extra && (pick[slot] || swap[slot]);
+  if (before){ delete pick[slot]; delete swap[slot]; }
+  if (slot && makeRoom(slot, it.id) + !!before) renderParts(true);
   const lit = !it.extra && it.id === 'livery' && it.data.options.find(o => o.w === w)?.lights;
   if (lit && fit.police_lights && fit.police_lights !== lit){ fit.police_lights = lit; renderParts(true); }       // the department's own flashes
   const el = document.querySelector(`.part[data-key="${it.key}"]`), v = value(it);
@@ -814,7 +832,7 @@ $('#partList').addEventListener('click', e => { const s = e.target.closest('summ
 function flipFav(e){
   const f = e.target.closest('[data-fav]'); if (!f) return false;
   const w = f.dataset.fav, on = !favs.has(w); on ? favs.add(w) : favs.delete(w);
-  store.send({favs: [...favs]}).then(ok => { if (!ok) toast(t('Không lưu được vào máy')); });
+  store.send({[on ? 'addFavs' : 'dropFavs']: [w]}).then(ok => { if (!ok) toast(t('Không lưu được vào máy')); });
   document.querySelectorAll(`[data-fav="${CSS.escape(w)}"]`).forEach(x => { x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; });
   return true;
 }
@@ -827,14 +845,14 @@ async function openLent(it){
 $('#partList').oninput = e => {
   if (e.target.matches('.flt')) sift(e.target.closest('.pick'));
 };
-$('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; $('#partSearch').value = ''; $('#onlyChg').checked = false; activeCat = b.dataset.cat; openPart = ''; renderRail(); renderParts(); };
+$('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; $('#partSearch').value = ''; $('#onlyChg').checked = false; activeCat = b.dataset.cat; openPart = ''; renderRail(); renderParts(); document.querySelector(`#rail [data-cat="${activeCat}"]`)?.focus(); };
 $('#partSearch').oninput = () => { openPart = ''; renderRail(); renderParts(); };
 $('#onlyChg').onchange = () => renderParts();
 $('#reset').onclick = () => { remember(); if (!cur.buildable){ useConfig(configs.find(c => c.kind === 'police')); return toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); } base = null; pick = {}; fit = {}; swap = {}; kept.clear(); lastSummary = ''; lastWarnings = []; changed(true); toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); };
 $('#undo').onclick = () => step(history, future);
 $('#redo').onclick = () => step(future, history);
 document.addEventListener('keydown', e => {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || !cur || document.querySelector('dialog[open]') || e.target.matches('input:not([type=checkbox]):not([type=color]),textarea')) return;
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !cur || document.querySelector('dialog[open]') || e.target.matches('input:not([type=checkbox]):not([type=color]):not([type=range]),textarea')) return;
   const k = e.key.toLowerCase();
   if (k === 'z' && !e.shiftKey){ e.preventDefault(); step(history, future); }
   else if (k === 'y' || k === 'z'){ e.preventDefault(); step(future, history); }
@@ -883,19 +901,21 @@ function renderNotes(){
 }
 let asPolice = false;     // opened from the police section: it starts as a police car
 async function openModel(name, preset, police){
-  const m = MODELS.find(m => m.model === name); if (!m) return;
+  const m = MODELS.find(m => m.model === name); if (!m) return toast(t('Save Garage trên máy này chưa biết xe đó.'));
   const seq = ++loadSeq; asPolice = !!police;
-  cur = m; slots = []; extra = []; pick = {}; fit = {}; swap = {}; kept = new Set(); lentFor = null; lenders = []; lenderAt = ''; hidePeek(); history = []; future = []; openPart = ''; lastSummary = ''; lastWarnings = [];
+  cur = m; base = null; configs = []; strays = []; slots = []; extra = []; pick = {}; fit = {}; swap = {}; kept = new Set(); lentFor = null; lenders = []; lenderAt = ''; hidePeek(); history = []; future = []; openPart = ''; lastSummary = ''; lastWarnings = [];
   $('#onlyChg').checked = false; $('#partSearch').value = ''; $('#plate').value = preset ? preset.plate || '' : '';
   $('#list').querySelectorAll('.car').forEach(b => b.classList.toggle('sel', b.dataset.m === name));
   $('#carName').textContent = cur.label; $('#carNotes').innerHTML = '';
   $('#partList').innerHTML = '<p class="mute" style="padding:24px 14px;text-align:center">' + t('Đang tải...') + '</p>';
-  setCode('', '');
-  const r = await get('/api/model?m=' + encodeURIComponent(name));
+  setCode('', ''); $('#go').disabled = $('#doRand').disabled = true; lenderParts = null; $('#sugList').innerHTML = ''; hit = null; $('#hit').hidden = true; renderCounts(); renderCfgBtn(); renderMerge();
+  const r = await get('/api/model?m=' + encodeURIComponent(name)).catch(() => null);
   if (seq !== loadSeq) return;       // another car was opened meanwhile
+  if (!r) return setCode(t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'), 'err');
   slots = r.slots || []; extra = r.extra || []; curCatalog = r.catalog || {}; suits = r.suits || {};
-  if (preset){ pick = {...preset.set}; fit = {...preset.fit}; swap = {...preset.swap}; lastSummary = preset.info || preset.summary || ''; }
-  base = preset && preset.base || (preset && preset.unknown && preset.code ? {code: preset.code, label: '', unknown: preset.unknown, rest: preset.rest || []} : null);
+  if (preset){ pick = {...preset.set}; fit = {...preset.fit}; swap = Object.fromEntries(Object.entries(preset.swap || {}).filter(([, x]) => x && x.w));
+    const i = preset.info; lastSummary = i && (i.standout || i.imported || i.style && i.theme) ? {...i, set: i.set || {}, fit: i.fit || {}, swap: i.swap || {}} : preset.summary || ''; }
+  base = preset && preset.base || (preset && preset.unknown && preset.code ? {whole: true, code: preset.code, label: '', unknown: preset.unknown, rest: preset.rest || []} : null);
   const items = allItems();
   if (!items.some(it => it.cat === activeCat)) activeCat = (ICON_CATS.find(c => items.some(it => it.cat === c.id)) || {id: 'advanced'}).id;
   $('#plate').disabled = !canMake(cur);
@@ -999,8 +1019,12 @@ async function loadConfigs(){
   const r = canMake(cur) ? await get('/api/configs?m=' + encodeURIComponent(m)).catch(() => []) : [];
   if (!cur || cur.model !== m) return;
   configs = Array.isArray(r) ? r : [];
-  if (!cur.buildable && !base) useConfig(configs.find(c => c.kind === 'police'));      // nothing else to start from
-  else if (asPolice && !base && !Object.keys(pick).length) {      // the police spec takes no mods in the game: another one first
+  if (!cur.buildable && !base){       // nothing else to start from; what was picked meanwhile stays on it
+    const mine = history.length ? {pick, fit, swap} : null;
+    useConfig(configs.find(c => c.kind === 'police'));
+    if (mine){ Object.assign(pick, mine.pick); Object.assign(fit, mine.fit); Object.assign(swap, mine.swap); for (const s in swap) delete pick[s]; changed(true); }
+  }
+  else if (asPolice && !base && !history.length) {      // the police spec takes no mods in the game: another one first
     const c = ['police', 'community', 'department'].flatMap(k => configs.filter(c => c.kind === k));
     if (c.length) useConfig(c.find(c => !c.spec) || c[0]);
   }
@@ -1025,7 +1049,7 @@ $('#cfgList').onclick = e => {
 };
 function useConfig(c){
   kept.clear();
-  base = c ? {key: c.key, code: c.code, label: c.name, unknown: c.unknown, rest: c.rest} : null;
+  base = c ? {whole: true, key: c.key, code: c.code, label: c.name, unknown: c.unknown, rest: c.rest} : null;
   pick = c ? {...c.set} : {}; fit = c ? {...c.fit} : {}; swap = c ? {...c.swap} : {}; lastSummary = c ? {standout: c.name} : ''; lastWarnings = [];
   if (c && !$('#plate').value) $('#plate').value = cur.model.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
   changed(true);
@@ -1038,17 +1062,19 @@ function setCode(text, kind){
   $('#go').hidden = !!lastCode; $('#copy').hidden = $('#save').hidden = $('#sgt').hidden = !lastCode;
   $('#go').disabled = !canMake(cur); $('#go').textContent = t('Tạo mã');
 }
+$('#plate').addEventListener('beforeinput', () => { if (cur && !plateTyped){ remember(); plateTyped = true; renderCounts(); } });
+$('#plate').onblur = () => { plateTyped = false; };
 $('#plate').oninput = () => { if (lastCode) setCode('', ''); };
 $('#go').onclick = async () => {
   if (!canMake(cur) || !cur.buildable && !base) return;
   const plate = ($('#plate').value.trim() || 'SG CUSTM').toUpperCase();
   if (!/^[A-Z0-9 ]{1,8}$/.test(plate)) return setCode(t('Biển số chỉ gồm A–Z, 0–9 và dấu cách, tối đa 8 ký tự.'), 'err');
   $('#go').disabled = true; $('#go').textContent = t('Đang tạo...');
-  const now = JSON.stringify([cur.model, $('#plate').value, pick, fit, swap]);
+  const state = () => JSON.stringify([cur.model, $('#plate').value, pick, fit, swap, base && base.code]), now = state();
   let r;
-  try { r = await post('/api/build', {model: cur.model, plate, set: pick, fit, swap, ...(base && base.code ? {base: base.code} : {})}); }
+  try { r = await post('/api/build', {model: cur.model, plate, set: pick, fit, swap, ...(base && base.code ? {base: base.code, old: !base.whole} : {})}); }
   catch(e){ return setCode(t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'), 'err'); }
-  if (now !== JSON.stringify([cur.model, $('#plate').value, pick, fit, swap])) return setCode('', '');   // changed while it was being made
+  if (now !== state()) return setCode('', '');   // changed while it was being made
   r.ok ? setCode(r.code, 'ok') : setCode(t(r.error) + (r.detail ? ' (' + r.detail + ')' : ''), 'err');
 };
 async function copyText(text){
@@ -1270,7 +1296,9 @@ $('#codeOut').onclick = async e => {
 };
 
 /* ---------- dialogs ---------- */
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
+let downOn = null;      // a selection that ends outside the window does not close it
+addEventListener('pointerdown', e => { downOn = e.target; }, true);
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && downOn === d || e.target.closest('[data-close]')) d.close(); }));
 function openImport(){ renderSources(); $('#importModal').showModal(); }
 $('#openImport3D').onclick = openImport;
 function renderSources(msg){
@@ -1289,7 +1317,7 @@ async function sourcesTask(wait, job){
     if (cur && window.CarViewer3D) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());
   } catch(e){ $('#importMsg').textContent = t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'); }
 }
-const added = r => [r.status, r.errors && r.errors.length ? r.errors.join(' | ') : t('Đã thêm.')];
+const added = r => [r.status, r.errors && r.errors.length ? r.errors.map(([k, x]) => t(k, {x})).join(' | ') : t('Đã thêm.')];
 const pick3D = kind => sourcesTask(t('Chọn trong cửa sổ vừa mở...'), async () => { const r = await post('/api/3d/pick', {kind}); return r.cancelled ? [null, t('Chưa chọn gì.')] : added(r); });
 $('#pickZip').onclick = () => pick3D('zip'); $('#pickFolder').onclick = () => pick3D('folder');
 // which vehicles have no 3D file here, by class; those with a picture only are marked

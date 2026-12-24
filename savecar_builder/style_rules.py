@@ -304,6 +304,7 @@ def is_rim(label, group):
 
 TIP = ('exhaust tip',)
 PANEL = ('hood', 'bonnet', 'roof', 'boot', 'doors respray', 'mirror', 'bumper', 'arch', 'wings respray', 'side skirt')
+FITTINGS = {'roof rack', 'roof lights', 'roof scoop', 'roof accessories'}
 TRIM = ('trim finish', 'secondary trim', 'grill', 'door handle', 'splitter', 'diffuser', 'spoiler', 'canard')
 
 
@@ -342,7 +343,7 @@ def score(style, prof, label, group, name):
     if l == 'plate frame':
         i = rank(n, r['plate'])
         return 0 if i is None else 200 - 30 * i
-    if 'interior' in l or 'engine' in l:
+    if 'interior' in l or 'engine' in l or l in FITTINGS:
         return 0
     for keys, want in ((TIP, r['tip']), (TRIM, r['trim']), (PANEL, r['panel'])):
         if any(k in l for k in keys):

@@ -7,6 +7,7 @@ Wheel size, camber, ride height, tyres and track follow what such cars have in r
 """
 import random
 import re
+import zlib
 
 import borrow as lending
 import data
@@ -961,17 +962,52 @@ def _seat_signature(name):
 SIZED = {'drag': 0, 'street': 0.35}
 
 
-def _pick_auto_mix(primary_style, rng):
+def _pick_auto_mix(primary_style, rng, prof):
     cands = []
     for a, b in SIGNATURE_MIXES:
         if a == primary_style:
             cands.append(b)
         elif b == primary_style:
             cands.append(a)
+    cands = [k for k in cands if rules.suits(k, prof)]      # none that looks odd on this car
     if cands and rng.random() < 0.78:
         return rng.choice(cands)
-    others = [k for k in STYLES.keys() if k != primary_style]
-    return rng.choice(others)
+    others = [k for k in STYLES if k != primary_style]
+    return rng.choice([k for k in others if rules.suits(k, prof)] or others)
+
+
+# what the 'skip_slots' of the styles call a slot -> its name
+SLOT_NAMED = {'roof_lights': 'lights_roof', 'lightbar': 'lights_roof', 'hood_catches': 'bonnet_catches'}
+KIT = '8a4a3454'
+# a list for both axles and the two for one axle: camber, spacing, tyre width, tyre radius, ride height
+PAIRS = [('22102152', ('f75a745a', '96c92330')), ('2709d15c', ('45331854', '7c20a488')), ('aff34718', ('5b3d6626', '3e67c803')),
+         ('70cc453c', ('011a656d', 'f58f0e57')), ('e6de018f', ('5dabd1fe', 'd2ba6a19'))]
+
+
+def _give_way(extra, pick, fit, swap, keep, have):
+    """The page puts the locked parts back on this build: what can't be on a car together with one of them is left out."""
+    def off(ids, *bags):
+        for i in set(ids) - keep:
+            for b in bags:
+                b.pop(i, None)
+    for both, axles in PAIRS:
+        if both in keep:
+            off(axles, fit)
+        elif keep & set(axles):
+            off([both], fit)
+    set_by_kit = {i for both, axles in PAIRS[:2] for i in (both, *axles)}
+    if KIT in have:
+        off(set_by_kit, fit)
+    elif set_by_kit & set(have):
+        off([KIT], fit)
+    for c in extra:
+        o = next((o for o in c['options'] if o['w'] == have.get(c['id'])), None)
+        slot = o and ('livery' if o.get('whole') else o.get('of'))
+        if slot:
+            off([slot], pick, swap)
+    for slot, other in lending.NEEDS_STOCK.items():
+        if slot in keep and slot not in have:           # a lent part: it needs the car's own bumper
+            off([other], pick, swap)
 
 
 def _drop_what_the_kit_sets(kit, slots, extra, pick, fit):
@@ -1031,6 +1067,11 @@ def kind_of(style, seed):
     return random.Random('%s/%s' % (style, seed)).choice(kinds) if kinds else ''
 
 
+def text_seed(x):
+    """A seed typed in as words: the same car at every start (hash() is not)."""
+    return zlib.crc32(str(x).encode('utf-8', 'replace')) % 1000000
+
+
 def randomize_build(model_name, slots, extra, style='street', mode='full', theme='auto', seed=None, mix_style='none',
                     borrow='none', lender=None, keep=(), have=None, kind='', examples=()):
     """Generate a real-world-accurate, deep, optionally style-mixed build dict."""
@@ -1040,7 +1081,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         try:
             seed = int(seed)
         except ValueError:
-            seed = abs(hash(str(seed))) % 1000000
+            seed = text_seed(seed)
 
     rng = random.Random(seed)
     is_wild = (mode == 'wild')
@@ -1052,6 +1093,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     slots = [dict(x, options=[o for o in x['options'] if not o.get('x')]) for x in slots]
     extra = [dict(x, options=[o for o in x['options'] if not o.get('x')]) for x in (extra or []) if not x.get('manual')]
     slots = [dict(x, options=[o for o in rules.upgrades(x['options'], x.get('stock') or []) if rules.usable(o['name'], prof)]) for x in slots]
+    every = extra or []
     extra = [dict(x, options=[o for o in rules.upgrades(x['options'], [x.get('factory')]) if not o.get('owned') and rules.usable(o['name'], prof)]) for x in (extra or [])]
 
     # Resolve primary style
@@ -1069,11 +1111,11 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     # Resolve mix style (default is 'none' = authentic pure style unless user chooses auto/mix or wild!)
     mix = ''
     if mix_style == 'auto':
-        mix = chosen_mix or _pick_auto_mix(style, rng)
+        mix = chosen_mix or _pick_auto_mix(style, rng, prof)
     elif mix_style in STYLES and mix_style != style:
         mix = mix_style
     elif is_wild and mix_style in ('none', ''):
-        mix = _pick_auto_mix(style, rng)
+        mix = _pick_auto_mix(style, rng, prof)
 
     style_cfg = STYLES[style]
     mix_cfg = STYLES[mix] if mix else None
@@ -1144,7 +1186,8 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     allow_rust = style_cfg.get('allow_rust') or (bool(mix_cfg) and mix_cfg.get('allow_rust'))
 
     if not allow_police:            # a department's livery only on a police build
-        slots = [dict(x, options=[o for o in x['options'] if not o.get('police')]) for x in slots]
+        civil = lambda o: not o.get('police') and not re.search(r'\bpol(ice)?\b', o['name'], re.I)
+        slots, extra = ([dict(x, options=[o for o in x['options'] if civil(o)]) for x in l] for l in (slots, extra))
     if mix_cfg:
         eff_skip = set(style_cfg['skip_slots']) & set(mix_cfg['skip_slots'])
     else:
@@ -1154,11 +1197,13 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     if allow_livery:
         eff_skip -= {'livery', 'sticker'}
     if allow_aero:
-        eff_skip -= {'spoiler', 'wing', 'splitter', 'diffuser', 'canard', 'skirt'}
+        eff_skip -= {'spoiler', 'wing', 'splitter', 'diffuser', 'skirt'}
 
     if not mix_cfg:
         eff_skip |= set(var.get('skip') or ())
     eff_skip |= set(led['bare']) if led else left_off
+    eff_skip |= {SLOT_NAMED[k] for k in eff_skip if k in SLOT_NAMED}
+    skipped = lambda *names: any(re.search(r'(?<![a-z])' + re.escape(sk), n) for sk in eff_skip for n in names)       # 'wing' is not in 'towing'
 
     pick = {}
     fit = {}
@@ -1212,7 +1257,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
             continue
         if ('wear' in slot_id or 'wear' in label) and not allow_rust:
             continue
-        if any(sk in slot_id or sk in label for sk in eff_skip):
+        if skipped(slot_id, label):
             continue
         if (slot_id == 'livery' or 'livery' in slot_id) and not allow_livery:
             continue
@@ -1367,6 +1412,8 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         if rng.random() > prob:
             continue
 
+        if slot_id in lending.ON_ROOF:
+            continue
         chosen = _weighted_pick(opts, style_cfg, theme_cfg, rng, label, slot_id, locked_trim, min_score=8, mix_cfg=mix_cfg, is_wild=is_wild, real=real, like=like)
         if chosen:
             pick[s['slot']] = chosen['w']
@@ -1392,7 +1439,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
                 continue
             if ('wear' in cl or 'rust' in cl) and not allow_rust:
                 continue
-            if any(sk in cl for sk in eff_skip):
+            if skipped(cl):
                 continue
             if ('livery' in cl or 'decal' in cl) and not allow_livery:
                 continue
@@ -1505,7 +1552,8 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
                     continue
                 # Avoid combined options in rear slot
                 rear_only = [o for o in opts if 'front' not in o['name'].lower()]
-                chosen = _pick_by_numeric_range(rear_only or opts, *style_cfg['tyre_width_r'], rng)
+                chosen = _pick_by_numeric_range(rear_only or opts, *style_cfg['tyre_width_r'], rng) or \
+                    _pick_by_numeric_range(opts, *style_cfg['tyre_width_r'], random.Random('rear/%s' % seed))
                 if chosen:
                     fit[c['id']] = chosen['w']
                 continue
@@ -1684,9 +1732,23 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     if is_deep and not is_wild and not mix and not led and style != 'police':        # fewer parts, as on players' cars; wild builds keep them all
         safe = set(keep) | set(liked) | set(var.get('wants') or {}) | ({'body kit'} if wide or kind == 'wide' else set())
         restraint.trim(style, seed, slots, extra, pick, fit, safe)
+    if 'livery' in pick or 'livery' in swap:         # one livery on a car
+        fit.pop('46268fee', None)
+    if style != 'drag':
+        fit.pop('11e06ead', None)
+    if 'f58f0e57' in fit or '011a656d' in fit:
+        fit.pop('70cc453c', None)
+    if not lending.ON_ROOF & (set(pick) | set(swap) | set(keep)):
+        dice = random.Random('roof/%s' % seed)
+        for slot, names in lending.wishes(ruled).items():
+            own = [o for o in (slot_by_id.get(slot) or {'options': ()})['options'] if slot in lending.ON_ROOF and slot not in eff_skip and rules.rank(o['name'], names) is not None and _is_globally_safe(o, allow_rust)]
+            if own and dice.random() < 0.8:
+                pick[slot] = dice.choice(own)['w']
+                break
     if is_deep:
-        paint.tidy(extra, fit, keep)
+        paint.tidy(extra, fit, keep, have)
     fit.update({k: w for k, w in painted.items() if k not in keep})
+    _give_way(every, pick, fit, swap, set(keep), have or {})
     mode_label = 'Cực Sâu / Đặc Biệt' if is_wild else ('Sâu (Full + Fitment thực tế)' if is_deep else 'An toàn (Chỉ Mod shop)')
     notes.append(f"Style: {style_summary}" + (f" · {kind_label}" if kind_label else ''))
     notes.append(f"Tone màu: {theme_cfg['label']}")

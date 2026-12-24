@@ -52,10 +52,12 @@ class Paint(unittest.TestCase):
             now = paint.on(car['words'])
             self.assertEqual((paint.COL[now['Pc']][1], paint.COL[now['Sc']][1], paint.SPEC[now['Ps']][1], paint.FIN[now['Pf']][0]), ('Torino Red',) * 3 + ('Matte Solid',), m)
             got = s.read_car(car)
-            self.assertEqual({k: v for k, v in got['fit'].items() if k in paint.LABEL}, {C: red, F: matte}, m)
+            zin = paint.on(stock.factory(s.garage.J(m)))
+            two = zin.get('Sc', zin.get('Pc')) != zin.get('Pc')         # a car of two colours: the second in the body's is a pick of its own
+            self.assertEqual({k: v for k, v in got['fit'].items() if k in paint.LABEL}, dict({C: red, F: matte}, **({S: word(S, 'Torino Red')} if two else {})), m)
             code, car = made(m, dict(got['fit'], **{C: word(C, 'Pure White')}), set=got['set'], base=code)       # another colour on that car
             self.one_each(car)
-            self.assertEqual(paint.COL[paint.on(car['words'])['Sc']][1], 'Pure White')       # the second layer was as the body
+            self.assertEqual(paint.COL[paint.on(car['words'])['Sc']][1], 'Torino Red' if two else 'Pure White')       # the second layer was as the body
             got = s.read_car(car)
             code, car = made(m, {k: v for k, v in got['fit'].items() if k not in paint.LABEL}, set=got['set'], base=code)
             zin = {w for w in stock.factory(s.garage.J(m)) if w in paint.WHERE}
