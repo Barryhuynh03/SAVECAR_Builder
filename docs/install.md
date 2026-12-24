@@ -85,11 +85,17 @@ The tool works without 3D files, so **No 3D file for this car** is not an error.
 
 **Back up your save first, and try one car.**
 
-1. Open Save Garage and load your save. New to it? Read [its own guide](https://savegarage.dev/guide) first.
-2. Go to **Edit > Garage > Share & import** and find **Import a shared car**.
-3. Paste the code with **Ctrl + V** and check the car it shows.
-4. Pick where the car goes and click **Add to my changes**.
-5. Click **Save edits** at the bottom of the page, then send the save back to your console as Save Garage shows you.
+1. Open Save Garage and load your save, until you reach **5 Edit**. New to it? Read [its own guide](https://savegarage.dev/guide) first.
+2. Scroll down and open **Cars and garages**, then click **Share & import**.
+3. Click in the **Vehicle code** box, press **Ctrl + V** and click **Read the code**.
+4. Check that the preview shows your car.
+5. Under **Where it goes**, pick a free spot in a garage. If you pick a car instead, the new one **replaces** it.
+6. Click **Add to my changes**, then **Save edits to this save** at the bottom of the page.
+7. Send the save back to your console with **6 Send back**, as Save Garage shows you.
+
+<p align="center"><img src="images/install/6-import-code.gif" alt="Animation: in Save Garage, open Cars and garages, then Share and import, paste the code, read it, pick a spot, add it and save" width="85%"></p>
+
+No free spot? Make room in a garage first, or pick a car you don't need any more.
 
 **Next time**, open the `app` folder and double-click `SAVECAR_builder`. For a shortcut, right-click that file and choose **Send to > Desktop (create shortcut)**. On Windows 11, choose **Show more options** first.
 
@@ -102,6 +108,7 @@ The tool works without 3D files, so **No 3D file for this car** is not an error.
 | The black window says it can't find `engine`, or closes at once | The folder `savecar_builder` is missing or in the wrong place. Do step 4 again and copy **both** items |
 | Windows warns about `SAVECAR_builder` | Windows does this with files from the internet. If you downloaded it from this page, choose **Run**, or **More info > Run anyway** |
 | The browser doesn't open | Look in the black window for an address that starts with `http://127.0.0.1` and open it in your browser |
+| Save Garage can't read the code | Copy it again with the **Copy code** button. **Copy studio code** is a different kind and doesn't work in this box |
 | The page stopped working | The black window was closed. Double-click `SAVECAR_builder` again |
 | The tool is gone after you moved or uninstalled Save Garage | Do steps 3 and 4 again. Your saved builds are kept |
 
