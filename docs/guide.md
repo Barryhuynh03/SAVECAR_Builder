@@ -13,7 +13,10 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - One row per part, in groups: body, wheels, paint, interior, lights, engine and more.
 - Search with or without accents, pinned favourites, undo, redo and reset.
 - Rims sorted by kind: street, race, high end, muscle, lowrider, donk, off-road, steel and others.
-- Point at a part or a car name to see it in a small 3D window.
+- Point at a part or a car name to see it in a small 3D window, with the part's hash. A click copies the hash.
+- **Wheels** has sliders for ride height, wheel spacing, camber and tyre width, for the whole car or front and rear apart, and six quick stances. A note says when you go further than players do.
+- **Body** has a button for the full bulletproof set. The three parts are also in lists of their own.
+- **Car specs** shows the stock car's numbers and compares it with another car.
 
 ### Click a part in the 3D view
 - Left-click any part of the car to see its name and which list it is in.
@@ -42,12 +45,15 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 ### Borrow parts from other cars
 - Up to 4 or 8 parts per random build, from at most two or three similar cars.
 - Suggestions: parts of other cars that suit the chosen style, with the reason.
+- 4,062 parts are measured on 157 cars: the list says how many centimetres a part is off, the best first. **Find a better fit** lists parts of the same kind that sit better.
+- **Fitted by players** marks a part of another car that the game kept on this one.
 - A check over your own 3D files says which borrowed parts sit right, as a report you can save.
 - Take a spoiler, diffuser or other part from another car, if your car has a slot for it.
 - The game places a part by its mount point and a code cannot move it. SAVECAR_builder measures the 3D files of both cars, warns when a part would hang in the wrong place, and random builds skip those parts.
 
 ### Ready-made versions and codes
 - Start from ready-made versions of a car that Save Garage knows, and change any part. Everything else stays.
+- 1,687 factory builds of the game for 213 cars are in the same list.
 - Read and make Save Garage studio codes (`SGT3`) as well.
 - Import `SGV1` and `SGV2` codes from other people: one, several, or a whole chat message.
 - Saved builds are kept in a file on your PC, with a backup of the state before the last change.
@@ -113,6 +119,10 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `palette.py` | One set of materials per car |
 | `borrow.py`, `floats.json` | Which parts of other cars fit |
 | `assets3d.py` | Finds and reads 3D files in folders and zips |
+| `fits.py`, `fits.bin` | How far off its place each borrowed part lands |
+| `sliders.py`, `armour.py` | The steps behind the sliders; the bulletproof parts |
+| `carfacts.py`, `carfacts.json` | Car specs, factory builds, quick stances, parts players have fitted |
+| `files.py` | Writes files whole or not at all |
 | `sg_ui.py` | Save Garage's viewer with small fixes (`web/patches`), and its pictures |
 | `saves.py` | Saved builds file |
 | `index.html`, `web/i18n.js` | The page and its texts |
@@ -122,17 +132,21 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 
 Run them inside Save Garage's `app` folder:
 
-    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_studio, test_taste, test_policeparts, test_wide)
+    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
     node --test savecar_builder/tests/hqspec.test.mjs
 
 ## Changes
 
+- **24 December 2026**: stance sliders and quick stances, measured fit of borrowed parts, factory builds, bulletproof set, car specs and part hashes. Codes no longer lose parts, 3D no longer fills the memory, and a damaged file no longer wipes the learned cars. The random builds were corrected too, so a seed gives another car than before.
 - **0.0.1**: first version under this name. It grew out of Car Builder 0.3.1. New since then: the Police tab, studio codes, wide bodies, what the tool learned from players, better paint and materials, and fewer needless parts.
 
 ## Credits
 
 - **[Save Garage](https://github.com/NotHGM/save-garage)** by NotHGM: the engine and the 3D viewer. If you like it, support its author at https://savegarage.dev/support
 - **[zemabinks/save-garage](https://github.com/zemabinks/save-garage)**, an unofficial version: extra part tables and viewer fixes.
+- **[Vice Versa](https://github.com/RH-J3/vice-versa-app)** by RH-J3: the way the car specs and factory builds came here. Specs: **[LeonidaPedia](https://leonidapedia.wiki)**. Factory builds: Florinida and **[Kerosene](https://github.com/ACDevkit/Kerosene)**. Driven wheels: **[DriveBay](https://github.com/ImWeeabooTrash/DriveBay)** by ImWeeabooTrash.
+- **[Garage Studio](https://github.com/sketchy-mike/Garage-Studio)** by sketchy-mike, from Predatuh: the quick stances. **[Astra XO](https://github.com/jazzbuzz/astraxo-gta6-save-editor)** by JazzBuzz: parts players have fitted.
+- **LeeXDA21** and **RH-J3**, in Save Garage #397 and #395: the bulletproof parts.
 - **[GTA VI Explorer](https://six.mics.dev)** by Mic Scripts: pictures of 24 vehicles, shown from that site with a link and not copied.
 - **[GTA Wiki](https://gta.wiki)**: photos of police cars, shown from that site with a link and not copied.
 

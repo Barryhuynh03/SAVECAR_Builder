@@ -6,6 +6,58 @@ const LANGS = {vi: 'Tiếng Việt', en: 'English', es: 'Español', zh: '简体�
 
 // vi | en | es | zh | pt | fr
 const UI = `
+đã có người gắn|fitted by players|ya usada|有人装过|já usada|déjà montée
+Game vẫn giữ món này sau khi xe được lấy ra chạy (theo Astra XO)|The game kept this part after the car was driven out (Astra XO)|El juego conservó esta pieza al sacar el auto (Astra XO)|开出车辆后游戏仍保留此部件（Astra XO）|O jogo manteve esta peça ao tirar o carro (Astra XO)|Le jeu a gardé cette pièce après la sortie de la voiture (Astra XO)
+Dáng gầm nhanh:|Quick stance:|Postura rápida:|快速姿态：|Postura rápida:|Assiette rapide :
+Tác giả Garage Studio ghi là đã thử trên PS5|Tried on a PS5, says Garage Studio's author|Probado en PS5, según el autor de Garage Studio|据 Garage Studio 作者称已在 PS5 上测试|Testado no PS5, segundo o autor do Garage Studio|Essayé sur PS5, selon l'auteur de Garage Studio
+Nâng địa hình|Off-road lift|Elevado todoterreno|越野升高|Elevado off-road|Rehaussé tout-terrain
+Hạ kiểu tuner|Tuner drop|Bajo tuner|改装降低|Baixo tuner|Rabaissé tuner
+Hạ hơi|Air drop|Bajo con aire|气动降低|Baixo a ar|Rabaissé à air
+Hạ thấp nhất|Lowest|Lo más bajo|最低|O mais baixo|Au plus bas
+So với xe|Compare with|Comparar con|对比车辆|Comparar com|Comparer avec
+Không so sánh|Don't compare|Sin comparar|不对比|Não comparar|Ne pas comparer
+Chưa có thông số của xe này.|No specs for this car yet.|Aún no hay datos de este auto.|暂无此车参数。|Ainda não há dados deste carro.|Pas encore de fiche pour cette voiture.
+Bản nhà máy của game|Factory build of the game|Versión de fábrica del juego|游戏原厂配置|Versão de fábrica do jogo|Version d'usine du jeu
+đổi {n} món|{n} parts changed|{n} piezas cambiadas|改动 {n} 件|{n} peças trocadas|{n} pièces changées
+Chống đạn|Bulletproof|A prueba de balas|防弹|À prova de balas|Pare-balles
+Chống đạn:|Bulletproof:|A prueba de balas:|防弹：|À prova de balas:|Pare-balles :
+Gắn đủ bộ|Fit the full set|Poner el juego completo|装上全套|Colocar o conjunto completo|Monter l'ensemble complet
+Kính chống đạn|Bulletproof glass|Cristales antibalas|防弹玻璃|Vidros à prova de balas|Vitres pare-balles
+Lốp chống đạn|Run-flat tyres|Neumáticos antipinchazos|防爆轮胎|Pneus run-flat|Pneus à roulage à plat
+Giáp thân xe|Body armour|Blindaje de carrocería|车身装甲|Blindagem da carroceria|Blindage de carrosserie
+Kính và thân xe chặn đạn, lốp xẹp vẫn chạy được. Nổ vẫn hỏng xe. Đổi mâm trong game thì mất phần lốp. Người chơi đã thử trên Xbox.|Glass and body stop bullets, and flat tyres keep rolling. Explosions still wreck the car. Changing wheels in the game removes the tyre part. Tried by players on an Xbox.|Los cristales y la carrocería paran balas, y los neumáticos pinchados siguen rodando. Las explosiones aún destruyen el auto. Cambiar las ruedas en el juego quita la parte de los neumáticos. Probado por jugadores en Xbox.|玻璃和车身可挡子弹，爆胎后仍能行驶。爆炸仍会毁车。在游戏中更换车轮会失去轮胎部分。已有玩家在 Xbox 上试过。|Vidros e carroceria param balas, e pneus furados continuam rodando. Explosões ainda destroem o carro. Trocar as rodas no jogo remove a parte dos pneus. Testado por jogadores no Xbox.|Vitres et carrosserie arrêtent les balles, et les pneus à plat roulent encore. Les explosions détruisent toujours la voiture. Changer les roues en jeu retire la partie pneus. Essayé par des joueurs sur Xbox.
+Chỉnh riêng đầu, đuôi|Front and rear apart|Delante y detrás por separado|前后分开调整|Frente e traseira separadas|Avant et arrière séparés
+Quá mức người chơi hay dùng: bánh có thể đâm vào thân xe.|Beyond what players use: the wheels may cut through the body.|Más de lo que usan los jugadores: las ruedas pueden atravesar la carrocería.|超出玩家常用范围：车轮可能穿过车身。|Além do que os jogadores usam: as rodas podem atravessar a carroceria.|Au-delà de ce qu'utilisent les joueurs : les roues peuvent traverser la carrosserie.
+Đã bỏ bộ treo, vì nó có độ cao riêng.|Suspension kit removed: it has a height of its own.|Kit de suspensión quitado: tiene su propia altura.|已移除悬挂套件，因为它有自己的高度。|Kit de suspensão removido: ele tem altura própria.|Kit de suspension retiré : il a sa propre hauteur.
+Zin|Stock|De serie|原厂|Original|D'origine
+Độ cao gầm xe|Ride height|Altura de la suspensión|车身高度|Altura da suspensão|Hauteur de caisse
+Kéo để chỉnh dáng bánh|Drag to set the stance|Arrastra para ajustar la postura|拖动调整车身姿态|Arraste para ajustar a postura|Glissez pour régler l'assiette
+Đẩy bánh ra|Wheel spacing|Separación de ruedas|轮距外扩|Afastamento das rodas|Écartement des roues
+Cụp bánh (camber)|Camber (top in)|Caída (arriba hacia dentro)|外倾角（上端内倾）|Cambagem (topo para dentro)|Carrossage (haut rentré)
+Bề rộng lốp|Tyre width|Ancho de neumático|轮胎宽度|Largura do pneu|Largeur de pneu
+Tìm món vừa hơn|Find a better fit|Buscar una que encaje mejor|找更合适的部件|Achar uma que encaixe melhor|Trouver mieux ajusté
+chìm trong xe|sunk into the body|hundida en la carrocería|陷入车身|afundada na carroceria|enfoncée dans la carrosserie
+khít|fits|encaja|贴合|encaixa|bien ajustée
+lệch {n} cm|{n} cm off|{n} cm fuera de sitio|偏差 {n} 厘米|{n} cm fora do lugar|décalée de {n} cm
+Đang gắn: {x}|On the car: {x}|En el auto: {x}|当前安装：{x}|No carro: {x}|Sur la voiture : {x}
+Cùng kiểu, vừa hơn|Same kind, better fit|Mismo tipo, encaja mejor|同类型，更合适|Mesmo tipo, encaixa melhor|Même genre, mieux ajusté
+Khít, lệch tối đa 4 cm|Good fit, 4 cm off at most|Buen encaje, 4 cm como máximo|贴合，偏差不超过 4 厘米|Bom encaixe, até 4 cm|Bien ajusté, 4 cm au plus
+Lệch nhẹ, 5 đến 10 cm|A little off, 5 to 10 cm|Algo fuera, 5 a 10 cm|略有偏差，5 至 10 厘米|Um pouco fora, 5 a 10 cm|Un peu décalé, 5 à 10 cm
+Lệch rõ|Clearly off|Claramente fuera de sitio|明显偏差|Claramente fora do lugar|Nettement décalé
+Chìm trong thân xe|Sunk into the body|Hundidas en la carrocería|陷入车身|Afundadas na carroceria|Enfoncées dans la carrosserie
+Chưa đo được|Not measured|Sin medir|未测量|Não medido|Non mesuré
+{x} mượn từ {c}: {n}.|{x} from the {c}: {n}.|{x} del {c}: {n}.|来自 {c} 的 {x}：{n}。|{x} do {c}: {n}.|{x} de la {c} : {n}.
+Mã lực|Power|Potencia|马力|Potência|Puissance
+Số cấp số|Gears|Marchas|档位数|Marchas|Rapports
+Tốc độ|Speed|Velocidad|速度|Velocidade|Vitesse
+Tăng tốc|Acceleration|Aceleración|加速|Aceleração|Accélération
+Bám đường nhựa|Road handling|Agarre en asfalto|公路操控|Aderência no asfalto|Tenue de route
+Đi địa hình|Off-road handling|Manejo todoterreno|越野操控|Aderência fora de estrada|Tenue tout-terrain
+Độ bền|Strength|Resistencia|坚固度|Resistência|Solidité
+Dẫn động|Drivetrain|Tracción|驱动方式|Tração|Transmission
+Trọng lượng|Weight|Peso|重量|Peso|Poids
+Tốc độ tối đa|Top speed|Velocidad máxima|最高速度|Velocidade máxima|Vitesse max
+Thông số xe|Car specs|Datos del auto|车辆参数|Dados do carro|Fiche de la voiture
 Police|Police|Policía|警车|Polícia|Police
 Tem, đèn, còi|Livery, lights, siren|Vinilo, luces, sirena|涂装、警灯、警笛|Adesivo, luzes, sirene|Livrée, feux, sirène
 Chưa rõ công dụng|Purpose not known|Uso desconocido|用途不明|Uso desconhecido|Rôle inconnu

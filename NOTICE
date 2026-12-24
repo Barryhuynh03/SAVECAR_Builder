@@ -18,6 +18,11 @@ What comes from others:
   savecar_builder/data.json, "more"    part tables read from zemabinks/save-garage
   savecar_builder/data.json, the rest, paint.json, floats.json
                                        names, numbers and measurements of the game's vehicles, parts and colours
+  savecar_builder/carfacts.json        read from RH-J3/vice-versa-app (GPL-3.0): car specs of LeonidaPedia, factory builds of Florinida
+                                       (GPL-3.0-or-later) and Kerosene (MIT, notice below); quick stances of sketchy-mike/Garage-Studio
+                                       (GPL-3.0), from Predatuh; parts players have fitted of jazzbuzz/astraxo-gta6-save-editor (GPL-3.0);
+                                       driven wheels of ImWeeabooTrash/DriveBay (GPL-3.0). Changed: only what this tool uses was taken
+  savecar_builder/armour.py            what the parts do: LeeXDA21 and RH-J3, in Save Garage
   photos of police cars                shown from GTA Wiki (gta.wiki) and not copied
 
 Grand Theft Auto and its vehicle and part names belong to Rockstar Games / Take-Two Interactive, who have nothing to do
@@ -43,6 +48,31 @@ as a part of another project, must keep these terms with it.
 
 A REQUEST (not a licence term): if you bring a feature from here into Save Garage or another project, please also name
 Barryhuynh03 in its list of contributors, and link to this repository in the pull request.
+
+------------------------------------------------------------------------------------------------------------------------
+Kerosene's licence, for its part of savecar_builder/carfacts.json:
+
+MIT License
+
+Copyright (c) 2026 ACDevkit and the Kerosene contributors (https://github.com/ACDevkit/Kerosene, https://kerosene.gg)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ------------------------------------------------------------------------------------------------------------------------
 Save Garage's own NOTICE, unchanged:

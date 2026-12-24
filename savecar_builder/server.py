@@ -46,7 +46,11 @@ sys.path.insert(0, HERE)
 import assets3d  # noqa: E402
 import policeparts  # noqa: E402
 import policepics  # noqa: E402
+import armour  # noqa: E402
 import borrow  # noqa: E402
+import carfacts  # noqa: E402
+import fits  # noqa: E402
+import sliders  # noqa: E402
 import data  # noqa: E402
 import kept  # noqa: E402
 import learn  # noqa: E402
@@ -635,6 +639,8 @@ def fit_args(name, fits, donor=None):
     more = {cid: ({w for w, _ in opts}, set(old)) for cid, _, _, _, opts, old in more_parts(name)}
     for c in police_lists(name):
         more[c['id']] = ({o['w'] for o in c['options']}, policeparts.OF.get(c['id'], set()))
+    for c in armour_lists(name):
+        more[c['id']] = ({o['w'] for o in c['options']}, armour.OF[c['id']])
     more.setdefault(wide.SLOT, (set(), set()))[0].update(o['w'] for o in wide.lent(name))
     more.setdefault(CHUTE, ({o['w'] for o in lent_chutes(name)}, set()))
     more.setdefault('%08x' % (garage.J('livery') & 0xffffffff), (set(), set()))[0].update(police_kit(mh)[0])
@@ -753,6 +759,12 @@ def police_lists(name):
     return policeparts.lists(worn, own, {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}, spec)
 
 
+def armour_lists(name):
+    """The bulletproof parts of a car (armour.py)."""
+    mh = garage.J(name)
+    return armour.lists(garage.MODELS[mh]['class'], set(stock.factory(mh))) if mh in garage.MODELS else []
+
+
 def name_police_liveries(mh, slots, extra):
     names = police_kit(mh)[0]
     s = next((x for x in slots if x['slot'] == 'livery'), None)
@@ -820,8 +832,6 @@ def model_slots(name, more=True):
         if base and c['source'] == 'detail' and c['id'] not in paint.LABEL:
             on = next((o['w'] for o in c['options'] if o['w'] in base), None)
             c['factory'] = on if c['id'] not in STANCE or on == c['factory'] else None
-        if c['id'] in STANCE:       # the 3D view needs it: the 3D files often don't say how the car stands
-            c['zin'] = next((o['w'] for o in c['options'] if o['w'] in base), '')
     if more:
         add_more_to_slots(name, slots, dropped_on_import(mh))
     name_police_liveries(mh, slots, extra)
@@ -836,6 +846,15 @@ def model_slots(name, more=True):
                 o.update({'lights': next((w for w, x in police_kit(mh)[1].items() if ds & set(x)), '')} if ds else {})
                 if o.get('police'):
                     o.update(policepics.of(name, sorted(ds)))
+    if more:
+        for c in extra:             # the game's data has a few of them among engine tunes
+            c['options'] = [o for o in c['options'] if o['w'] not in armour.ALL]
+        extra = [c for c in extra if c['options']] + armour_lists(name)
+        zin = set(stock.factory(mh))
+        for c in extra:             # what the page's sliders need: the steps, and where the car leaves the factory
+            if c['id'] in sliders.OF:
+                c['steps'], c['near'] = sliders.steps(c['id'], c['options'], garage.J)
+                c['zin'] = next((o['w'] for o in c['options'] if o['w'] in zin), '')
     for s in slots:
         if s['slot'] == 'rims':
             for o in s['options']:
@@ -1179,6 +1198,10 @@ def configurations(name):
         ws = set(x['set'].values()) | set(x['fit'].values())
         if ws and not any(len(ws & s) >= 0.8 * len(ws) for s in seen):
             out.append({'key': 'd%d' % i, 'name': x['label'], 'kind': 'data', 'pic': '', 'code': '', 'set': x['set'], 'fit': x['fit'], 'swap': {}, 'unknown': 0, 'rest': []})
+    for i, x in enumerate(carfacts.factory_builds(name, cars['slots'], cars['extra'])):
+        ws = set(x['set'].values()) | set(x['fit'].values())
+        if not any(ws <= s for s in seen):
+            out.append({'key': 'f%d' % i, 'name': 'Factory build', 'kind': 'factory', 'n': x['n'], 'pic': '', 'code': '', 'set': x['set'], 'fit': x['fit'], 'swap': {}, 'unknown': 0, 'rest': []})
     totals = {}
     for x in out:
         totals[x['name']] = totals.get(x['name'], 0) + 1
@@ -1653,13 +1676,22 @@ def get_presets(q):
 
 
 def get_borrow(q):
-    """slot: what other cars lend for it. from: what one car lends. Neither: the cars that lend something."""
+    """on: how far off the lent parts on the car are ('word:car,...'). slot: what other cars lend for it. from: what one car
+    lends. None of them: the cars that lend something."""
     name = q.get('m', '')
     if name not in rb.rules.VEHICLES:
         raise NotFound('unknown model')
     fine = lambda os: [o for o in os if rb._is_globally_safe(o)]
-    if q.get('slot'):
-        return {'items': fine(LENDER.offers(name, q['slot'], True))[:400]}
+    if q.get('on'):
+        got = {}
+        for x in q['on'].split(',')[:40]:
+            w, _, frm = x.partition(':')
+            f = fits.of(name, int(w, 16), frm) if re.fullmatch('[0-9a-f]{8}', w) else None
+            if f:
+                got[x] = f
+        return {'fits': got}
+    if q.get('slot'):                           # the ones that sit best first
+        return {'items': sorted(fine(LENDER.offers(name, q['slot'], True)), key=lambda o: (not o['sure'], o.get('hid', False), o.get('cm', 101)))[:400]}
     if q.get('from'):
         return {'slots': {k: v for k, v in ((k, fine(v)) for k, v in LENDER.from_car(name, q['from']).items()) if v}}
     return {'cars': LENDER.lenders(name) if LENDER.ready() else []}
@@ -1674,8 +1706,13 @@ def of_model(f):
     return run
 
 
+def get_facts(q):
+    name = q.get('m', '')
+    return {'facts': carfacts.ALL['cars'].get(name), 'seen': carfacts.ALL['seen'].get(name) or []}
+
+
 GETS = {
-    '/api/saved': asks()(get_saved), '/api/presets': asks()(get_presets),
+    '/api/saved': asks()(get_saved), '/api/presets': asks()(get_presets), '/api/facts': asks()(get_facts), '/api/kits': asks()(lambda q: carfacts.ALL['kits']),
     '/api/models': asks()(lambda q: models_now()), '/api/model': asks(lock=True)(of_model(model_slots)), '/api/configs': asks(lock=True)(of_model(configurations)),
     '/api/borrow': asks(lock=True)(get_borrow), '/api/bumpers': asks()(lambda q: search_bumpers(q=q.get('q', ''), side=q.get('side', 'all'), model=q.get('m', ''))),
     '/api/3d/status': asks()(lambda q: status_3d()), '/api/3d/index': asks()(lambda q: ASSETS_3D.hq_index()),

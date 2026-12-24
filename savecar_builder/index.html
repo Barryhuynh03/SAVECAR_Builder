@@ -62,9 +62,9 @@
 
   .stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;background:radial-gradient(ellipse at 50% 42%,#2b2f37 0,#17191e 58%,#101215 100%)}
   #stageCanvas{width:100%;height:100%}
-  #stageCanvas canvas{display:block;width:100%;height:100%}      /* a scaled screen gives the canvas more pixels than its place */
   .stage-title{position:absolute;left:18px;top:14px;right:18px;pointer-events:none;z-index:5}
   .stage-title h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  #specBtn{pointer-events:auto;margin-top:8px}
   #cfgBtn{pointer-events:auto;margin-top:8px} #cfgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
   .cfg{display:grid;gap:0;padding:0;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;align-content:start} .cfg:hover{border-color:var(--line2);background:var(--raise)} .cfg.on{border-color:var(--accent)}
   .cfg img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--raise)} .cfg span{padding:8px 10px;display:grid;gap:2px;overflow-wrap:anywhere} .cfg b{font-weight:600;font-size:14px} .cfg small{color:var(--mute)}
@@ -182,6 +182,13 @@
   dialog header{display:flex;height:auto;padding:13px 18px;justify-content:space-between}
   dialog h2{font-size:17px}
   dialog .scroll{padding:16px 18px;display:grid;gap:11px;align-content:start}
+  .spec{width:100%;border-collapse:collapse;font-size:14px} .spec th,.spec td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere} .spec th:first-child,.spec td:first-child{text-align:left;color:var(--sub);font-weight:400} .spec thead th{font-weight:600;color:var(--text)} .spec b{color:var(--accent)}
+  .opts .seen{color:var(--ok,#6fcf97)} .worn .on{background:var(--accent-soft);border-color:var(--accent)}
+  #stageCanvas canvas{display:block;width:100%;height:100%}      /* on a screen scaled to other than 100% the viewer's canvas has more pixels than its place */
+  .ride{padding:8px 12px 10px;font-size:13px;color:var(--sub)} .ride-h{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .ride-r{display:grid;grid-template-columns:92px 1fr 88px;gap:8px;align-items:center;min-height:36px} .ride-t{margin-top:8px;color:var(--text)} .ride-r input{width:100%;min-width:0;accent-color:var(--accent)} .ride-r b{text-align:right;color:var(--text);font-weight:600}
+  .ride .note{margin:6px 0 0;color:var(--warn)}
+  .worn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;font-size:13px;color:var(--sub)}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s;z-index:99}
   #toast.on{opacity:1}
   .foot{min-width:0}
@@ -220,7 +227,7 @@
 
 <main class="stage">
   <div id="stageCanvas"></div>
-  <div class="stage-title"><h2 id="carName"></h2><div class="mute" id="carSub"></div><button class="btn small" id="cfgBtn" hidden></button><div class="notes" id="carNotes"></div></div>
+  <div class="stage-title"><h2 id="carName"></h2><div class="mute" id="carSub"></div><button class="btn small" id="cfgBtn" hidden></button> <button class="btn small" id="specBtn" hidden></button><div class="notes" id="carNotes"></div></div>
   <div class="empty" id="stageEmpty"><div id="emptyCard"><h3>Chọn một chiếc xe để bắt đầu</h3><p>Chọn xe ở danh sách bên trái, độ ở cột bên phải, rồi bấm Tạo mã để đưa vào Save Garage.</p></div></div>
   <div class="peek" id="peek" hidden>
     <div class="view"><div id="peekView"></div><div class="msg" id="peekMsg"></div></div>
@@ -361,6 +368,11 @@
   <p class="note">Các bản xe dựng sẵn trong game. Chọn một bản làm nền rồi sửa tiếp món nào tùy thích.</p><div id="cfgList"></div>
 </div></dialog>
 
+<dialog id="specModal" style="width:min(620px,calc(100vw - 32px))"><header><h2>Thông số xe</h2><button class="btn quiet small" data-close>Đóng</button></header><div class="scroll">
+  <label class="field">So với xe<select id="specVs"></select></label><div id="specOut"></div>
+  <p class="note" lang="en">Specs: LeonidaPedia (<a href="https://leonidapedia.wiki" target="_blank" rel="noopener">https://leonidapedia.wiki</a>), by way of Vice Versa (<a href="https://github.com/RH-J3/vice-versa-app" target="_blank" rel="noopener">https://github.com/RH-J3/vice-versa-app</a>). Driven wheels: DriveBay (<a href="https://github.com/ImWeeabooTrash/DriveBay" target="_blank" rel="noopener">https://github.com/ImWeeabooTrash/DriveBay</a>).</p>
+</div></dialog>
+
 <dialog id="codeModal" style="width:min(560px,calc(100vw - 32px))"><header><h2>Nhập mã xe</h2><button class="btn quiet small" data-close>Đóng</button></header><form class="scroll" id="codeForm">
   <label class="field">Dán mã SGV hoặc SGT (mã studio). Dán nhiều mã hay cả tin nhắn cũng được.<textarea id="codeText" rows="6" spellcheck="false" required></textarea></label>
   <button class="btn main" type="submit" id="codeRead">Đọc mã</button>
@@ -415,21 +427,19 @@ const said = new Map();
 function say(id, key, vals){ said.set(id, [key, vals]); $(id).textContent = key ? t(key, vals) : ''; }
 
 /* ---------- 3D viewer ---------- */
-const activeWords = () => [...Object.values(pick), ...Object.entries(fit).filter(([k]) => k !== 'police_spec').map(([, w]) => w), ...Object.values(swap).map(x => x.w)].filter(Boolean);
-// ride height, camber, spacing, tyre width: the list for both axles, front, rear
-const RIDE = 'e6de018f', RIDE_KIT = '8a4a3454';
-const STANCE = [[RIDE, '5dabd1fe', 'd2ba6a19'], ['22102152', 'f75a745a', '96c92330'], ['2709d15c', '45331854', '7c20a488'], ['aff34718', '5b3d6626', '3e67c803']];
+const NO_3D = id => id === 'police_spec' || id.startsWith('armour_');      // nothing to draw
+const activeWords = () => [...Object.values(pick), ...Object.entries(fit).filter(([k]) => !NO_3D(k)).map(([, w]) => w), ...Object.values(swap).map(x => x.w)].filter(Boolean);
 function activeSelections(){
   const out = [];
   for (const it of allItems()){
-    const w = value(it); if (!w || it.id === 'police_spec') continue;
+    const w = value(it); if (!w || NO_3D(it.id)) continue;
     const d = it.data, o = d.options.find(o => o.w === w);
     out.push({slot: it.id, cat: it.extra ? d.id : d.hash, label: d.label || it.id, word: w, name: o ? o.name : optName(it, w), from: it.extra ? o && o.from || '' : swap[it.id] ? swap[it.id].from : ''});
   }
-  for (const ids of STANCE){       // the stock stance too: the 3D files often don't have it, and the first other height would then look far too big a step
-    const L = ids.map(id => extra.find(c => c.id === id));
-    if (ids.some(id => fit[id]) || (ids[0] === RIDE && fit[RIDE_KIT])) continue;
-    for (const c of L){ const o = c && c.zin && c.options.find(o => o.w === c.zin); if (o) out.unshift({slot: c.id, cat: c.id, label: c.label, word: o.w, name: o.name, from: ''}); }
+  for (const s of Object.keys(SLIDE)){       // the stock stance too: the 3D files often don't have it, and the first step of a slider would then jump
+    const L = slideAll(s);
+    if (L.some(c => !c || !c.steps || fit[c.id]) || (s === 'ride' && fit[RIDE_KIT])) continue;
+    for (const c of L){ const o = c.zin && c.options.find(o => o.w === c.zin); if (o) out.unshift({slot: c.id, cat: c.id, label: c.label, word: o.w, name: o.name, from: ''}); }
   }
   return base && base.rest ? [...base.rest.map(w => ({slot: '', cat: '', label: '', word: w, name: '', from: '', quiet: true})), ...out] : out;
 }
@@ -440,7 +450,10 @@ function syncViewer3D(clearManual = false){
   v.applyBuild(activeWords(), activeSelections());
 }
 function initViewer(){
-  const run = () => window.CarViewer3D.mount($('#stageCanvas'), $('#stageStatus'), onViewer);
+  const run = () => {
+    window.CarViewer3D.mount($('#stageCanvas'), $('#stageStatus'), onViewer);
+    if (cur && slots.length + extra.length) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());      // opened before the viewer was here
+  };
   if (window.CarViewer3D) run(); else window.addEventListener('carviewer3d-ready', run, {once: true});
 }
 let lastView = null;
@@ -580,7 +593,7 @@ const LABEL_VI = {
   'for front wheel radius adjustments':'Đường kính lốp trước','for rear wheel radius adjustments':'Đường kính lốp sau','for wheel radius and width adjustments':'Đường kính lốp','width of the wheel':'Bề rộng bánh','for front wheel width adjustments':'Bề rộng bánh trước','for rear wheel width adjustments':'Bề rộng bánh sau',
   'for spacing adjustments':'Đẩy bánh ra, vào','for front wheel spacing adjustment':'Đẩy bánh trước ra, vào','for rear wheel spacing adjustment':'Đẩy bánh sau ra, vào','change the offset for the rim center position (width)':'Độ sâu tâm mâm',
   'left fender':'Vè trái','right fender':'Vè phải','front doors':'Cửa trước','rear doors':'Cửa sau','side skirts':'Ốp hông','engine':'Động cơ','transmission':'Hộp số','boost':'Nitro','induction':'Nạp cưỡng bức','slot for adding forced induction (turbo, supercharger)':'Turbo, siêu nạp',
-  'police light set':'Bộ đèn chớp','roof light bar':'Đèn nóc','siren sound':'Tiếng còi','police scanner':'Bộ đàm police','plate reader':'Máy đọc biển số','cargo partition':'Vách ngăn cốp','police spec':'Chế độ Police Spec',
+  'police light set':'Bộ đèn chớp','roof light bar':'Đèn nóc','siren sound':'Tiếng còi','police scanner':'Bộ đàm police','plate reader':'Máy đọc biển số','cargo partition':'Vách ngăn cốp','police spec':'Chế độ Police Spec','bulletproof glass':'Kính chống đạn','run-flat tyres':'Lốp chống đạn','body armour':'Giáp thân xe',
   'livery':'Bộ tem','sunstrip':'Dải chắn nắng','plate design':'Nền biển số','plate frame':'Khung biển số','trim finish':'Màu viền','exhaust tip finish':'Màu đầu ống xả','hood finish':'Vật liệu nắp capo','mirror finish':'Vật liệu gương','roof finish':'Vật liệu nóc','spoiler finish':'Vật liệu cánh gió','front bumper finish':'Vật liệu cản trước','rear bumper finish':'Vật liệu cản sau',
   'interior stitching':'Chỉ may nội thất',
   'dirt pattern':'Kiểu bám bẩn','body wear':'Độ cũ thân xe','bodywork wear':'Độ cũ vỏ xe','engine wear':'Độ cũ máy','exhaust wear':'Độ cũ ống xả','interior wear':'Độ cũ nội thất','tire wear':'Độ mòn lốp','wheel wear':'Độ cũ mâm','truck bed wear':'Độ cũ thùng xe',
@@ -616,7 +629,7 @@ function tabItems(){
 }
 const value = it => (it.extra ? fit[it.id] : swap[it.id] ? swap[it.id].w : pick[it.id]) || '';
 const carName = m => (MODELS.find(x => x.model === m) || {label: m}).label;
-const lentText = x => `${x.name} · ${t('mượn từ {x}', {x: carName(x.from)})}`;
+const lentText = x => `${x.name} · ${t('mượn từ {x}', {x: carName(x.from)})}${fitOf(x) ? ' · ' + cmText(...fitOf(x)) : ''}`;
 const stockText = it => it.data.none ? t('Không gắn · {n} lựa chọn', {n: it.data.options.length}) : t('Zin · {n} lựa chọn', {n: it.data.options.length});
 const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.zin || []).includes(w);
 const optName = (it, w) => { const s = !it.extra && swap[it.id]; if (s && s.w === w) return lentText(s); const o = it.data.options.find(o => o.w === w); return o ? nameOf(o) : w; };
@@ -635,6 +648,7 @@ const PLACE = Object.fromEntries(Object.entries({
 function section(it){
   if (it.cat === 'police') return it.twin || it.data.known ? 'Tem, đèn, còi' : 'Chưa rõ công dụng';
   if (it.data.source === 'json') return 'Món bổ sung';
+  if (it.data.source === 'armour') return 'Chống đạn';
   if (it.cat === 'body'){
     if (!it.extra && PLACE[it.id]) return PLACE[it.id];
     if (ROLE_VI[it.data.bumper_role]) return ROLE_VI[it.data.bumper_role];
@@ -682,17 +696,48 @@ function pickerHtml(it){
   return `<div class="pick">${opts.length > 10 ? `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: opts.length})}" aria-label="${t('Lọc lựa chọn')}">` : ''}
     ${kinds.length > 1 ? `<div class="kinds" role="group" aria-label="${t('Loại mâm')}">${[['', 'Tất cả'], ...kinds].map(([k, n]) => `<button type="button" data-kind="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${t(n)} <small>${k ? opts.filter(o => o.kind === k).length : opts.length}</small></button>`).join('')}</div>` : ''}
     <div class="opts"><button data-w="" class="${v ? '' : 'on'}"><span>${t(it.data.none ? 'Không gắn' : 'Giữ zin')}</span></button>${opts.map((o, i) =>
-      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}"><span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${star(o.w)}</button>`).join('')}</div>
-    ${it.data.lend ? `<button class="btn small" data-lend>${t('Mượn từ xe khác')}</button>` : ''}</div>`;
+      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}"><span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${seenTag(o.w)}${star(o.w)}</button>`).join('')}</div>
+    ${it.data.lend ? `<button class="btn small" data-lend>${t(swap[it.id] ? 'Tìm món vừa hơn' : 'Mượn từ xe khác')}</button>` : ''}</div>`;
 }
 /* parts of other cars: [{w, name, from, near, sure, off}]. off: metres it lands from its place */
-const offText = o => o.off ? ' · ' + t(o.off >= 9 ? 'sai hướng' : 'lệch {n} m', {n: o.off}) : '';
-const lentRow = (o, id, sub) => `<button data-lw="${esc(o.w)}" data-from="${esc(o.from)}" data-slot="${esc(id)}" data-name="${esc(o.name)}" class="${swap[id] && swap[id].w === o.w ? 'on' : ''}"><span>${esc(o.name)}</span><small>${esc(sub)}</small>${star(o.w)}</button>`;
+const FITS = new Map();       // 'car|word:lender' -> [cm off its place, hidden by the body], for the lent parts on the car
+const fitOf = x => FITS.get(`${cur.model}|${x.w}:${x.from}`);
+const cmText = (cm, hid) => hid ? t('chìm trong xe') : cm <= 1 ? t('khít') : t('lệch {n} cm', {n: cm >= 100 ? '100+' : cm});
+const offText = o => o.cm != null ? ' · ' + cmText(o.cm, o.hid) : o.off ? ' · ' + t(o.off >= 9 ? 'sai hướng' : 'lệch {n} m', {n: o.off}) : '';
+const lentRow = (o, id, sub) => `<button data-lw="${esc(o.w)}" data-from="${esc(o.from)}" data-slot="${esc(id)}" data-name="${esc(o.name)}" class="${swap[id] && swap[id].w === o.w ? 'on' : ''}"><span>${esc(o.name)}</span>${seenTag(o.w)}<small>${esc(sub)}</small>${star(o.w)}</button>`;
 function lentHtml(it){
+  if (lentFor.items.some(o => o.cm != null)) return fitHtml(it);
   const l = lentFor.items, near = favFirst(l.filter(o => o.near)), far = favFirst(l.filter(o => !o.near && o.sure)), odd = l.filter(o => !o.sure);
   const part = (h, x) => x.length ? `<h4>${t(h)}</h4>${x.map(o => lentRow(o, it.id, carName(o.from) + offText(o))).join('')}` : '';
   return `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: l.length})}" aria-label="${t('Lọc lựa chọn')}"><div class="opts">${
     part('Xe cùng dáng', near) + part('Dáng khác, dễ bị lệch', far) + part('Có thể không hiện trong game', odd) || `<p class="mute" style="padding:8px">${t('Không có xe nào cho mượn món này.')}</p>`}</div>`;
+}
+// the same list with every part's distance from its place known (fits.py): the best first, and before all those like the one on the car
+const nameWords = n => new Set(plain(n).split(/[^a-z0-9]+/).filter(w => w.length > 1));
+function alike(a, b){ const x = nameWords(a), y = nameWords(b), both = [...x].filter(w => y.has(w)).length; return both / Math.max(1, new Set([...x, ...y]).size); }
+function fitHtml(it){
+  const l = lentFor.items, on = swap[it.id], now = on && fitOf(on), ok = l.filter(o => o.sure && o.cm != null && !o.hid);
+  const better = now ? ok.filter(o => o.w !== on.w && o.cm <= 10 && (now[1] || o.cm < now[0])).map(o => [alike(o.name, on.name), o]).filter(x => x[0] >= 0.5).sort((a, b) => a[1].cm - b[1].cm || b[0] - a[0]).slice(0, 12).map(x => x[1]) : [];
+  const part = (h, x) => x.length ? `<h4>${t(h)} <small>${x.length}</small></h4>${favFirst(x).map(o => lentRow(o, it.id, carName(o.from) + offText(o))).join('')}` : '';
+  return `${on ? `<p class="note">${esc(t('Đang gắn: {x}', {x: on.name + ' (' + carName(on.from) + ')'}) + (now ? ' · ' + cmText(...now) : ''))}</p>` : ''}<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: l.length})}" aria-label="${t('Lọc lựa chọn')}"><div class="opts">${
+    part('Cùng kiểu, vừa hơn', better) + part('Khít, lệch tối đa 4 cm', ok.filter(o => o.cm <= 4)) + part('Lệch nhẹ, 5 đến 10 cm', ok.filter(o => o.cm > 4 && o.cm <= 10)) + part('Lệch rõ', ok.filter(o => o.cm > 10)) +
+    part('Chìm trong thân xe', l.filter(o => o.sure && o.hid)) + part('Chưa đo được', l.filter(o => o.sure && o.cm == null)) + part('Có thể không hiện trong game', l.filter(o => !o.sure))}</div>`;
+}
+// looks up how far off the lent parts on the car are; the notes above the picture then say so
+async function loadFits(){
+  const m = cur && cur.model, ask = Object.values(swap).map(x => `${x.w}:${x.from}`).filter(k => !FITS.has(`${m}|${k}`));
+  if (!m || !ask.length) return;
+  for (const k of ask) FITS.set(`${m}|${k}`, null);
+  const r = await get(`/api/borrow?m=${encodeURIComponent(m)}&on=${ask.join(',')}`).catch(() => null);
+  if (!r){ for (const k of ask) FITS.delete(`${m}|${k}`); return; }
+  for (const [k, v] of Object.entries(r.fits || {})) FITS.set(`${m}|${k}`, v);
+  if (cur.model === m){ renderNotes(); renderParts(true); }
+}
+async function findFit(slot){
+  const it = allItems().find(x => !x.extra && x.id === slot); if (!it) return;
+  document.querySelector('[data-tab="tune"]')?.click(); $('#partSearch').value = ''; $('#onlyChg').checked = false;
+  activeCat = it.cat; openSecs.set(it.cat + '/' + section(it), true); openPart = it.key; renderRail(); await openLent(it);
+  document.querySelector(`.part[data-key="${it.key}"]`)?.scrollIntoView({block: 'start'});
 }
 function setSwap(slot, o){
   if (swap[slot] && swap[slot].w === o.w){ remember(); delete swap[slot]; }
@@ -736,6 +781,8 @@ function renderParts(keepScroll){
   const site = [...new Map(tabItems().filter(it => it.twin).flatMap(it => it.data.options).filter(o => o.page).map(o => [o.page, o.name.replace(/ \d+$/, '')]))];
   if (!q && !only && activeCat === 'police' && site.length) html += `<p class="note" style="padding:14px">${t('Xem ảnh tem trên GTA Wiki:')} ${site.map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>`;
   if (!q && !only && activeCat === 'advanced') html += factsHtml();
+  if (!q && !only && activeCat === 'wheels') html = kitsHtml() + slidersHtml() + html;
+  if (!q && !only && activeCat === 'body') html = armourHtml() + html;
   box.innerHTML = html;
   if (was){        // what was typed in the open list, and the place in it, stay
     const pk = box.querySelector(`.part[data-key="${was.key}"] .pick`), f = pk && pk.querySelector('.flt');
@@ -743,6 +790,122 @@ function renderParts(keepScroll){
   }
   box.scrollTop = keepScroll ? y : 0;
 }
+/* ---------- car specs, stance setups (carfacts.py) ---------- */
+let KITS = [], spec = {facts: null, seen: new Set()}, specVs = null;
+get('/api/kits').then(r => { KITS = Array.isArray(r) ? r : []; if (cur) renderParts(true); }).catch(() => {});
+// whole stance setups (Garage Studio); they take the place of every height, camber, offset and width part
+const KIT_VI = ['Nâng địa hình', 'Hạ kiểu tuner', 'Hạ hơi', 'Hạ thấp nhất', 'Lowrider', 'Drag'];
+const KIT_IDS = ['e6de018f', '5dabd1fe', 'd2ba6a19', '8a4a3454', '22102152', 'f75a745a', '96c92330', '2709d15c', '45331854', '7c20a488', 'aff34718', '5b3d6626', '3e67c803'];
+const kitFits = k => Object.entries(k.fit).every(([id, w]) => extra.some(c => c.id === id && c.options.some(o => o.w === w)));
+const kitOn = k => KIT_IDS.every(id => (fit[id] || '') === (k.fit[id] || ''));
+const kitsHtml = () => { const l = KITS.map((k, i) => [k, i]).filter(([k]) => kitFits(k)); return l.length ? `<div class="worn"><span title="${esc(t('Tác giả Garage Studio ghi là đã thử trên PS5'))}">${esc(t('Dáng gầm nhanh:'))}</span>${l.map(([k, i]) => `<button class="btn small ${kitOn(k) ? 'on' : ''}" aria-pressed="${kitOn(k)}" data-kit="${i}">${esc(t(KIT_VI[i] || k.name))}</button>`).join('')}</div>` : ''; };
+function setKit(k){
+  remember(); const off = kitOn(k);
+  for (const id of KIT_IDS) delete fit[id];
+  if (!off) for (const [id, w] of Object.entries(k.fit)) if (extra.find(c => c.id === id).factory !== w) fit[id] = w;
+  changed(true);
+}
+// ride height, spacing, camber and tyre width as sliders (sliders.py): for the whole car, or for each axle
+const SLIDE = {      // seen: lowest and highest step on players' cars
+  ride: {ids: {all: 'e6de018f', f: '5dabd1fe', r: 'd2ba6a19'}, min: -30, max: 30, name: 'Độ cao gầm xe', show: v => v, unit: ' cm', seen: [-14, 18]},
+  spacing: {ids: {all: '2709d15c', f: '45331854', r: '7c20a488'}, min: -4, max: 10, name: 'Đẩy bánh ra', show: v => v, unit: ' cm', seen: [-4, 6]},
+  camber: {ids: {all: '22102152', f: 'f75a745a', r: '96c92330'}, min: -10, max: 10, name: 'Cụp bánh (camber)', show: v => v * 1.72, unit: '°', seen: [-1, 7]},
+  width: {ids: {all: 'aff34718', f: '5b3d6626', r: '3e67c803'}, min: -6, max: 10, name: 'Bề rộng lốp', show: v => v * 3, unit: ' cm', seen: [-3, 7]}};
+const RIDE_KIT = '8a4a3454';
+let slideSplit = false, slideDrag = false, slideTimer = 0;
+const slideList = (s, k) => extra.find(c => c.id === SLIDE[s].ids[k]);
+const slideAll = s => ['all', 'f', 'r'].map(k => slideList(s, k));
+const stepOf = (c, w) => w ? c.steps[w] ?? c.near[w] ?? 0 : null;
+function slideAt(s, stock){      // {f, r}: where each axle stands; stock: as it left the factory
+  const [all, f, r] = slideAll(s), mine = stock ? {} : fit, any = [all, f, r].some(c => mine[c.id]);
+  if (any && mine[all.id]){ const v = stepOf(all, mine[all.id]); return {f: v, r: v}; }       // a part for both axles takes the place of those for one
+  const one = c => stepOf(c, mine[c.id]) ?? stepOf(c, c.zin) ?? (any ? null : stepOf(all, all.zin)) ?? 0;
+  return {f: one(f), r: one(r)};
+}
+const slideNum = (s, v) => { const n = Math.round(SLIDE[s].show(v) * 10) / 10; return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(window.I18N.lang); };
+function slideText(s, k, v){      // v: {f, r}
+  const z = slideAt(s, true), keys = k === 'all' ? ['f', 'r'] : [k];
+  if (keys.every(x => v[x] === z[x])) return t('Zin');
+  return (k === 'all' && v.f !== v.r ? slideNum(s, v.f) + ' / ' + slideNum(s, v.r) : slideNum(s, v[k === 'all' ? 'f' : k])) + SLIDE[s].unit;
+}
+const slideFar = () => Object.keys(SLIDE).some(s => { const v = slideAt(s), z = slideAt(s, true), [lo, hi] = SLIDE[s].seen; return ['f', 'r'].some(k => v[k] !== z[k] && (v[k] < lo || v[k] > hi)); });
+function slidersHtml(){
+  if (!Object.keys(SLIDE).every(s => slideAll(s).every(c => c && c.steps))) return '';
+  const row = (s, k, label) => { const v = slideAt(s), txt = slideText(s, k, v), S = SLIDE[s];
+    return `<div class="ride-r"><span>${esc(label)}</span><input type="range" min="${S.min}" max="${S.max}" step="1" value="${v[k === 'all' ? 'f' : k]}" data-slide="${s}" data-axle="${k}" aria-label="${esc(t(S.name) + (k === 'all' ? '' : ', ' + label))}" aria-valuetext="${esc(txt)}"><b>${esc(txt)}</b></div>`; };
+  return `<div class="ride"><div class="ride-h"><span>${esc(t('Kéo để chỉnh dáng bánh'))}</span><label><input type="checkbox" id="slideSplit" ${slideSplit ? 'checked' : ''}> ${esc(t('Chỉnh riêng đầu, đuôi'))}</label></div>${
+    Object.keys(SLIDE).map(s => slideSplit ? `<div class="ride-t">${esc(t(SLIDE[s].name))}</div>` + row(s, 'f', t('Đầu xe')) + row(s, 'r', t('Đuôi xe')) : row(s, 'all', t(SLIDE[s].name))).join('')
+  }<p class="note" id="slideFar" ${slideFar() ? '' : 'hidden'}>${esc(t('Quá mức người chơi hay dùng: bánh có thể đâm vào thân xe.'))}</p></div>`;
+}
+function putSlide(s, k, v){
+  const now = slideAt(s), z = slideAt(s, true), want = k === 'all' ? {f: v, r: v} : {...now, [k]: v}, lists = slideAll(s), held = lists.some(c => c.zin);
+  for (const c of lists) delete fit[c.id];
+  if (want.f === z.f && want.r === z.r) return;
+  if (s === 'ride') delete fit[RIDE_KIT];       // a suspension kit has a height of its own
+  for (const [x, c] of k === 'all' ? [['f', lists[0]]] : [['f', lists[1]], ['r', lists[2]]]){
+    const w = Object.keys(c.steps).find(w => c.steps[w] === want[x]);
+    if (w && w !== c.zin && (want[x] || held)) fit[c.id] = w;
+  }
+}
+function slideInput(e){
+  const el = e.target.closest('[data-slide]'); if (!el) return;
+  const s = el.dataset.slide, k = el.dataset.axle;
+  if (!slideDrag){ remember(); slideDrag = true; if (s === 'ride' && fit[RIDE_KIT]) toast(t('Đã bỏ bộ treo, vì nó có độ cao riêng.')); }
+  putSlide(s, k, +el.value);
+  const v = slideAt(s), txt = slideText(s, k, v);
+  el.setAttribute('aria-valuetext', txt); el.nextElementSibling.textContent = txt; $('#slideFar').hidden = !slideFar();
+  clearTimeout(slideTimer); slideTimer = setTimeout(() => changed(false), 60);      // the 3D view follows while dragging
+}
+function slideDone(e){
+  if (e.target.id === 'slideSplit'){ slideSplit = e.target.checked; return renderParts(true); }
+  const el = e.target.closest('[data-slide]'); if (!el) return;
+  clearTimeout(slideTimer); slideDrag = false; const {slide, axle} = el.dataset;
+  changed(true); document.querySelector(`[data-slide="${slide}"][data-axle="${axle}"]`)?.focus();
+}
+// the game's own armour parts (armour.py), all three at once; kept when the car is tuned again
+const ARMOUR = {armour_glass: 'b8f23806', armour_tyres: '814a5969', armour_body: 'f9951ee2'};
+const armourLists = () => Object.keys(ARMOUR).map(id => extra.find(c => c.id === id)).filter(Boolean);
+const armoured = () => armourLists().length === 3 && armourLists().every(c => { const w = fit[c.id] || c.factory; return w && (c.id !== 'armour_body' || w === ARMOUR.armour_body); });
+const armourHtml = () => armourLists().length !== 3 ? '' : `<div class="worn"><span>${esc(t('Chống đạn:'))}</span><button class="btn small ${armoured() ? 'on' : ''}" aria-pressed="${armoured()}" data-armour>${esc(t('Gắn đủ bộ'))}</button></div>${
+  armoured() ? `<p class="note" style="padding:0 12px 8px">${esc(t('Kính và thân xe chặn đạn, lốp xẹp vẫn chạy được. Nổ vẫn hỏng xe. Đổi mâm trong game thì mất phần lốp. Người chơi đã thử trên Xbox.'))}</p>` : ''}`;
+function setArmour(){
+  remember(); const off = armoured();
+  for (const c of armourLists()){
+    delete fit[c.id]; kept.delete(c.id);
+    if (!off){ if (c.factory !== ARMOUR[c.id]) fit[c.id] = ARMOUR[c.id]; kept.add(c.id); }
+  }
+  changed(true);
+}
+async function loadSpec(){
+  const m = cur.model; spec = {facts: null, seen: new Set()}; renderSpec();
+  const r = await get('/api/facts?m=' + encodeURIComponent(m)).catch(() => null);
+  if (!r || !cur || cur.model !== m) return;
+  spec = {facts: r.facts, seen: new Set(r.seen)}; renderSpec(); renderParts(true); renderMerge(true);
+}
+const seenTag = w => spec.seen.has(w) ? `<small class="seen" title="${esc(t('Game vẫn giữ món này sau khi xe được lấy ra chạy (theo Astra XO)'))}">${esc(t('đã có người gắn'))}</small>` : '';
+const driveText = r => r === null || r === undefined ? '—' : r === 0 ? 'FWD' : r === 100 ? 'RWD' : 'AWD ' + num(r) + '%';
+function renderSpec(){
+  const b = $('#specBtn'); b.hidden = !cur; if (!cur) return;
+  b.textContent = t('Thông số xe');
+  if (!$('#specModal').open) return;
+  const f = spec.facts, v = specVs && specVs.model !== cur.model ? specVs : null, g = v && v.facts;
+  const cell = (x, y, up) => { const s = x === null || x === undefined ? '—' : num(x); return y !== undefined && y !== null && x !== null && x !== undefined && x !== y && (x > y) === up ? `<b>${s}</b>` : s; };
+  const row = (n, k, unit, up = true) => `<tr><td>${esc(t(n))}</td><td>${cell(k(f), g ? k(g) : undefined, up)}${unit}</td>${g ? `<td>${cell(k(g), k(f), up)}${unit}</td>` : ''}</tr>`;
+  const RATE = [['Tốc độ', 'Speed'], ['Tăng tốc', 'Acceleration'], ['Bám đường nhựa', 'Asphalt Handling'], ['Đi địa hình', 'Off-Road Handling'], ['Độ bền', 'Strength']];
+  $('#specOut').innerHTML = !f ? `<p class="note">${esc(t('Chưa có thông số của xe này.'))}</p>` : `<table class="spec"><thead><tr><th></th><th>${esc(cur.label)}</th>${g ? `<th>${esc(carName(v.model))}</th>` : ''}</tr></thead><tbody>${
+    row('Tốc độ tối đa', x => x.kmh, ' km/h')}${row('Mã lực', x => x.hp, ' hp')}${row('Trọng lượng', x => x.kg, ' kg', false)}${row('Số cấp số', x => x.gears, '')}<tr><td>${esc(t('Dẫn động'))}</td><td>${driveText(f.rear)}</td>${g ? `<td>${driveText(g.rear)}</td>` : ''}</tr>${
+    f.rate ? RATE.map(([n, k]) => row(n, x => x.rate ? x.rate[k] : null, '/10')).join('') : ''}</tbody></table>`;
+}
+$('#specBtn').onclick = () => {
+  $('#specVs').innerHTML = `<option value="">${esc(t('Không so sánh'))}</option>` + MODELS.filter(m => m.model !== cur.model).map(m => `<option value="${esc(m.model)}">${esc(m.label)}</option>`).sort().join('');
+  $('#specVs').value = specVs && specVs.model !== cur.model ? specVs.model : ''; $('#specModal').showModal(); renderSpec();
+};
+$('#specVs').onchange = async e => {
+  const m = e.target.value; specVs = null; if (!m) return renderSpec();
+  const r = await get('/api/facts?m=' + encodeURIComponent(m)).catch(() => null);
+  if ($('#specVs').value === m){ specVs = {model: m, facts: r && r.facts}; renderSpec(); }
+};
+
 function factsHtml(){
   const v = curCatalog.vehicle || {}, kits = curCatalog.kits || [];
   return `<dl class="facts" style="padding:14px;margin:0"><dt>${t('Tên trong game')}</dt><dd><code>${esc(cur.model)}</code></dd><dt>${t('Mã hash')}</dt><dd><code>${esc(v.joaat || '—')}</code></dd><dt>${t('Nguồn')}</dt><dd>${esc(v.archive || '—')}</dd><dt>${t('Số phụ tùng')}</dt><dd>${v.parts ? num(v.parts) : '—'}</dd><dt>${t('Bộ kit')}</dt><dd>${kits.map(k => esc(k.name)).join(', ') || '—'}</dd><dt>${t('Bản có sẵn')}</dt><dd>${v.presets || 0}</dd></dl>`;
@@ -754,16 +917,16 @@ function renderCounts(){
 }
 const snapshot = () => ({base, pick: {...pick}, fit: {...fit}, swap: {...swap}, plate: $('#plate').value, s: lastSummary, w: lastWarnings, kept: [...kept]});
 let plateTyped = false;      // one undo step for a plate, not one for each letter
-function remember(){ plateTyped = false; history.push(snapshot()); if (history.length > 60) history.shift(); future = []; }
+function remember(){ slideDrag = plateTyped = false; history.push(snapshot()); if (history.length > 60) history.shift(); future = []; }
 function step(from, to){
   const h = from.pop(); if (!h) return;
   to.push(snapshot());
-  base = h.base; pick = h.pick; fit = h.fit; swap = h.swap; $('#plate').value = h.plate; lastSummary = h.s; lastWarnings = h.w; kept = new Set(h.kept); plateTyped = false; changed(true);
+  base = h.base; pick = h.pick; fit = h.fit; swap = h.swap; $('#plate').value = h.plate; lastSummary = h.s; lastWarnings = h.w; kept = new Set(h.kept); slideDrag = plateTyped = false; changed(true);
 }
 function changed(full){       // the build is no longer the one the shown code was made from
   setCode('', '');
-  renderNotes(); renderCfgBtn(); renderCounts(); renderRail(); if (full){ renderParts(true); renderRandInfo(); renderMerge(true); }
-  syncPaint(); syncViewer3D(true); suggest();
+  renderNotes(); renderCfgBtn(); renderSpec(); renderCounts(); renderRail(); if (full){ renderParts(true); renderRandInfo(); renderMerge(true); }
+  syncPaint(); syncViewer3D(true); suggest(); loadFits();
 }
 // the picked body paint in the 3D view (an approximation: one colour, four surfaces)
 function syncPaint(){
@@ -802,7 +965,12 @@ function setPart(it, w){
   }
   changed(false);
 }
+$('#partList').addEventListener('pointerdown', e => { if (e.target.closest('[data-slide]')) slideDrag = false; });      // a drag of its own, also after one that ended where it began
+$('#partList').addEventListener('input', slideInput);
+$('#partList').addEventListener('change', slideDone);
 $('#partList').onclick = e => {
+  if (e.target.closest('[data-armour]')) return setArmour();
+  const kt = e.target.closest('[data-kit]'); if (kt) return setKit(KITS[+kt.dataset.kit]);
   if (e.target.closest('[data-bumperdb]')) return openBumperDb();
   const el = e.target.closest('.part'); if (!el) return;
   const it = tabItems().find(x => x.key === el.dataset.key), o = e.target.closest('[data-w]');
@@ -893,11 +1061,20 @@ function renderNotes(){
     /GTA\+/.test(n) ? t('Xe này có thêm bản GTA+. Ở đây chỉ dùng bản thường.') :
     /aircraft or boat/.test(n) ? t('Máy bay, tàu: chưa thấy save nào để loại này trong garage. Nhớ sao lưu save.') : t('Xe này có lưu ý riêng: {x}', {x: n});
   if (base && base.unknown) $('#carNotes').append(Object.assign(document.createElement('div'), {className: 'mute', textContent: t('Có {n} món tool không gọi được tên. Chúng vẫn được giữ nguyên khi sửa món khác.', {n: base.unknown})}));
+  const tools = (row, slot) => row.append(Object.assign(document.createElement('button'), {type: 'button', className: 'btn small', textContent: t('Tìm món vừa hơn'), onclick: () => findFit(slot)}), ' ',
+    Object.assign(document.createElement('button'), {type: 'button', className: 'btn small', textContent: t('Bỏ món này'), onclick: () => setSwap(slot, swap[slot])}));
+  for (const [slot, x] of Object.entries(swap)){
+    const f = fitOf(x); if (!f || !f[1] && f[0] <= 10) continue;
+    const row = document.createElement('div'); row.className = 'stray';
+    row.textContent = t('{x} mượn từ {c}: {n}.', {x: x.name, c: carName(x.from), n: cmText(...f)}) + ' ';
+    tools(row, slot); $('#carNotes').append(row);
+  }
   for (const x of strays){
     const slot = x.from && Object.keys(swap).find(k => swap[k].w === x.word);
+    if (slot && fitOf(swap[slot]) && (fitOf(swap[slot])[1] || fitOf(swap[slot])[0] > 10)) continue;       // said above
     const row = document.createElement('div'); row.className = 'stray';
     row.textContent = slot ? t('{x} mượn từ {c} nằm văng ra ngoài xe. Vào game nhiều khả năng cũng vậy.', {x: swap[slot].name, c: carName(x.from)}) + ' ' : t('Hình 3D {x} nằm văng ra ngoài xe.', {x: x.asset});
-    if (slot) row.append(Object.assign(document.createElement('button'), {type: 'button', className: 'btn small', textContent: t('Bỏ món này'), onclick: () => setSwap(slot, swap[slot])}));
+    if (slot) tools(row, slot);
     $('#carNotes').append(row);
   }
 }
@@ -925,7 +1102,7 @@ async function openModel(name, preset, police){
   if (!extra.length) $('#rMode').value = 'safe';
   $('#doRand').disabled = !canMake(cur);
   renderNotes(); fillBatchTargets(); renderStyles(); renderRandInfo(); renderRail(); renderParts(); renderCounts(); loadLenders(); suggest();
-  loadConfigs();
+  loadConfigs(); loadSpec();
   if (preset && preset.code) setCode(preset.code, 'ok'); else setCode('', '');
   tried = false;
   if (window.CarViewer3D) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());
@@ -1015,7 +1192,7 @@ $('#exBox').ontoggle = () => $('#exBox').open && examples({});
 $('#exAdd').onclick = () => $('#exText').value.trim() ? examples({add: $('#exText').value, style: $('#exStyle').value, kind: $('#exKind').value}) : say('#exMsg', 'Dán mã xe vào ô trước đã.');
 $('#exList').onclick = e => e.target.dataset.forget && examples({remove: e.target.dataset.forget});
 /* ---------- ready-made configurations of the car, from Save Garage ---------- */
-const CFG_KIND = {police: 'Xe cảnh sát, cứu hộ của game', department: 'Thêm tem của đơn vị khác', community: 'Xe cảnh sát cộng đồng làm', standout: 'Xe đặc biệt', game: 'Xe đặc biệt', data: 'Xe đặc biệt', look: 'Cấu hình của game', mission: 'Xe trong nhiệm vụ', called: 'Xe đặc biệt, chỉ gọi tới'};
+const CFG_KIND = {police: 'Xe cảnh sát, cứu hộ của game', department: 'Thêm tem của đơn vị khác', community: 'Xe cảnh sát cộng đồng làm', standout: 'Xe đặc biệt', game: 'Xe đặc biệt', data: 'Xe đặc biệt', look: 'Cấu hình của game', factory: 'Bản nhà máy của game', mission: 'Xe trong nhiệm vụ', called: 'Xe đặc biệt, chỉ gọi tới'};
 async function loadConfigs(){
   const m = cur.model; configs = []; renderCfgBtn();
   const r = canMake(cur) ? await get('/api/configs?m=' + encodeURIComponent(m)).catch(() => []) : [];
@@ -1038,10 +1215,12 @@ function renderCfgBtn(){
   b.textContent = base && base.label ? t('Cấu hình: {x}', {x: base.label}) : t('Chọn cấu hình ({n})', {n: configs.length});
   if ($('#cfgModal').open) renderConfigs();
 }
+const LOOK = ['rims', 'livery', 'bumper_f', 'bumper_r', 'spoiler', 'bonnet', 'splitter', 'skirts', 'roof', 'exhaust', '85be39be'];
+const buildText = c => allItems().map(it => [it, (it.extra ? c.fit : c.set)[it.id]]).filter(x => x[1]).sort((a, b) => ((LOOK.indexOf(a[0].id) + 99) % 99) - ((LOOK.indexOf(b[0].id) + 99) % 99)).slice(0, 3).map(([it]) => title(it)).join(', ') + (c.n > 3 ? '…' : '');
 function renderConfigs(){
   const own = cur.pic && !cur.page ? cur.pic : '';
   const card = (i, name, sub, pic, on) => `<button type="button" class="cfg ${on ? 'on' : ''}" data-cfg="${i}">${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : ''}<span><b>${esc(name)}</b><small>${esc(sub)}</small></span></button>`;
-  const sub = c => t(CFG_KIND[c.kind] || 'Cấu hình của game') + (c.spec ? '. ' + t('Loại này không đổ xăng và không độ được trong game.') : '');
+  const sub = c => t(CFG_KIND[c.kind] || 'Cấu hình của game') + (c.n ? ' · ' + t('đổi {n} món', {n: c.n}) + ': ' + buildText(c) : '') + (c.spec ? '. ' + t('Loại này không đổ xăng và không độ được trong game.') : '');
   $('#cfgList').innerHTML = (cur.buildable ? card(-1, t('Bản thường'), cur.label, own, !base || !base.label) : '') + configs.map((c, i) => card(i, c.name, sub(c), c.pic, base && base.key === c.key)).join('');
 }
 $('#cfgBtn').onclick = () => { renderConfigs(); $('#cfgModal').showModal(); };
@@ -1169,7 +1348,7 @@ function renderMerge(keepScroll){
   } else if (!lenderParts) box.innerHTML = `<p class="mute">${t('Đang tải...')}</p>`;
   else box.innerHTML = `<div class="opts tall">${allItems().filter(it => !it.extra && lenderParts[it.id]).map(it => {
       const l = favFirst(lenderParts[it.id]).filter(o => !q || plain(o.name + ' ' + title(it)).includes(q));
-      return l.length ? `<h4>${esc(title(it))}</h4>${l.map(o => lentRow(o, it.id, o.near ? '' : o.off ? offText(o).slice(3) : t(o.sure ? 'dễ lệch' : 'có thể không hiện'))).join('')}` : '';
+      return l.length ? `<h4>${esc(title(it))}</h4>${l.map(o => lentRow(o, it.id, o.cm != null ? cmText(o.cm, o.hid) : o.near ? '' : o.off ? offText(o).slice(3) : t(o.sure ? 'dễ lệch' : 'có thể không hiện'))).join('')}` : '';
     }).join('') || `<p class="mute">${t('Không có món nào khớp.')}</p>`}</div>`;
   box.scrollTop = keepScroll ? y : 0;
 }
@@ -1406,7 +1585,7 @@ const fixed = [];       // every text written in the page itself, with its Vietn
 function applyLang(){
   document.documentElement.lang = window.I18N.lang === 'zh' ? 'zh-CN' : window.I18N.lang;
   for (const [n, a, full, s] of fixed) if (a === 'data') n.data = full.replace(s, () => t(s)); else n.setAttribute(a, t(s));
-  fillSelects(); fillBatchTargets(); renderList(); renderStyles(); renderSaved(); renderRail(); renderParts(true); renderCounts(); renderNotes(); renderRandInfo(); renderBatch(); renderCodes(); renderMerge(); hidePeek(); if (cur) renderCfgBtn(); suggest();
+  fillSelects(); fillBatchTargets(); renderSpec(); renderList(); renderStyles(); renderSaved(); renderRail(); renderParts(true); renderCounts(); renderNotes(); renderRandInfo(); renderBatch(); renderCodes(); renderMerge(); hidePeek(); if (cur) renderCfgBtn(); suggest();
   for (const [id, [k, v]] of said) say(id, k, v);
   if ($('#importModal').open) renderSources();
   if (!lastCode && $('#go').textContent) $('#go').textContent = t('Tạo mã');

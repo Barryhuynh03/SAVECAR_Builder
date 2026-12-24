@@ -18,6 +18,7 @@ import json
 import re
 import struct
 
+import fits
 import kinds
 import style_rules as rules
 
@@ -323,6 +324,9 @@ class Lender:
                 d = None if near or not unsure else self.off(model, slot, w, m)
                 if d and max(d) >= 0.2:
                     o['off'] = round(min(max(d), 9), 1)
+                got = fits.of(model, w, m) if unsure else None
+                if got:
+                    o['cm'], o['hid'] = got
                 out.append(o)
         out.sort(key=lambda o: (not o['near'], not o['sure'], -o['like'], o['name']))
         return out

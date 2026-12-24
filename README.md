@@ -21,6 +21,34 @@ SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/sav
 
 All seven builds are the tool's own, made with one press each.
 
+## New: stance, fit, factory builds and armour
+
+### Set the stance by dragging
+
+<p align="center"><img src="docs/images/stance.gif" alt="A '90 Elegy going down as the ride height, camber and wheel spacing sliders are dragged, then two quick stances" width="100%"></p>
+
+Ride height, wheel spacing, camber and tyre width, for the whole car or front and rear apart. The game has its own even steps for all four, so what you drag is what the code carries. In a hurry? Six **quick stances**, from off-road lift to lowest, take one press.
+
+### Find a borrowed part that fits
+
+<p align="center"><img src="docs/images/fit.gif" alt="A diffuser 24 cm off a Sultan is swapped for one that is 4 cm off" width="100%"></p>
+
+The game hangs a part on a fixed point of the car, and a code can't move it. So we measured **4,062 parts on 157 cars**. A borrowed part shows how many centimetres it is off, and **Find a better fit** lists the ones that sit right. It works without any 3D files. Parts players have already fitted to that car are marked.
+
+### Start from the game's own builds
+
+<p align="center"><img src="docs/images/factory.gif" alt="A Sultan going through three factory builds of the game" width="100%"></p>
+
+**1,687 factory builds for 213 cars**, the ones the game itself puts on the road. Pick one under **Choose a configuration** and tune on from there.
+
+### Bulletproof in one press, and real car specs
+
+<p align="center"><img src="docs/images/bulletproof.gif" alt="A Banshee gets the full bulletproof set and a code, then its specs are compared with those of a '90 Elegy" width="100%"></p>
+
+**Fit the full set** adds the game's own armour: glass and body that stop bullets, and tyres that roll on when flat. Players have tried it on an Xbox. Explosions still wreck the car, and changing wheels in the game removes the tyre part.
+
+**Car specs** shows top speed, power, weight, gears, drivetrain and the game's ratings, and compares two cars side by side.
+
 ## Why use it
 
 Save Garage already has a very good car studio, and its randomizer rolls random parts. SAVECAR_builder does a different job: **it plans the whole car around a style.**
@@ -32,6 +60,7 @@ Save Garage already has a very good car studio, and its randomizer rolls random 
 | **Real wide bodies** | Cars that have a wide body wear it. A few others can borrow one that lines up with their wheels |
 | **Parts that sit right** | It measures where a borrowed part lands and skips the ones that would float beside the car |
 | **Click the car** | Click any part in 3D to see its name, hide it or change it |
+| **Every part's hash** | Point at a part to see its picture and its hash. A click copies it |
 | **A Police tab** | Livery, light set, light bar, siren, scanner and Police spec in one place |
 | **Your taste** | Paste codes of cars you like and random builds lean towards them |
 
@@ -138,6 +167,13 @@ If a feature from here goes into Save Garage or another project, please also lis
 
 - [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM: the engine and the 3D viewer. Support its author at https://savegarage.dev/support
 - [zemabinks/save-garage](https://github.com/zemabinks/save-garage), an unofficial version: extra part tables and viewer fixes
+- [Vice Versa](https://github.com/RH-J3/vice-versa-app) by RH-J3: the car specs and factory builds came by way of it
+- [LeonidaPedia](https://leonidapedia.wiki): car specs
+- Florinida and [Kerosene](https://github.com/ACDevkit/Kerosene): factory builds
+- [DriveBay](https://github.com/ImWeeabooTrash/DriveBay) by ImWeeabooTrash: which wheels each car drives
+- [Garage Studio](https://github.com/sketchy-mike/Garage-Studio) by sketchy-mike, from Predatuh: the six quick stances
+- [Astra XO](https://github.com/jazzbuzz/astraxo-gta6-save-editor) by JazzBuzz: parts players have fitted
+- LeeXDA21 and RH-J3, in Save Garage [#397](https://github.com/NotHGM/save-garage/pull/397) and [#395](https://github.com/NotHGM/save-garage/pull/395): the bulletproof parts and what they do
 - [GTA VI Explorer](https://six.mics.dev) by Mic Scripts: pictures of 24 vehicles, shown from that site
 - [GTA Wiki](https://gta.wiki): photos of police cars, shown from that site
 - Every player who shared a car
