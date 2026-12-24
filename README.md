@@ -106,7 +106,7 @@ Then pick a car, open **Styles**, press **Tune this car** and **Make code**, and
 
 ### See cars in 3D
 
-No 3D models come with this project, and builds and codes work without them. If you have an `mm-hq` set, open **3D files** and add its folder or `.zip`. A set you already use in Save Garage is found by itself. The [guide](docs/guide.md#3d-files) has the details.
+No 3D models come with this project, and builds and codes work without them. If you have `mm-hq.zip`, open **3D files** and choose it, without unzipping it. A set you already use in Save Garage is found by itself. The [install guide](docs/install.md#optional-see-your-cars-in-3d) shows how, and the [full guide](docs/guide.md#3d-files) has the details.
 
 ### Help with 3D, without sending models
 

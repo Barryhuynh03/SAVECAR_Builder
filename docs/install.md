@@ -79,7 +79,7 @@ The two names look almost the same, and you need **both**:
 
 <p align="center"><img src="images/install/5-first-car.gif" alt="Animation: start the tool, pick a car and a style, tune it, make the code and copy it" width="85%"></p>
 
-The tool works without 3D files, so **No 3D file for this car** is not an error.
+The tool works without 3D files, so **No 3D file for this car** is not an error. Want to see the cars? See [the 3D part](#optional-see-your-cars-in-3d) below.
 
 ## Step 6: Put the car in your save
 
@@ -99,6 +99,34 @@ No free spot? Make room in a garage first, or pick a car you don't need any more
 
 **Next time**, open the `app` folder and double-click `SAVECAR_builder`. For a shortcut, right-click that file and choose **Send to > Desktop (create shortcut)**. On Windows 11, choose **Show more options** first.
 
+## Optional: See your cars in 3D
+
+The tool works without this. With 3D files you see the car, the parts you pick and the paint.
+
+SAVECAR_builder reads the same high-quality set as Save Garage's **Import 3D models**. It is one file, named **`mm-hq.zip`**. The set is not part of this project, and we don't host it or link to it. If you have questions about it, ask in **Save Garage's Discord** (the **Join Discord** button at the top of Save Garage). Only use files you are allowed to use.
+
+**If you have `mm-hq.zip`:**
+
+1. Put it in a folder where it can stay. **Don't unzip it.**
+2. Start SAVECAR_builder and click **3D files** at the top right.
+3. Click **Choose a .zip**, pick `mm-hq.zip` and click **Open**. A big file can take a moment.
+4. When it says **Added.**, click **Close**.
+5. Pick a car. Cars with a 3D file have a small **3D** mark in the list, and **Has 3D** shows only those.
+
+<p align="center"><img src="images/install/7-add-3d-files.gif" alt="Animation: click 3D files, choose mm-hq.zip, then pick a car and see it in 3D" width="85%"></p>
+
+**Don't move or delete the file afterwards.** The tool reads it from that place each time.
+
+**Already unzipped it?** Click **Choose a folder** and pick the `mm-hq` folder. **Already imported it into Save Garage?** You don't have to do anything: the tool finds it by itself.
+
+**Don't have the file?** Save Garage can keep the cars you look at:
+
+1. Close Save Garage. In SAVECAR_builder, open **3D files** and click **Keep 3D models**. If the button isn't there, it is on already or Save Garage hasn't been started yet.
+2. Start Save Garage, open a car in 3D and wait until it has loaded.
+3. Back in SAVECAR_builder, open **3D files** and click **Rescan Save Garage**.
+
+You do this once for each car.
+
 ## Something went wrong?
 
 | What you see | What to do |
@@ -109,6 +137,7 @@ No free spot? Make room in a garage first, or pick a car you don't need any more
 | Windows warns about `SAVECAR_builder` | Windows does this with files from the internet. If you downloaded it from this page, choose **Run**, or **More info > Run anyway** |
 | The browser doesn't open | Look in the black window for an address that starts with `http://127.0.0.1` and open it in your browser |
 | Save Garage can't read the code | Copy it again with the **Copy code** button. **Copy studio code** is a different kind and doesn't work in this box |
+| Cars no longer show in 3D | `mm-hq.zip` was moved, renamed or deleted. Open **3D files** and choose it again |
 | The page stopped working | The black window was closed. Double-click `SAVECAR_builder` again |
 | The tool is gone after you moved or uninstalled Save Garage | Do steps 3 and 4 again. Your saved builds are kept |
 
