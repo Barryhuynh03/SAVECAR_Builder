@@ -114,7 +114,8 @@ class TestStyleRules(unittest.TestCase):
         for style in ('street', 'drift', 'track', 'drag', 'rally', 'luxury', 'retro', 'lowrider', 'police'):
             for car, seed, p, _ in every(style):
                 for k in ('front bumper finish', 'rear bumper finish', 'hood finish', 'mirror finish', 'bonnet respray'):
-                    self.assertNotRegex(p.get(k, '').lower(), 'copper|gold|steel|brass|anodized', (style, car, k))
+                    # mirrors may be the one place outside that shows the accent (colours.show): coloured, never gold
+                    self.assertNotRegex(p.get(k, '').lower(), 'copper|gold|steel|brass' + ('|anodized' if k != 'mirror finish' else ''), (style, car, k))
 
     def test_never_downgrades_a_stage(self):
         stage = lambda n: int((re.search(r'(?:stage|level) (\d)', n.lower()) or [0, 0])[1])

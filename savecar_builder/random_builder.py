@@ -1187,7 +1187,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
     painted = {}
     if coloured:
         slots, extra = ([dict(x, options=[o for o in x['options'] if not colours.wrap(o['name'])]) if x['label'].lower() == 'livery' else x for x in l] for l in (slots, extra))
-        look = colours.scheme(colour_dice, shade, theme, style, taste.pairs())
+        look = colours.scheme(colour_dice, shade, theme, style, taste.pairs(), asked, 'gold' if (style, kind) == ('donk', 'gold') else '')
         theme_cfg = colours.tune(theme_cfg, look)
         if is_deep and paint.COLOUR not in keep:
             painted = paint.choose(random.Random('paint/%s' % seed), style, theme_cfg, known, {}, tint)[0]
@@ -1768,6 +1768,12 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         colours.panels(slots, extra, pick, fit, look, style, set(keep))
         palette.unify(slots, extra, pick, fit, style, colour_dice, have)          # what was changed takes the kinds the car has
         if is_deep:
+            colours.glow(extra, fit, look, style, set(keep))
+        colours.echo(slots, extra, pick, fit, look, set(keep))
+        colours.show(colour_dice, slots, extra, pick, fit, look, style, set(keep))
+        gold = {colours.CALIPER: pick[colours.CALIPER]} if look['accent'] == 'gold' and colours.CALIPER in pick else {}
+        palette.unify(slots, extra, pick, fit, style, colour_dice, {**gold, **(have or {})})          # the calipers come in one gold: the rest takes it
+        if is_deep:
             colours.seats(extra, fit, look, set(keep))
     fit.update({k: w for k, w in painted.items() if k not in keep})
     _give_way(every, pick, fit, swap, set(keep), have or {})
@@ -1792,6 +1798,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         'theme': theme,
         'suits': not coloured or shade in colours.THEME.get(theme, ()),       # whether the body has a colour of the theme
         'colour': paint.name(tint) if painted else '',
+        'harmony': {k: look[k] for k in ('rule', 'body', 'accent', 'rims')} if coloured else None,
         'mode': mode,
         'seed': seed,
         'summary': ' · '.join(notes),

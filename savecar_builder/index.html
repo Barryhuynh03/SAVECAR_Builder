@@ -1123,7 +1123,11 @@ const THEME_VI = {carbon_red:'Đỏ và carbon', stealth_black:'Đen toàn bộ'
 const themeName = id => t(THEME_VI[id] || (PRESETS.themes.find(x => x.id === id) || {label: id}).label);
 const styleName = id => { const s = PRESETS.styles.find(s => s.id === id); return s ? short(s) : id; };
 const WARN = {odd:'Phong cách này hiếm thấy trên loại xe này ngoài đời, nên có thể trông lạ.', crash:'Xe này từng làm crash game khi gọi giao xe. Nhớ sao lưu save.', swap:'Có dùng món nâng cao. Nên thử một xe trước trên máy chơi.', lent:'Có món mượn từ xe khác. Save Garage chưa thử loại này trên PS5: thử một xe và sao lưu save.'};
-const summary = r => [r.mix_style && r.mix_style !== 'none' ? styleName(r.style) + ' + ' + styleName(r.mix_style) : styleName(r.style) + (r.kind ? ' ' + kindName(r.style, r.kind) : ''), ...(r.look ? [r.look] : r.suits === false ? [] : [themeName(r.theme)]), ...(r.colour && !r.look ? [r.colour] : []), ...(r.like ? [t('theo mẫu {x}', {x: carName(r.like.model)})] : []),
+// how the colours of a build go together (colours.py): the kind of harmony, then the two colours
+const RULES = {mono:'Một tông', near:'Tông liền kề', contrast:'Tương phản', triad:'Bộ ba màu', metal:'Điểm ánh kim', pop:'Nền trung tính, điểm nhấn', neutral:'Trung tính', plain:'Một màu, nền trung tính'};
+const FAMILY = {black:'Đen', grey:'Xám', white:'Trắng', red:'Đỏ', orange:'Cam', yellow:'Vàng', green:'Xanh lá', blue:'Xanh dương', purple:'Tím', pink:'Hồng', brown:'Nâu', gold:'Vàng kim'};
+const harmony = h => t(RULES[h.rule]) + ': ' + [...new Set([h.body, ...(h.accent ? [h.accent] : h.rims === 'brown' ? ['gold'] : [])])].map(c => t(FAMILY[c])).join(' + ');
+const summary = r => [r.mix_style && r.mix_style !== 'none' ? styleName(r.style) + ' + ' + styleName(r.mix_style) : styleName(r.style) + (r.kind ? ' ' + kindName(r.style, r.kind) : ''), ...(r.look ? [r.look] : r.harmony ? [harmony(r.harmony)] : r.suits === false ? [] : [themeName(r.theme)]), ...(r.colour && !r.look ? [r.colour] : []), ...(r.like ? [t('theo mẫu {x}', {x: carName(r.like.model)})] : []),
   t('{n} món đã đổi', {n: Object.keys(r.set).length + Object.keys(r.fit).length + Object.keys(r.swap || {}).length}), 'seed ' + r.seed].join(' · ');
 const short = s => s.label.split(/[\/(]/)[0].trim();
 function renderStyles(){

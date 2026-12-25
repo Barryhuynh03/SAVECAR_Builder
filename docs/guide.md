@@ -27,7 +27,7 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 ### Random builds by style
 - Street, drift, track, drag, off-road, rally, VIP, lowrider, donk, retro, show car, murdered out, police and rat rod.
 - Each style has its own rules for rims, tyres, ride height, camber, body kit, materials and colours, and knows which kinds of car it suits.
-- One colour scheme per car: the paint is chosen first, then rims, calipers, stitching, cloth and dress-up parts follow it. What goes with what was counted on the game's own cars.
+- One colour scheme per car, by the usual rules of colour harmony: the paint first, then black, grey, metal and carbon, then one accent that goes with the paint (the same hue, a neighbour, the opposite on the colour wheel, a third of the wheel away, or gold and bronze). The accent stays small: calipers, stitching and one place outside. The line under the button says which harmony it is.
 - One set of materials per car, so one build does not mix five kinds of carbon.
 - Three or four **kinds** within a style, such as OEM Plus, JDM, Euro and Street Racer. Each press gives another kind, and a batch goes through all of them.
 - **Example cars**: paste the SGV code of a car you like and random builds of that style follow its stance, wheels and parts. Only names and numbers are kept, never the code or the plate. It can be turned off.
@@ -117,7 +117,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `stock.py` | The stock build of each car |
 | `policeparts.py`, `policepics.py` | The Police tab and its links to photos |
 | `kept.py` | Reads the 3D models Save Garage kept on this PC |
-| `colours.py` | One colour scheme per car: everything follows the paint |
+| `colours.py` | One colour scheme per car: the paint, neutrals and one accent that goes with it |
 | `palette.py` | One set of materials per car |
 | `borrow.py`, `floats.json` | Which parts of other cars fit |
 | `assets3d.py` | Finds and reads 3D files in folders and zips |
@@ -139,6 +139,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **25 December 2026**: colours in balance, not one colour. A random build now gets an accent by the rules of colour harmony (contrast, neighbouring hues, triad, metal), shown on the calipers, the stitching and one place outside. Showcars and donks dare more, luxury and retro cars less. Fixed: sills, grilles and handles could take the car's third paint coat, such as a red sill on a white car; the light under a car now goes with its colour. The same seed gives other colours than before.
 - **24 December 2026, evening**: colours of random builds. The paint comes first and the rest follows it, so a build no longer mixes colours that have nothing to do with each other. Doors, wings, boot and bumpers keep the paint, sports seats match the cabin, and a theme you pick is kept to. A seed gives another car than before.
 - **24 December 2026**: stance sliders and quick stances, measured fit of borrowed parts, factory builds, bulletproof set, car specs and part hashes. Codes no longer lose parts, 3D no longer fills the memory, and a damaged file no longer wipes the learned cars. The random builds were corrected too, so a seed gives another car than before.
 - **0.0.1**: first version under this name. It grew out of Car Builder 0.3.1. New since then: the Police tab, studio codes, wide bodies, what the tool learned from players, better paint and materials, and fewer needless parts.

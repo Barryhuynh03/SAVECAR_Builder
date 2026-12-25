@@ -123,6 +123,26 @@ Có sẵn trong tool|Comes with the tool|Incluido en la herramienta|工具自带
 Đã học {n} xe.|Learned {n} cars.|Autos aprendidos: {n}.|已学习 {n} 辆车。|Carros aprendidos: {n}.|Voitures apprises : {n}.
 Dán mã xe vào ô trước đã.|Paste a car code first.|Primero pega un código de auto.|请先粘贴车辆代码。|Cole um código de carro primeiro.|Colle d'abord un code de voiture.
 theo mẫu {x}|after {x}|según {x}|参考 {x}|a partir de {x}|d'après {x}
+Một tông|One hue|Un solo tono|同色系|Um só tom|Une seule teinte
+Tông liền kề|Neighbouring hues|Tonos vecinos|邻近色|Tons vizinhos|Teintes voisines
+Tương phản|Contrast|Contraste|对比色|Contraste|Contraste
+Bộ ba màu|Triad|Tríada|三角配色|Tríade|Triade
+Điểm ánh kim|Metal accent|Acento metálico|金属点缀|Detalhe metálico|Touche métallique
+Nền trung tính, điểm nhấn|Neutral with an accent|Neutro con un acento|中性底色加点缀|Neutro com um destaque|Neutre avec une touche de couleur
+Trung tính|Neutral|Neutro|中性色|Neutro|Neutre
+Một màu, nền trung tính|One colour, the rest neutral|Un color, el resto neutro|单色配中性色|Uma cor, o resto neutro|Une couleur, le reste neutre
+Đen|Black|Negro|黑|Preto|Noir
+Xám|Grey|Gris|灰|Cinza|Gris
+Trắng|White|Blanco|白|Branco|Blanc
+Đỏ|Red|Rojo|红|Vermelho|Rouge
+Cam|Orange|Naranja|橙|Laranja|Orange
+Vàng|Yellow|Amarillo|黄|Amarelo|Jaune
+Xanh lá|Green|Verde|绿|Verde|Vert
+Xanh dương|Blue|Azul|蓝|Azul|Bleu
+Tím|Purple|Morado|紫|Roxo|Violet
+Hồng|Pink|Rosa|粉|Rosa|Rose
+Nâu|Brown|Marrón|棕|Marrom|Brun
+Vàng kim|Gold|Dorado|金|Dourado|Doré
 Gợi ý món mượn hợp xe|Suggested parts from other cars|Piezas sugeridas de otros autos|推荐的借用部件|Peças sugeridas de outros carros|Pièces d'autres voitures suggérées
 Chọn một phong cách để xem gợi ý.|Pick a style to see suggestions.|Elige un estilo para ver sugerencias.|选择风格以查看推荐。|Escolha um estilo para ver sugestões.|Choisis un style pour voir des suggestions.
 Theo phong cách {x}. Trỏ chuột để xem 3D, bấm để gắn, bấm lại để bỏ.|For {x}. Point to see it in 3D, click to fit, click again to remove.|Para {x}. Apunta para verla en 3D, haz clic para montarla y otra vez para quitarla.|适合{x}。悬停查看 3D，点击安装，再次点击移除。|Para {x}. Aponte para ver em 3D, clique para montar e de novo para tirar.|Pour {x}. Survole pour voir en 3D, clique pour monter, reclique pour retirer.
