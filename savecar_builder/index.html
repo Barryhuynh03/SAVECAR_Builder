@@ -663,7 +663,10 @@ const lentText = x => `${x.name} · ${t('mượn từ {x}', {x: carName(x.from)}
 const stockText = it => it.data.none ? t('Không gắn · {n} lựa chọn', {n: it.data.options.length}) : t('Zin · {n} lựa chọn', {n: it.data.options.length});
 const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.zin || []).includes(w);
 const optName = (it, w) => { const s = !it.extra && swap[it.id]; if (s && s.w === w) return lentText(s); const o = it.data.options.find(o => o.w === w); return o ? nameOf(o) : w; };
-const nameOf = o => o.name.replace(/Mẫu(?= #?\d)/g, t('Mẫu'));
+const COAT = {P:'màu thân xe', S:'màu sơn thứ hai', T:'màu sơn thứ ba'};
+const nameOf = o => o.coat ? o.name.replace(/ \(Mẫu #?\d+\)$/, '') + ' · ' + t(COAT[o.coat]) : o.name.replace(/Mẫu(?= #?\d)/g, t('Mẫu'));
+// a rim no Mod shop sells: the car it comes with, or that no car has it
+const wornTag = o => !o.worn ? '' : o.worn.length ? `<small>${esc(t('zin của {x}', {x: carName(o.worn[0])}))}</small>` : `<small class="risk" title="${esc(t('Mâm có trong file game nhưng chưa thấy xe nào của game gắn. Nhớ sao lưu save trước khi thử.'))}">${esc(t('chưa xe nào gắn'))}</small>`;
 const PAINT_FIRST = ['fdb508cb', 'paint_finish', '96853611'];       // the colour, its finish, the second colour
 const POLICE_FIRST = ['plivery', 'police_lights', 'police_bar', 'police_siren', 'police_spec'];
 const GROUP_VI = {'body.front':'Đầu xe','body.rear':'Đuôi xe','body.sides':'Hai bên','body.roof':'Nóc xe','body.kits':'Bộ kit','body.truckbed':'Thùng xe','body.cargo':'Thùng xe','wear':'Độ cũ và bẩn','lights':'Đèn thêm','windows':'Kính','performance':'Máy','interior':'Đồ trang trí','body.respray':'Sơn từng chi tiết','body.engine':'Màu khoang máy',
@@ -752,7 +755,7 @@ function pickerHtml(it){
   return `<div class="pick">${opts.length > 10 ? `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: opts.length})}" aria-label="${t('Lọc lựa chọn')}" value="${esc(by)}">` : ''}
     ${kinds.length > 1 ? `<div class="kinds" role="group" aria-label="${t(col ? 'Nhóm màu' : 'Loại mâm')}">${[['', 'Tất cả'], ...kinds].map(([k, n]) => `<button type="button" data-kind="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${t(n)} <small>${k ? opts.filter(o => o.kind === k).length : opts.length}</small></button>`).join('')}</div>` : ''}
     <div class="opts"><button data-w="" class="${v ? '' : 'on'}"><span>${t(it.data.none ? 'Không gắn' : 'Giữ zin')}</span></button>${opts.map((o, i) =>
-      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}">${swatch(o.name)}<span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${seenTag(o.w)}${star(o.w)}</button>`).join('')}</div>
+      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}">${swatch(o.name)}<span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${wornTag(o)}${seenTag(o.w)}${star(o.w)}</button>`).join('')}</div>
     ${it.data.lend ? `<button class="btn small" data-lend>${t(swap[it.id] ? 'Tìm món vừa hơn' : 'Mượn từ xe khác')}</button>` : ''}</div>`;
 }
 /* parts of other cars: [{w, name, from, near, sure, off}]. off: metres it lands from its place */

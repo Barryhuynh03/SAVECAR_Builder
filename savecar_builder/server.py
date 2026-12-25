@@ -50,6 +50,7 @@ import armour  # noqa: E402
 import borrow  # noqa: E402
 import carfacts  # noqa: E402
 import fits  # noqa: E402
+import unsold  # noqa: E402
 import sliders  # noqa: E402
 import data  # noqa: E402
 import kept  # noqa: E402
@@ -487,7 +488,15 @@ def more_parts(name):
     for cid, x in (more['models'].get(name) or {}).items():
         label, group, manual = more['cats'][cid]
         out.append((cid, label, group, bool(manual), [(w, more['names'].get(w) or '') for w in x[0].split()], x[1].split() if len(x) > 1 else []))
+    rims = next((s for s in garage._mod_catalogue(garage.J(name)) if s['slot'] == 'rims'), None) if garage.J(name) in garage.MODELS else None
+    if rims and len(rims['options']) > 100:         # a car, not a motorbike or a quad
+        out.append((rims['hash'], rims['label'], 'wheels', True, [(w, unsold.label(w)) for w in unsold.RIMS if w not in rims['options'] and w not in rims['stock']], []))
     return out
+
+
+def rims_worn():
+    """{word of an unsold rim: the cars that the game itself has with it}"""
+    return unsold.worn([m for m in rb.rules.VEHICLES if garage.J(m) in garage.MODELS], lambda m: garage._mod_catalogue(garage.J(m)))
 
 
 def add_more_to_slots(name, slots, gone):
@@ -859,9 +868,16 @@ def model_slots(name, more=True):
         if s['slot'] == 'rims':
             for o in s['options']:
                 o['kind'] = rim_kind(o['w'])
+                if o['w'] in unsold.RIMS:
+                    o['kind'] = unsold.KIND[unsold.RIMS[o['w']][0]]
+                    o['worn'] = rims_worn()[o['w']]
         if s['slot'] == 'plate_front_rear':
             for o in s['options']:
                 o.update(sg_ui.plate(UI_DIR, o['w']))
+    for c in slots + extra:         # which coat of the car a "Painted" goes with: said in place of "(Mẫu 2)"
+        for o in c['options']:
+            if o['w'] in unsold.COATS and o['name'].lower().startswith('painted'):
+                o['coat'] = unsold.COATS[o['w']]
     standouts = model_standouts(name, slots, extra)
     return {
         'slots': slots,

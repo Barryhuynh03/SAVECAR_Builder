@@ -15,6 +15,12 @@ Màu xe|Car colour|Color del auto|车身颜色|Cor do carro|Couleur de la voitur
 Khớp tên món|Parts of that name|Piezas con ese nombre|名称匹配的部件|Peças com esse nome|Pièces de ce nom
 Có lựa chọn khớp|Parts with a choice of that name|Piezas con una opción así|含匹配选项的部件|Peças com uma opção assim|Pièces avec un choix de ce nom
 {x} (ngoài shop)|{x} (not in the shop)|{x} (fuera del taller)|{x}（商店外）|{x} (fora da loja)|{x} (hors atelier)
+màu thân xe|car's colour|color del auto|车身颜色|cor do carro|couleur de la voiture
+màu sơn thứ hai|second paint colour|segundo color|第二车漆颜色|segunda cor|deuxième couleur
+màu sơn thứ ba|third paint colour|tercer color|第三车漆颜色|terceira cor|troisième couleur
+zin của {x}|comes on the {x}|de serie en {x}|{x} 原厂|de série no {x}|d'origine sur {x}
+chưa xe nào gắn|on no car of the game|en ningún auto del juego|游戏中无车使用|em nenhum carro do jogo|sur aucune voiture du jeu
+Mâm có trong file game nhưng chưa thấy xe nào của game gắn. Nhớ sao lưu save trước khi thử.|These rims are in the game's files, but no car of the game was seen with them. Back up your save before trying.|Estas llantas están en los archivos del juego, pero ningún auto las lleva. Haz una copia antes de probar.|这些轮毂存在于游戏文件中，但未见游戏中的车辆使用。尝试前请先备份存档。|Estas rodas estão nos arquivos do jogo, mas nenhum carro as usa. Faça backup antes de testar.|Ces jantes sont dans les fichiers du jeu, mais aucune voiture ne les porte. Faites une copie avant d'essayer.
 Nhóm màu|Colour groups|Grupos de color|颜色分组|Grupos de cor|Groupes de couleurs
 Nâu, be|Brown, beige|Marrón, beige|棕、米色|Marrom, bege|Brun, beige
 Màu khác|Other colours|Otros colores|其他颜色|Outras cores|Autres couleurs

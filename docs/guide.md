@@ -124,6 +124,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `borrow.py`, `floats.json` | Which parts of other cars fit |
 | `assets3d.py` | Finds and reads 3D files in folders and zips |
 | `fits.py`, `fits.bin` | How far off its place each borrowed part lands |
+| `unsold.py` | Rims that no shop sells; which coat of the car a "Painted" takes |
 | `sliders.py`, `armour.py` | The steps behind the sliders; the bulletproof parts |
 | `carfacts.py`, `carfacts.json` | Car specs, factory builds, quick stances, parts players have fitted |
 | `files.py` | Writes files whole or not at all |
@@ -141,6 +142,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **25 December 2026**: 47 more rims for cars that no Mod shop sells: retro, industrial, truck, police and factory ones. The list says which car of the game comes with a rim, or that none does; random builds leave them alone. A "Painted" part now says which paint of the car it follows: the car's colour, the second or the third.
 - **25 December 2026**: easier to use. Search knows other names of a part and shows the best match first; the car's colour stands first, with swatches and colour groups; a button to try the tool on any car; the message after a copy says where the code goes; notes on a car in plain words. Fixed: a black floor under cars with an underglow, false warnings about a car's own parts, parts with the same name, an empty line in the 3D files window, the main button out of sight in low windows.
 - **25 December 2026**: colours in balance, not one colour. A random build now gets an accent by the rules of colour harmony (contrast, neighbouring hues, triad, metal), shown on the calipers, the stitching and one place outside. Showcars and donks dare more, luxury and retro cars less. Fixed: sills, grilles and handles could take the car's third paint coat, such as a red sill on a white car; the light under a car now goes with its colour. The same seed gives other colours than before.
 - **24 December 2026, evening**: colours of random builds. The paint comes first and the rest follows it, so a build no longer mixes colours that have nothing to do with each other. Doors, wings, boot and bumpers keep the paint, sports seats match the cabin, and a theme you pick is kept to. A seed gives another car than before.
@@ -151,6 +153,7 @@ Run them inside Save Garage's `app` folder:
 
 - **[Save Garage](https://github.com/NotHGM/save-garage)** by NotHGM: the engine and the 3D viewer. If you like it, support its author at https://savegarage.dev/support
 - **[zemabinks/save-garage](https://github.com/zemabinks/save-garage)**, an unofficial version: extra part tables and viewer fixes.
+- **[gta6-hash-database](https://github.com/NotHGM/gta6-hash-database)** by NotHGM (MIT): the game's own names of rims that no shop sells.
 - **[Vice Versa](https://github.com/RH-J3/vice-versa-app)** by RH-J3: the way the car specs and factory builds came here. Specs: **[LeonidaPedia](https://leonidapedia.wiki)**. Factory builds: Florinida and **[Kerosene](https://github.com/ACDevkit/Kerosene)**. Driven wheels: **[DriveBay](https://github.com/ImWeeabooTrash/DriveBay)** by ImWeeabooTrash.
 - **[Garage Studio](https://github.com/sketchy-mike/Garage-Studio)** by sketchy-mike, from Predatuh: the quick stances. **[Astra XO](https://github.com/jazzbuzz/astraxo-gta6-save-editor)** by JazzBuzz: parts players have fitted.
 - **LeeXDA21** and **RH-J3**, in Save Garage #397 and #395: the bulletproof parts.
