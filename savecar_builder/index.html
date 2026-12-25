@@ -251,7 +251,7 @@
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
       <label id="viewBgBox" title="Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất">Nền <select id="viewBg"><option value="light">Đen</option><option value="medium">Gara</option><option value="high">Xưởng</option></select></label>
-      <label title="Mức Cao có bóng đổ và nét hơn, nhưng cần card đồ họa khỏe">Chất lượng <select id="viewQ"><option value="simple">Nhẹ</option><option value="web">Thường</option><option value="hd">Cao</option></select></label>
+      <label id="viewQBox" title="Mức Cao nét hơn, nhưng cần card đồ họa khỏe">Chất lượng <select id="viewQ"><option value="simple">Nhẹ</option><option value="web">Thường</option><option value="hd">Cao</option></select></label>
     </div>
   </div>
 </main>
@@ -493,7 +493,7 @@ function onViewer(ev){
   if (ev.state !== 'spin') lastView = ev;
   if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); }
   if (ev.state === 'spin'){ autoRot = ev.on; $('#btnRot').classList.toggle('on', autoRot); return; }
-  $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops();
+  $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops(); $('#viewQBox').hidden = !window.CarViewer3D.hasQuality();
   if (!cur) return;
   const bad = ev.state === 'missing' || ev.state === 'error';
   $('#stageEmpty').classList.toggle('hidden', !bad);
@@ -1026,6 +1026,9 @@ function syncPaint(){
 // a part of the extra lists that belongs to a Mod shop slot ('livery' for a full livery) and the slot's own take each other's place
 const slotOf = (id, w) => { const o = extra.find(c => c.id === id)?.options.find(o => o.w === w); return o ? o.whole ? 'livery' : o.of || '' : ''; };
 function makeRoom(slot, but){ let n = 0; for (const [id, w] of Object.entries(fit)) if (id !== but && slotOf(id, w) === slot){ delete fit[id]; n++; } return n; }
+// a part for both axles and one for a single axle can't be on a car together (random_builder.py: PAIRS)
+const AXLES = [...Object.values(SLIDE).map(s => [s.ids.all, s.ids.f, s.ids.r]), ['70cc453c', '011a656d', 'f58f0e57']];
+function oneAxle(id){ const l = AXLES.find(l => l.includes(id)), off = l ? (id === l[0] ? l.slice(1) : l.slice(0, 1)).filter(x => fit[x]) : []; for (const x of off){ delete fit[x]; kept.delete(x); } return off.length; }
 function setPart(it, w){
   if (value(it) === w) return;
   remember();
@@ -1035,7 +1038,7 @@ function setPart(it, w){
   if (w && !(it.extra && w === it.data.factory)) bag[it.id] = w; else delete bag[it.id];
   const slot = w && (it.extra ? slotOf(it.id, w) : it.id), before = slot && it.extra && (pick[slot] || swap[slot]);
   if (before){ delete pick[slot]; delete swap[slot]; }
-  if (slot && makeRoom(slot, it.id) + !!before) renderParts(true);
+  if ((slot ? makeRoom(slot, it.id) + !!before : 0) + (w && it.extra ? oneAxle(it.id) : 0)) renderParts(true);
   const lit = !it.extra && it.id === 'livery' && it.data.options.find(o => o.w === w)?.lights;
   if (lit && fit.police_lights && fit.police_lights !== lit){ fit.police_lights = lit; renderParts(true); }       // the department's own flashes
   const el = document.querySelector(`.part[data-key="${it.key}"]`), v = value(it);
@@ -1221,7 +1224,7 @@ const WARN = {odd:'Phong cách này hiếm thấy trên loại xe này ngoài đ
 const RULES = {mono:'Một tông', near:'Tông liền kề', contrast:'Tương phản', triad:'Bộ ba màu', metal:'Điểm ánh kim', pop:'Nền trung tính, điểm nhấn', neutral:'Trung tính', plain:'Một màu, nền trung tính'};
 const FAMILY = {black:'Đen', grey:'Xám', white:'Trắng', red:'Đỏ', orange:'Cam', yellow:'Vàng', green:'Xanh lá', blue:'Xanh dương', purple:'Tím', pink:'Hồng', brown:'Nâu', gold:'Vàng kim'};
 const harmony = h => t(RULES[h.rule]) + ': ' + [...new Set([h.body, ...(h.accent ? [h.accent] : h.rims === 'brown' ? ['gold'] : [])])].map(c => t(FAMILY[c])).join(' + ');
-const summary = r => [r.mix_style && r.mix_style !== 'none' ? styleName(r.style) + ' + ' + styleName(r.mix_style) : styleName(r.style) + (r.kind ? ' ' + kindName(r.style, r.kind) : ''), ...(r.look ? [r.look] : r.harmony ? [harmony(r.harmony)] : r.suits === false ? [] : [themeName(r.theme)]), ...(r.colour && !r.look ? [r.colour] : []), ...(r.like ? [t('theo mẫu {x}', {x: carName(r.like.model)})] : []),
+const summary = r => [r.mix_style && r.mix_style !== 'none' ? styleName(r.style) + ' + ' + styleName(r.mix_style) : styleName(r.style) + (r.kind ? ' ' + kindName(r.style, r.kind) : ''), ...(r.look ? [r.look] : r.harmony ? [harmony(r.harmony)] : r.suits ? [themeName(r.theme)] : []), ...(r.colour && !r.look ? [r.colour] : []), ...(r.like ? [t('theo mẫu {x}', {x: carName(r.like.model)})] : []),
   t('{n} món đã đổi', {n: Object.keys(r.set).length + Object.keys(r.fit).length + Object.keys(r.swap || {}).length}), 'seed ' + r.seed].join(' · ');
 const short = s => s.label.split(/[\/(]/)[0].trim();
 function renderStyles(){
@@ -1367,9 +1370,10 @@ $('#sgt').onclick = async () => {        // the same car for Save Garage's high-
   r && r.ok ? copyText(r.code) : toast(t(r ? r.error : 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'));
 };
 $('#save').onclick = () => { $('#saveNameInput').value = cur.label + ' ' + new Date().toLocaleDateString(window.I18N.lang); $('#saveModal').showModal(); $('#saveNameInput').select(); };
+const SAID = ['style', 'mix_style', 'kind', 'like', 'look', 'theme', 'harmony', 'suits', 'colour', 'seed', 'standout', 'imported'];      // what the line under the build is made of
 $('#saveForm').onsubmit = async e => {
   e.preventDefault();
-  const ok = await store.add({name: $('#saveNameInput').value.trim() || cur.label, model: cur.model, label: cur.label, plate: $('#plate').value, set: {...pick}, fit: {...fit}, swap: {...swap}, base, code: lastCode, summary: sumText(), info: typeof lastSummary === 'object' ? {style: lastSummary.style, mix_style: lastSummary.mix_style, theme: lastSummary.theme, seed: lastSummary.seed, standout: lastSummary.standout, imported: lastSummary.imported, set: lastSummary.set || {}, fit: lastSummary.fit || {}, swap: lastSummary.swap || {}} : null});
+  const ok = await store.add({name: $('#saveNameInput').value.trim() || cur.label, model: cur.model, label: cur.label, plate: $('#plate').value, set: {...pick}, fit: {...fit}, swap: {...swap}, base, code: lastCode, summary: sumText(), info: typeof lastSummary === 'object' ? {...Object.fromEntries(SAID.map(k => [k, lastSummary[k]])), set: lastSummary.set || {}, fit: lastSummary.fit || {}, swap: lastSummary.swap || {}} : null});
   $('#saveModal').close(); toast(ok ? t('Đã lưu') : t('Không lưu được vào máy')); renderSaved();
 };
 function renderSaved(){
@@ -1650,8 +1654,9 @@ function openBumperDb(){ $('#bDbCurOnly').disabled = !cur; $('#bDbCurOnly').chec
 let bumpSeq = 0;
 async function loadBumpers(){
   const seq = ++bumpSeq, m = $('#bDbCurOnly').checked && cur ? cur.model : '';
-  const r = await get(`/api/bumpers?q=${encodeURIComponent($('#bDbSearch').value.trim())}&side=${$('#bDbSide').value}&m=${encodeURIComponent(m)}`);
+  const r = await get(`/api/bumpers?q=${encodeURIComponent($('#bDbSearch').value.trim())}&side=${$('#bDbSide').value}&m=${encodeURIComponent(m)}`).catch(() => null);
   if (seq !== bumpSeq) return;
+  if (!r) return toast(t('Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?'));
   $('#bDbCount').textContent = t('{n} món', {n: r.returned});
   const side = {front: 'Phía trước', rear: 'Phía sau', both: 'Cả hai'};
   $('#bDbList').innerHTML = (r.items || []).map(it => {

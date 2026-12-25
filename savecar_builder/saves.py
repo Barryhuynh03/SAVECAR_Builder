@@ -10,7 +10,6 @@ import re
 import shutil
 import sys
 import threading
-import time
 import uuid
 
 import files

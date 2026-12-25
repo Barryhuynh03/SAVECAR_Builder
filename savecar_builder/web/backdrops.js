@@ -283,7 +283,7 @@ uniform sampler2D uShadow, uMirror; uniform vec2 uShadowSize; uniform float uSha
       this.lampsAs(room, 'floor'); this.mirror(cam, s.x, s.y); this.lampsAs(room, 'eye');
       const g = this.glow ||= new Glow(r); g.out.uniforms.k.value = LIGHT.glow; g.render(this.scene, cam, Math.round(s.x * k), Math.round(s.y * k));
       return { calls: r.info.render.calls, triangles: r.info.render.triangles };
-    } finally { r.info.autoReset = auto; }
+    } finally { r.info.autoReset = auto; r.setRenderTarget(null); }          // the screen again, also after an error
   }
 }
 

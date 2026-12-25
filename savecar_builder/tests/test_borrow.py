@@ -100,6 +100,18 @@ class TestBorrow(unittest.TestCase):
             for c in s.model_slots(m)['extra']:
                 self.assertEqual([o['name'] for o in c['options'] if gone(o['w'])], [], (m, c['label']))
 
+    def test_a_lent_part_save_garage_has_no_owner_of(self):
+        """Some lent parts were read back as parts without a name, so they could not be taken off again."""
+        for m, slot, w in (('rebel', 'towing', '5c87d09d'), ('rhino', 'livery', 'b369d08b')):
+            self.assertIn(w, {o['w'] for o in L.offers(m, slot, True)}, m)
+            code = s.build({'model': m, 'plate': 'A', 'swap': {slot: w}})['code']
+            got = s.read_car(s.vs.decode(code))
+            self.assertEqual(got['swap'].get(slot, {}).get('w'), w, m)
+            self.assertNotIn(w, got['rest'])
+            off = s.build({'model': m, 'plate': 'A', 'base': code, 'set': got['set'], 'fit': got['fit'], 'swap': {}})
+            self.assertTrue(off['ok'], off)
+            self.assertNotIn(w, [x.lower() for x in s.vs.decode(off['code'])['words']])
+
     def test_a_part_without_a_place_is_refused(self):
         w = next(o['w'] for o in L.offers('elegy', 'spoiler')) if L.offers('elegy', 'spoiler') else '00000001'
         b = s.build({'model': 'elegy', 'plate': 'TEST', 'set': {}, 'swap': {'bullbars': w}})

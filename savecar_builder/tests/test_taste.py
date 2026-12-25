@@ -12,7 +12,6 @@ CB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ['SAVECAR_BUILDER_DATA'] = tempfile.mkdtemp()
 sys.path.insert(0, CB)
 import kinds  # noqa: E402
-import random_builder as rb  # noqa: E402
 import server as s  # noqa: E402
 import restraint  # noqa: E402
 import taste  # noqa: E402

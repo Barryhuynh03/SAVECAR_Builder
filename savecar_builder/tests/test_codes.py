@@ -80,6 +80,35 @@ class TestThereAndBack(Base):
                 self.assertEqual(words(self.make(m, base=c)), words(self.make(m)))      # all taken off again
 
 
+class TestLists(Base):
+    def test_no_stock_part_in_the_bags(self):
+        """A bag of extra parts can't say which of its parts is on the stock car: picking that one did nothing."""
+        for m in ('sultan', 'drafter', 'cypher', 'walton', 'jet'):
+            on = zin(m)
+            for c in s.model_slots(m)['extra']:
+                if c['source'] == 'json':
+                    self.assertFalse(on & {o['w'] for o in c['options']}, (m, c['id']))
+
+    def test_random_picks_are_changes(self):
+        for m, seed in (('pmp700', 7), ('thrax', 3), ('stockade', 7), ('gauntlet5', 5), ('biff', 660156)):
+            d = s.model_slots(m)
+            for style in ('luxury', 'rally', 'track'):
+                r = s.random_car(m, {'style': style, 'mode': 'full'}, seed)
+                for x in d['slots']:
+                    self.assertNotIn(r['set'].get(x['slot']), x['zin'], (m, style, x['slot']))
+                for x in d['extra']:
+                    self.assertFalse(x['factory'] and x['id'] not in s.paint.LABEL and r['fit'].get(x['id']) == x['factory'], (m, style, x['label']))
+
+
+class TestWhatIsSaid(Base):
+    def test_a_batch_says_its_colours(self):
+        """Without them the page named the theme, which may have nothing to do with the car's colour."""
+        one = s.random_car('sultan', {'style': 'drift', 'mode': 'full'}, 5)
+        got = s.batch_req({'model': 'sultan', 'count': 1, 'style': 'drift', 'mode': 'full', 'seed': 5})['items'][0]
+        for k in ('harmony', 'colour', 'suits', 'kind', 'like'):
+            self.assertEqual(got.get(k), one[k], k)
+
+
 class TestOnABase(Base):
     def test_lent_part_over_a_picked_one(self):
         b = self.make('elegy', {'spoiler': 'bb6887a7'})
@@ -98,6 +127,18 @@ class TestOnABase(Base):
         both = self.other('elegy', s.RIDE)
         self.assertEqual(words(self.make('elegy', (), {s.RIDE: both}, base=self.make('elegy', (), steps))), words(self.make('elegy', (), {s.RIDE: both})))
         self.assertTrue(cars['slots'])
+
+    def test_stock_rims_of_a_car_known_as_a_police_car_only(self):
+        for m in ('blast', 'granger'):
+            c = next(c for c in s.configurations(m) if c['kind'] == 'police')
+            own = {k: c[k] for k in ('set', 'fit', 'swap')}
+            x = next(x for x in s.model_slots(m)['slots'] if x['slot'] == 'rims')
+            other = next(o['w'] for o in x['options'] if o['w'] not in x['zin'] and not o.get('x'))
+            code = self.make(m, {**own['set'], 'rims': other}, own['fit'], own['swap'], base=c['code'])
+            self.assertIn(other, words(code))
+            back = words(self.make(m, own['set'], own['fit'], own['swap'], base=code))
+            self.assertNotIn(other, back)
+            self.assertEqual(back & set(x['zin']), words(c['code']) & set(x['zin']), m)
 
     def test_one_livery(self):
         for m in ('coquette4', 'gauntlet4', 'tempesta'):

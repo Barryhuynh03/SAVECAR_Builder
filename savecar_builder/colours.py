@@ -291,7 +291,6 @@ COLOURED = re.compile(r'respray|finish|textile colour|stitching|caliper|tint|neo
 NOT_OURS = re.compile(r'livery|sticker|plate|wheel rim \d (colour|paint type)|textile material|lettering', re.I)
 FOLLOWS = re.compile(r'^(body colou?r|painted|apply )|no tint|black tint', re.I)
 METAL = re.compile(r'\b(gold|brass|copper|bronze)\b', re.I)
-PLAIN = re.compile(r'\b(black|carbon|chrome|steel|silver|titanium|alumin\w+|metal|plastic|white|gr[ae]y|smoke|charcoal|anthracite|gunmetal)\b', re.I)
 HUE = re.compile(r'\b(red|orange|yellow|green|blue|purple|violet|pink|magenta|cyan|teal|turquoise|lime|brown|tan|beige)\b', re.I)
 SAME = {'violet': 'purple', 'magenta': 'pink', 'cyan': 'blue', 'teal': 'green', 'turquoise': 'blue', 'lime': 'green', 'tan': 'brown', 'beige': 'brown'}
 

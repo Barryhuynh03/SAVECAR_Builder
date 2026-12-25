@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.2-ff6a3d" alt="Version 0.0.2">
+  <img src="https://img.shields.io/badge/version-0.0.3-ff6a3d" alt="Version 0.0.3">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">

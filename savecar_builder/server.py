@@ -26,7 +26,7 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.2'
+VERSION = '0.0.3'
 WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js', 'backdrops.js')}}
 
 if not os.path.isdir(ENGINE):
@@ -354,6 +354,11 @@ def mended(car):
     return stock.mend(car, lambda w: place(name, w))
 
 
+def police_words(name):
+    """The parts of the game's own police car: what a car without a known stock build starts from. () if there is none."""
+    return next((mended(vs.decode(x[5]))[0]['words'] for x in data.ALL['police'].get(name) or ()), ())
+
+
 def studio_car(code):
     """A studio code as a car like vs.decode's: the stock car with the code's parts on -> (car, its name)."""
     p = studio.read(code)
@@ -361,9 +366,7 @@ def studio_car(code):
     if mh not in garage.MODELS:
         raise ValueError('share_unknown_model')
     name = garage.MODELS[mh]['name']
-    words = list(stock.factory(mh))
-    if not words:       # no stock build: the game's own police car, as the page starts from
-        words = next((mended(vs.decode(x[5]))[0]['words'] for x in data.ALL['police'].get(name) or ()), None)
+    words = list(stock.factory(mh) or police_words(name))
     if not words:
         raise ValueError('share_no_stock')
     gone, put, empty = dropped_on_import(mh), {}, set()
@@ -550,6 +553,10 @@ def model_extra(name, mh, more=True):
     # A suspension kit only stands for a ride height: the height is a part of its own, the same 60 for every car.
     out += stance_lists(name, {c['id'] for c in out} | modhash)
     seen_hashes |= {o['w'] for c in stance_lists(name, ()) for o in c['options']}      # the JSON parts have some of them without a name that says so
+    more_lists = more_parts(name) if more else ()
+    bases = stock.bases(mh) if more else ()
+    base = {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}
+    in_slots = {w for cid, _, _, _, opts, _ in more_lists if cid in modhash for w, _ in opts}      # add_more_to_slots puts these into the slot
 
     # Merge new tunable parts from vehicle-parts.json (not already in Mod Shop or details)
     json_parts = data.ALL['model_parts'].get(name) or {}
@@ -561,7 +568,7 @@ def model_extra(name, mh, more=True):
             if wl in seen_hashes:
                 continue
             seen_hashes.add(wl)
-            if gone(wl) or wl in PRINTED or wl in TRACKERS:
+            if gone(wl) or wl in PRINTED or wl in TRACKERS or wl in in_slots or wl in base:     # base: on the stock car already
                 continue
             o = {'w': wl, 'name': pname}
             if cid == 'json_livery' and whole_livery(wl):
@@ -589,9 +596,7 @@ def model_extra(name, mh, more=True):
         })
 
     by = {c['id']: c for c in out}
-    base = stock.bases(mh) if more else ()
-    base = {'%08x' % (w & 0xffffffff) for w in (base[0][2] if base else ())}
-    for cid, label, group, manual, opts, _ in more_parts(name) if more else ():
+    for cid, label, group, manual, opts, _ in more_lists:
         opts = [{'w': w, 'name': n} for w, n in opts if w not in seen_hashes and not gone(w)]
         if cid in modhash or not opts:
             continue
@@ -944,8 +949,8 @@ def on_base(model, plate, req):
         car.update(plate=plate, words=[w for w in car['words'] if w.lower() not in PRINTED])      # a plate in words would be shown and not the one asked for
         return vs.encode(car), None, None
     mh = garage.J(model)
-    bases = stock.bases(mh)
-    zin = {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}
+    zin = set(stock.factory(mh))
+    worn = zin or {w.lower() for w in police_words(model)}      # a slot's 'zin' is what any build of such a car has: only what this one had goes back on
     words = {w.lower() for w in car['words']}
     lists = model_slots(model)
     slots = {x['slot']: x for x in lists['slots']}
@@ -959,7 +964,7 @@ def on_base(model, plate, req):
             if k not in sets and k not in swaps and w in (slots[k]['stock'] or ()):
                 sets[k] = w
     args, new, fills = ['--base-code', code], {}, gm.slots(mh)
-    stock_in = lambda i, ws=(): sorted({*ws, *(x for x in zin if place(model, x) == i)})
+    stock_in = lambda i, ws=(): sorted({*(worn.intersection(ws) if worn else ws), *(x for x in zin if place(model, x) == i)})
 
     def stock_back(ws):
         for x in sorted(set(ws) - words):
@@ -1155,6 +1160,15 @@ def read_car(car):
                 swap[x['slot']] = {'w': x['word'].lower(), 'name': part_name(x['word'].lower()) or x['word'], 'from': frm}
                 sets.pop(x['slot'], None)
                 done.add(x['word'].lower())
+    left = [w for w in words if w not in done]
+    if left and LENDER.ready():     # lent parts that Save Garage knows no car of
+        for x in data['slots']:
+            for w, n, frm in LENDER.stock().get(x['slot'], ()) if x['slot'] not in swap else ():
+                if '%08x' % w in left:
+                    swap[x['slot']] = {'w': '%08x' % w, 'name': n or '%08x' % w, 'from': frm}
+                    sets.pop(x['slot'], None)
+                    done.add('%08x' % w)
+                    break
     return {'model': name, 'label': garage.MODELS[mh].get('label') or name, 'plate': (car.get('plate') or '').strip(),
             'set': sets, 'fit': fits, 'swap': swap, 'unknown': len([w for w in words if w not in done]), 'rest': [w for w in words if w not in done]}
 
@@ -1292,6 +1306,11 @@ def random_car(name, req, seed):
     )
     if r['style'] == 'police' and r['mix_style'] == 'none':
         r = police_look(name, r, cars)
+    if not r.get('base') and stock.bases(garage.J(name)):       # a part the car has anyway is no pick; the paint is said whole (a second colour would follow the body)
+        on = {x['slot']: x['zin'] for x in cars['slots']}
+        r = dict(r, set={k: w for k, w in r['set'].items() if w not in on.get(k, ())})
+        on = {c['id']: c['factory'] for c in cars['extra'] if c['id'] not in paint.LABEL}
+        r['fit'] = {k: w for k, w in r['fit'].items() if on.get(k) != w}
     if not r.get('base') and not stock.bases(garage.J(name)) and data.ALL['police'].get(name):
         with LOCK:              # Save Garage knows this car only as a police car: that one is what the parts go on
             c = next((c for c in configurations(name) if c['kind'] == 'police'), None)
@@ -1448,6 +1467,7 @@ def batch_req(req):
             'look': cfg.get('look') or '',
             'base': cfg.get('base'),
             'theme': cfg['theme'],
+            **{k: cfg.get(k) for k in ('harmony', 'colour', 'suits')},      # what the page says about its colours
             'mode': cfg['mode'],
             'seed': cfg['seed'],
             'summary': cfg['summary'],

@@ -52,6 +52,13 @@ class TestUnsold(unittest.TestCase):
             words = {x.lower() for x in s.vs.decode(now['code'])['words']}
             self.assertTrue(other in words and w not in words, m)
 
+    def test_in_one_list_only(self):
+        """The bag of extra wheel parts had some of them too: a car could get two sets of rims."""
+        for m in ('spritz', 'bison3800', 'sultan'):
+            d = s.model_slots(m)
+            for c in d['extra']:
+                self.assertFalse(set(G.RIMS) & {o['w'] for o in c['options']}, (m, c['id']))
+
     def test_never_rolled(self):
         for i in range(60):
             r = s.random_car(('sultan', 'futo', 'primo')[i % 3], {'style': ('retro', 'lowrider', 'offroad', 'police')[i % 4], 'mode': 'wild'}, 50 + i)

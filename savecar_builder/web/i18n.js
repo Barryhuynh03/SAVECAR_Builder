@@ -153,7 +153,7 @@ Chất lượng|Quality|Calidad|画质|Qualidade|Qualité
 Nhẹ|Light|Ligera|低|Leve|Légère
 Thường|Normal|Normal|标准|Normal|Normale
 Cao|High|Alta|高|Alta|Haute
-Mức Cao có bóng đổ và nét hơn, nhưng cần card đồ họa khỏe|High has shadows and is sharper, but needs a good graphics card|Alta tiene sombras y más nitidez, pero necesita una buena tarjeta gráfica|高画质带阴影且更清晰，但需要较好的显卡|Alta tem sombras e mais nitidez, mas precisa de uma boa placa de vídeo|Haute a des ombres et plus de netteté, mais demande une bonne carte graphique
+Mức Cao nét hơn, nhưng cần card đồ họa khỏe|High is sharper, but needs a good graphics card|Alta es más nítida, pero necesita una buena tarjeta gráfica|高画质更清晰，但需要较好的显卡|Alta é mais nítida, mas precisa de uma boa placa de vídeo|Haute est plus nette, mais demande une bonne carte graphique
 Card đồ họa không đủ bộ nhớ nên 3D đã giảm chất lượng.|The graphics card ran out of memory, so the 3D quality was lowered.|La tarjeta gráfica se quedó sin memoria y se bajó la calidad 3D.|显存不足，已降低 3D 画质。|A placa de vídeo ficou sem memória e a qualidade 3D foi reduzida.|La carte graphique manque de mémoire : la qualité 3D a été réduite.
 Nền|Background|Fondo|背景|Fundo|Fond
 Gara|Garage|Garaje|车库|Garagem|Garage

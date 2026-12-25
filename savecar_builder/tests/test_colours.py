@@ -3,7 +3,6 @@
 """The colour scheme of random builds (colours.py): what is picked goes with the body. Needs ../engine."""
 import os
 import random
-import re
 import sys
 import unittest
 

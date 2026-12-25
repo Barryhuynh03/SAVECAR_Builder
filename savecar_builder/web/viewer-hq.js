@@ -39,6 +39,7 @@ export class HQView {
     this.paint = null; this.spinning = false;
     this.version = 0; this.running = null; this.ctl = null;
     this.shared = null; this.cars = new Map();
+    this.plain = false;          // no backdrops: this viewer or three.js is one they don't fit
     host.addEventListener('sg-spin', e => { this.spinning = !!e.detail; this.on.spin(this.spinning); });
     host.addEventListener('sg-3d-lost', () => this.lost());
   }
@@ -181,10 +182,20 @@ export class HQView {
     catch (e) { e.noGL = !hasGL(); throw e; }
     seeThroughNeon(v);
     v.setSpin(this.spinning);
+    if (this.plain) return v;
     this.back = new Backdrops(v.renderer, v.scene, {onChange: () => this.viewer?.render()});
     v.drawHook = (r, scene, camera) => this.drawBehind(camera);
+    // a shader that doesn't compile leaves its part of the car out of the picture
+    v.renderer.debug.onShaderError = (gl, program, vs, fs) => this.noBackdrops([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)].join('\n').trim());
     this.setBackdrop();
     return v;
+  }
+  // they don't work with this version of the viewer: the car is shown as Save Garage shows it
+  noBackdrops(why) {
+    if (this.plain) return;
+    this.plain = true;
+    console.warn('3D backdrops are off:', why);
+    setTimeout(() => { this.dispose(); if (this.want) this.request(); });         // not in the middle of a frame
   }
 
   // ---- what stands behind the car: 'light' (black), 'medium' (garage) or 'high' (workshop), see backdrops.js
@@ -199,8 +210,9 @@ export class HQView {
   }
   // the car is on show, or changed: the room goes under it. The viewer's own contact shadow has its place and size
   behind() {
-    const v = this.viewer, back = this.back, car = v?.vehicle?.root, blob = v?.floor.children[0];
-    if (!car || !blob || !back.kind) return;
+    const v = this.viewer, back = this.back, car = v?.vehicle?.root, blob = v?.floor?.children[0];
+    if (!car || !back?.kind) return;
+    if (!blob?.geometry?.parameters?.width) return this.noBackdrops('no contact shadow');
     const {width, height} = blob.geometry.parameters, y = blob.position.y - 0.004;
     back.setCar(car);
     back.place(blob.position.x, y, blob.position.z, {x: width / 1.5, z: height / 1.25, y: (v.home ? v.home.target.y - y : 0.7) * 2});
@@ -208,11 +220,16 @@ export class HQView {
   }
   drawBehind(camera) {
     const v = this.viewer, back = this.back;
-    if (!v || !back?.kind) return null;
-    v.lights.visible = false;                                                                  // the room lights the car
-    for (const o of v.floor.children) o.visible = !!o.material.uniforms?.uSeg;                  // of the viewer's floor only the glow of neon stays
-    v.controls.maxPolarAngle = Math.PI / 2;                                                    // not from under the floor
-    return back.render(camera, v.quality === 'hd' ? 4.2e6 : 2.1e6);
+    if (!v || !back) return null;
+    try {
+      const car = v.vehicle?.root;
+      if (car && back.car !== car) back.setCar(car);                                            // before its first picture, or every material is compiled twice
+      if (!back.kind) return null;
+      v.lights.visible = false;                                                                // the room lights the car
+      for (const o of v.floor.children) o.visible = !!o.material.uniforms?.uSeg;                // of the viewer's floor only the glow of neon stays
+      v.controls.maxPolarAngle = Math.PI / 2;                                                  // not from under the floor
+      return back.render(camera, v.quality === 'hd' ? 4.2e6 : 2.1e6);
+    } catch (e) { this.noBackdrops(e); return null; }
   }
   // 'simple', 'web' or 'hd', as Save Garage's viewer has them; the smoothing is set as a view is made, so it is made anew
   setQuality(q) {

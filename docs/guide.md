@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.2.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.3.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -148,6 +148,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.3** (25 December 2026): fixes. One set of rims and one part per axle on a car, lent parts can always be taken off again, police cars go back to their stock rims, the line under a build names its real colours, and cars open faster in 3D. A seed can give a slightly different car than before.
 - **0.0.2** (25 December 2026): three backgrounds for the 3D view: a tuning workshop, a small garage and black.
 - **25 December 2026**: 47 more rims for cars that no Mod shop sells: retro, industrial, truck, police and factory ones. The list says which car of the game comes with a rim, or that none does; random builds leave them alone. A "Painted" part now says which paint of the car it follows: the car's colour, the second or the third.
 - **25 December 2026**: easier to use. Search knows other names of a part and shows the best match first; the car's colour stands first, with swatches and colour groups; a button to try the tool on any car; the message after a copy says where the code goes; notes on a car in plain words. Fixed: a black floor under cars with an underglow, false warnings about a car's own parts, parts with the same name, an empty line in the 3D files window, the main button out of sight in low windows.

@@ -143,7 +143,8 @@ class CarViewer {
   setCamera(name) { if (this.active === 'hq' || this.active === 'kept') this[this.active].setCamera(name); else if (this.active === 'old') this.old.setCamera(name); }
   // what stands behind the car; the old viewer has none
   setBackdrop(kind) { this.backdrop = kind; this.hq?.setBackdrop(); this.kept?.setBackdrop(); }
-  hasBackdrops() { return this.active === 'hq' || this.active === 'kept'; }
+  hasBackdrops() { return this.hasQuality() && !this[this.active].plain; }
+  hasQuality() { return this.active === 'hq' || this.active === 'kept'; }
   setQuality(q) { this.quality = q; this.hq?.setQuality(q); this.kept?.setQuality(q); }
   setAutoRotate(on) { this.spin = !!on; if (this.active === 'hq' || this.active === 'kept') this[this.active].setSpin(on); else if (this.active === 'old') this.old.setAutoRotate(on); }
   setPreviewPaint(hex, finish = 'gloss') {
