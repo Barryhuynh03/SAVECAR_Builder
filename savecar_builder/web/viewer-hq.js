@@ -14,6 +14,19 @@ const getJson = async (url, optional = false) => {
 
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
 
+// The glow of neon under a car adds light, and opacity with it. Save Garage has a room behind the car; this page's canvas is
+// see-through, and the glow's whole sheet came out as a black floor. Here it adds light only.
+function seeThroughNeon(v) {
+  const pool = v.mmNeonPool;
+  if (typeof pool !== 'function') return;
+  v.mmNeonPool = (...a) => {
+    const mesh = pool.apply(v, a), m = mesh?.material;
+    if (m) Object.assign(m, {blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, needsUpdate: true});
+    return mesh;
+  };
+}
+
 export class HQView {
   // Showroom: the class of Save Garage's viewer. on: {status(text, details), state(state, extra), paint(hex), spin(on)}
   constructor(host, Showroom, on) {
@@ -165,6 +178,7 @@ export class HQView {
     let v;
     try { v = this.viewer = new this.Showroom(this.host, {quality: this.quality, backdrop: null, backdropButton: false}); }
     catch (e) { e.noGL = !hasGL(); throw e; }
+    seeThroughNeon(v);
     v.setSpin(this.spinning);
     return v;
   }

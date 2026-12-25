@@ -27,7 +27,7 @@ ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
 VERSION = '0.0.1'
-WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js')}}
+WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js')}}
 
 if not os.path.isdir(ENGINE):
     print("Save Garage's engine folder was not found: %s" % ENGINE)

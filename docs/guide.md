@@ -11,7 +11,9 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 
 ### Tune by hand
 - One row per part, in groups: body, wheels, paint, interior, lights, engine and more.
-- Search with or without accents, pinned favourites, undo, redo and reset.
+- Search with or without accents, by other names of a part ("muffler", "wing"), by colour ("gold rims") or by hash, best match first. Pinned favourites, undo, redo and reset.
+- The car's colour comes first under Paint. Long colour lists have swatches and groups by hue.
+- New here? **Try it on any car** on the empty page picks a car and tunes it.
 - Rims sorted by kind: street, race, high end, muscle, lowrider, donk, off-road, steel and others.
 - Point at a part or a car name to see it in a small 3D window, with the part's hash. A click copies the hash.
 - **Wheels** has sliders for ride height, wheel spacing, camber and tyre width, for the whole car or front and rear apart, and six quick stances. A note says when you go further than players do.
@@ -127,7 +129,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `files.py` | Writes files whole or not at all |
 | `sg_ui.py` | Save Garage's viewer with small fixes (`web/patches`), and its pictures |
 | `saves.py` | Saved builds file |
-| `index.html`, `web/i18n.js` | The page and its texts |
+| `index.html`, `web/i18n.js`, `web/find.js` | The page, its texts and its search |
 | `web/viewer-*.js`, `web/hqspec.js` | The 3D views and clicking on parts |
 
 ### Tests
@@ -135,10 +137,11 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 Run them inside Save Garage's `app` folder:
 
     python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
-    node --test savecar_builder/tests/hqspec.test.mjs
+    node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs
 
 ## Changes
 
+- **25 December 2026**: easier to use. Search knows other names of a part and shows the best match first; the car's colour stands first, with swatches and colour groups; a button to try the tool on any car; the message after a copy says where the code goes; notes on a car in plain words. Fixed: a black floor under cars with an underglow, false warnings about a car's own parts, parts with the same name, an empty line in the 3D files window, the main button out of sight in low windows.
 - **25 December 2026**: colours in balance, not one colour. A random build now gets an accent by the rules of colour harmony (contrast, neighbouring hues, triad, metal), shown on the calipers, the stitching and one place outside. Showcars and donks dare more, luxury and retro cars less. Fixed: sills, grilles and handles could take the car's third paint coat, such as a red sill on a white car; the light under a car now goes with its colour. The same seed gives other colours than before.
 - **24 December 2026, evening**: colours of random builds. The paint comes first and the rest follows it, so a build no longer mixes colours that have nothing to do with each other. Doors, wings, boot and bumpers keep the paint, sports seats match the cabin, and a theme you pick is kept to. A seed gives another car than before.
 - **24 December 2026**: stance sliders and quick stances, measured fit of borrowed parts, factory builds, bulletproof set, car specs and part hashes. Codes no longer lose parts, 3D no longer fills the memory, and a damaged file no longer wipes the learned cars. The random builds were corrected too, so a seed gives another car than before.

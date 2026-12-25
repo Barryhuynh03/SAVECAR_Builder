@@ -6,6 +6,18 @@ const LANGS = {vi: 'Tiếng Việt', en: 'English', es: 'Español', zh: '简体�
 
 // vi | en | es | zh | pt | fr
 const UI = `
+Chọn phong cách, tool phối cả chiếc xe cho hợp nhau. Hoặc tự đổi từng món. Xong bấm Tạo mã rồi dán vào Save Garage.|Pick a style and the tool matches the whole car. Or change parts one by one. Then press Make code and paste it into Save Garage.|Elige un estilo y la herramienta combina todo el auto. O cambia pieza por pieza. Luego crea el código y pégalo en Save Garage.|选择一种风格，工具会搭配整辆车。也可以逐件更换。完成后生成代码，粘贴到 Save Garage。|Escolha um estilo e a ferramenta combina o carro todo. Ou troque peça por peça. Depois crie o código e cole no Save Garage.|Choisissez un style et l'outil assortit toute la voiture. Ou changez pièce par pièce. Puis créez le code et collez-le dans Save Garage.
+Thử với một xe bất kỳ|Try it on any car|Probar con un auto cualquiera|随便选一辆车试试|Testar com um carro qualquer|Essayer avec une voiture au hasard
+Loại mã khác, dành cho studio 3D của Save Garage. Ô Share and import không đọc được mã này|Another kind of code, for Save Garage's 3D studio. The Share and import box can't read it|Otro tipo de código, para el estudio 3D de Save Garage. La casilla Share and import no lo lee|另一种代码，用于 Save Garage 的 3D 工作室。Share and import 框无法读取|Outro tipo de código, para o estúdio 3D do Save Garage. A caixa Share and import não o lê|Un autre type de code, pour le studio 3D de Save Garage. La case Share and import ne le lit pas
+Đã copy. Trong Save Garage: Cars and garages › Share and import › dán mã.|Copied. In Save Garage: Cars and garages › Share and import › paste it.|Copiado. En Save Garage: Cars and garages › Share and import › pégalo.|已复制。在 Save Garage 中：Cars and garages › Share and import › 粘贴。|Copiado. No Save Garage: Cars and garages › Share and import › cole.|Copié. Dans Save Garage : Cars and garages › Share and import › collez-le.
+Màu xe|Car colour|Color del auto|车身颜色|Cor do carro|Couleur de la voiture
+{n} khớp: {x}|{n} found: {x}|{n} coinciden: {x}|匹配 {n} 项：{x}|{n} encontradas: {x}|{n} trouvés : {x}
+Khớp tên món|Parts of that name|Piezas con ese nombre|名称匹配的部件|Peças com esse nome|Pièces de ce nom
+Có lựa chọn khớp|Parts with a choice of that name|Piezas con una opción así|含匹配选项的部件|Peças com uma opção assim|Pièces avec un choix de ce nom
+{x} (ngoài shop)|{x} (not in the shop)|{x} (fuera del taller)|{x}（商店外）|{x} (fora da loja)|{x} (hors atelier)
+Nhóm màu|Colour groups|Grupos de color|颜色分组|Grupos de cor|Groupes de couleurs
+Nâu, be|Brown, beige|Marrón, beige|棕、米色|Marrom, bege|Brun, beige
+Màu khác|Other colours|Otros colores|其他颜色|Outras cores|Autres couleurs
 đã có người gắn|fitted by players|ya usada|有人装过|já usada|déjà montée
 Game vẫn giữ món này sau khi xe được lấy ra chạy (theo Astra XO)|The game kept this part after the car was driven out (Astra XO)|El juego conservó esta pieza al sacar el auto (Astra XO)|开出车辆后游戏仍保留此部件（Astra XO）|O jogo manteve esta peça ao tirar o carro (Astra XO)|Le jeu a gardé cette pièce après la sortie de la voiture (Astra XO)
 Dáng gầm nhanh:|Quick stance:|Postura rápida:|快速姿态：|Postura rápida:|Assiette rapide :
@@ -298,6 +310,11 @@ Xe này chỉ xem được, chưa tạo được mã.|View only: no code can be 
 Chưa thấy save nào từng có xe này. Nhớ sao lưu save trước khi thử.|No save has been seen with this car. Back up your save before trying.|No se ha visto ninguna partida con este auto. Haz una copia antes de probar.|尚未见过包含此车的存档，请先备份存档。|Nenhum save visto com este carro. Faça backup antes de testar.|Aucune sauvegarde vue avec cette voiture. Faites une copie avant d'essayer.
 Xe này có thêm bản GTA+. Ở đây chỉ dùng bản thường.|There is also a GTA+ version. Only the normal one is used here.|También hay una versión GTA+. Aquí se usa solo la normal.|此车另有 GTA+ 版本，这里只用普通版。|Também há uma versão GTA+. Aqui só a normal é usada.|Il existe aussi une version GTA+. Seule la version normale sert ici.
 Máy bay, tàu: chưa thấy save nào để loại này trong garage. Nhớ sao lưu save.|Aircraft or boat: never seen in a garage in any save. Back up your save.|Avión o barco: nunca visto en un garaje. Haz una copia de tu partida.|飞机或船只：未见过存档将其放入车库，请备份存档。|Avião ou barco: nunca visto em garagem. Faça backup do save.|Avion ou bateau : jamais vu dans un garage. Faites une copie de la sauvegarde.
+Chưa thấy save nào để loại xe này trong garage. Nhớ sao lưu save trước khi thử.|No save has been seen with this kind of vehicle in a garage. Back up your save before trying.|No se ha visto ninguna partida con este tipo de vehículo en un garaje. Haz una copia antes de probar.|尚未见过有存档把这类车放进车库。尝试前请先备份存档。|Nenhum save visto com este tipo de veículo na garagem. Faça backup antes de testar.|Aucune sauvegarde vue avec ce type de véhicule au garage. Faites une copie avant d'essayer.
+Game xếp xe này vào loại xe công vụ. Nhớ sao lưu save trước khi thử.|The game counts this as a service vehicle. Back up your save before trying.|El juego lo cuenta como vehículo de servicio. Haz una copia antes de probar.|游戏将此车归为公务车辆。尝试前请先备份存档。|O jogo trata este como veículo de serviço. Faça backup antes de testar.|Le jeu le classe comme véhicule de service. Faites une copie avant d'essayer.
+Xe này có thêm bản Ultimate Edition. Ở đây chỉ dùng bản thường.|There is also an Ultimate Edition version of this car. Only the normal one is used here.|También hay una versión Ultimate Edition. Aquí solo se usa la normal.|此车另有 Ultimate Edition 版本。这里只使用普通版。|Há também uma versão Ultimate Edition. Aqui só se usa a normal.|Il existe aussi une version Ultimate Edition. Ici, seule la normale est utilisée.
+Xe này thuộc nội dung trả phí: {x}.|This car is paid content: {x}.|Este auto es contenido de pago: {x}.|此车属于付费内容：{x}。|Este carro é conteúdo pago: {x}.|Cette voiture est un contenu payant : {x}.
+Chưa rõ xe này có xuất hiện trong game không. Nhớ sao lưu save trước khi thử.|It isn't known whether this vehicle appears in the game. Back up your save before trying.|No se sabe si este vehículo aparece en el juego. Haz una copia antes de probar.|尚不清楚此车是否出现在游戏中。尝试前请先备份存档。|Não se sabe se este veículo aparece no jogo. Faça backup antes de testar.|On ne sait pas si ce véhicule apparaît dans le jeu. Faites une copie avant d'essayer.
 Xe này có lưu ý riêng: {x}|Note for this car: {x}|Nota sobre este auto: {x}|此车备注：{x}|Nota sobre este carro: {x}|Note sur cette voiture : {x}
 Ngẫu nhiên|Random|Al azar|随机|Aleatório|Au hasard
 hợp xe|suits it|le va bien|适合|combina|lui va bien
@@ -445,7 +462,6 @@ Có thể không hiện trong game|May not show in the game|Puede no verse en el
 lệch {n} m|{n} m off|a {n} m|偏 {n} 米|{n} m fora|décalé de {n} m
 sai hướng|turned wrong|mal girada|方向错误|virada errada|mal orientée
 {x} mượn từ {c} nằm văng ra ngoài xe. Vào game nhiều khả năng cũng vậy.|{x} from the {c} hangs clear of the car. It will most likely do so in the game too.|{x} del {c} queda fuera del auto. En el juego seguramente también.|来自 {c} 的 {x} 悬在车外，游戏中很可能也一样。|{x} do {c} fica fora do carro. No jogo provavelmente também.|{x} de la {c} flotte à côté de la voiture. Ce sera sans doute pareil en jeu.
-Hình 3D {x} nằm văng ra ngoài xe.|The 3D model {x} hangs clear of the car.|El modelo 3D {x} queda fuera del auto.|3D 模型 {x} 悬在车外。|O modelo 3D {x} fica fora do carro.|Le modèle 3D {x} flotte à côté de la voiture.
 Bỏ món này|Remove this part|Quitar esta pieza|移除此配件|Remover esta peça|Retirer cette pièce
 dễ lệch|may sit wrong|puede quedar mal|可能错位|pode ficar torto|décalage possible
 có thể không hiện|may not show|puede no verse|可能不显示|pode não aparecer|peut ne pas s'afficher
@@ -543,7 +559,7 @@ const CLASSES = `
 Aircraft|Máy bay|Aeronaves|飞机|Aeronaves|Avions
 Bikes|Xe hai bánh|Motos y bicis|两轮车|Motos e bikes|Deux-roues
 Coupes|Coupe|Cupés|双门轿跑|Cupês|Coupés
-Police & Emergency|Police & Emergency|Policía y emergencias|警车与应急车辆|Polícia e emergência|Police et urgences
+Police & Emergency|Xe police, cứu hộ|Policía y emergencias|警车与应急车辆|Polícia e emergência|Police et urgences
 Emergency|Xe ưu tiên|Emergencia|紧急车辆|Emergência|Urgence
 Industrial|Xe công trình|Industriales|工程车|Industriais|Industriels
 Military|Quân sự|Militares|军用|Militares|Militaires
