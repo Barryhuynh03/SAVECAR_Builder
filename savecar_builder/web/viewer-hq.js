@@ -32,7 +32,7 @@ export class HQView {
   // Showroom: the class of Save Garage's viewer. on: {status(text, details), state(state, extra), paint(hex), spin(on)}
   constructor(host, Showroom, on) {
     this.host = host; this.Showroom = Showroom; this.on = on;
-    this.viewer = null; this.quality = 'web'; this.back = null;
+    this.viewer = null; this.quality = on.quality?.() || 'web'; this.back = null;
     this.want = null;            // {model, picks}: what the page asked for last
     this.shown = null;           // {model, key}: what is on screen, null when it has to be made anew
     this.stage = '';             // the model that is on screen
@@ -214,11 +214,19 @@ export class HQView {
     v.controls.maxPolarAngle = Math.PI / 2;                                                    // not from under the floor
     return back.render(camera, v.quality === 'hd' ? 4.2e6 : 2.1e6);
   }
-  // the graphics memory ran out: once more, on the lightest setting
+  // 'simple', 'web' or 'hd', as Save Garage's viewer has them; the smoothing is set as a view is made, so it is made anew
+  setQuality(q) {
+    if (q === this.quality) return;
+    this.quality = q;
+    if (!this.viewer) return;
+    this.dispose();
+    if (this.want) this.request();
+  }
+  // the graphics memory ran out: once more, one setting lighter
   lost() {
     const again = this.quality !== 'simple' && this.want;
-    this.quality = 'simple';
-    this.on.lowered?.();
+    this.quality = this.quality === 'hd' ? 'web' : 'simple';
+    this.on.lowered?.(this.quality);
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }

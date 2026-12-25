@@ -251,6 +251,7 @@
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
       <label id="viewBgBox" title="Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất">Nền <select id="viewBg"><option value="light">Đen</option><option value="medium">Gara</option><option value="high">Xưởng</option></select></label>
+      <label title="Mức Cao có bóng đổ và nét hơn, nhưng cần card đồ họa khỏe">Chất lượng <select id="viewQ"><option value="simple">Nhẹ</option><option value="web">Thường</option><option value="hd">Cao</option></select></label>
     </div>
   </div>
 </main>
@@ -455,16 +456,23 @@ function syncViewer3D(clearManual = false){
   tried = false;
   v.applyBuild(activeWords(), activeSelections());
 }
+// how fine the 3D is drawn: Normal, or the user's choice; a page that ended while High loaded starts on Normal
+const QKEY = 'cb_3d_quality', QLOAD = 'cb_3d_loading';
+const keep = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} };
+const kept3d = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+let viewQ = kept3d(QKEY); if (!['simple', 'web', 'hd'].includes(viewQ)) viewQ = 'web';
+if (viewQ === 'hd' && kept3d(QLOAD)){ viewQ = 'web'; keep(QKEY, viewQ); }
+keep(QLOAD, null); $('#viewQ').value = viewQ;
 // what stands behind the car: the user's choice, else the workshop, or the lighter garage on a phone or with little memory
 const BKEY = 'cb_3d_backdrop';
-let viewBg = null; try { viewBg = localStorage.getItem(BKEY); } catch(e){}
-if (!['light', 'medium', 'high'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
-function setBg(kind){ viewBg = $('#viewBg').value = kind; try { localStorage.setItem(BKEY, kind); } catch(e){} }
+let viewBg = kept3d(BKEY); if (!['light', 'medium', 'high'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
 $('#viewBg').value = viewBg;
-$('#viewBg').onchange = e => { setBg(e.target.value); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
+$('#viewBg').onchange = e => { viewBg = e.target.value; keep(BKEY, viewBg); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
+$('#viewQ').onchange = e => { viewQ = e.target.value; keep(QKEY, viewQ); window.CarViewer3D && window.CarViewer3D.setQuality(viewQ); };
+addEventListener('pagehide', () => keep(QLOAD, null));       // closed by the user, not by a lack of memory
 function initViewer(){
   const run = () => {
-    window.CarViewer3D.backdrop = viewBg;
+    window.CarViewer3D.quality = viewQ; window.CarViewer3D.backdrop = viewBg;
     window.CarViewer3D.mount($('#stageCanvas'), $('#stageStatus'), onViewer);
     if (cur && slots.length + extra.length) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());      // opened before the viewer was here
   };
@@ -478,7 +486,8 @@ function picHtml(m, small){
   return `<figure class="pic"><img src="${esc(m.pic)}" alt="${esc(m.label)}" onerror="this.parentElement.remove()">${small ? '' : `<figcaption>${t('Ảnh: {x}', {x: by})}</figcaption>`}</figure>`;
 }
 function onViewer(ev){
-  if (ev.state === 'backdrop') return setBg(ev.backdrop);
+  if (ev.state === 'quality'){ viewQ = ev.quality; keep(QKEY, viewQ); $('#viewQ').value = viewQ; viewBg = 'light'; keep(BKEY, viewBg); $('#viewBg').value = viewBg; return toast(t('Card đồ họa không đủ bộ nhớ nên 3D đã giảm chất lượng.'), 5000); }
+  if (viewQ === 'hd') keep(QLOAD, ev.state === 'loading' ? '1' : null);
   if (ev.state === 'part') return showHit(ev.part);
   renderHidden();
   if (ev.state !== 'spin') lastView = ev;

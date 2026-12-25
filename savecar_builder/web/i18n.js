@@ -149,6 +149,12 @@ Bộ ba màu|Triad|Tríada|三角配色|Tríade|Triade
 Nền trung tính, điểm nhấn|Neutral with an accent|Neutro con un acento|中性底色加点缀|Neutro com um destaque|Neutre avec une touche de couleur
 Trung tính|Neutral|Neutro|中性色|Neutro|Neutre
 Một màu, nền trung tính|One colour, the rest neutral|Un color, el resto neutro|单色配中性色|Uma cor, o resto neutro|Une couleur, le reste neutre
+Chất lượng|Quality|Calidad|画质|Qualidade|Qualité
+Nhẹ|Light|Ligera|低|Leve|Légère
+Thường|Normal|Normal|标准|Normal|Normale
+Cao|High|Alta|高|Alta|Haute
+Mức Cao có bóng đổ và nét hơn, nhưng cần card đồ họa khỏe|High has shadows and is sharper, but needs a good graphics card|Alta tiene sombras y más nitidez, pero necesita una buena tarjeta gráfica|高画质带阴影且更清晰，但需要较好的显卡|Alta tem sombras e mais nitidez, mas precisa de uma boa placa de vídeo|Haute a des ombres et plus de netteté, mais demande une bonne carte graphique
+Card đồ họa không đủ bộ nhớ nên 3D đã giảm chất lượng.|The graphics card ran out of memory, so the 3D quality was lowered.|La tarjeta gráfica se quedó sin memoria y se bajó la calidad 3D.|显存不足，已降低 3D 画质。|A placa de vídeo ficou sem memória e a qualidade 3D foi reduzida.|La carte graphique manque de mémoire : la qualité 3D a été réduite.
 Nền|Background|Fondo|背景|Fundo|Fond
 Gara|Garage|Garaje|车库|Garagem|Garage
 Xưởng|Workshop|Taller|改装店|Oficina|Atelier
