@@ -63,6 +63,7 @@
   .stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;background:radial-gradient(ellipse at 50% 42%,#2b2f37 0,#17191e 58%,#101215 100%)}
   #stageCanvas{width:100%;height:100%}
   .stage-title{position:absolute;left:18px;top:14px;right:18px;pointer-events:none;z-index:5}
+  .stage-title h2,.stage-title .mute,.stage-title .notes,#stageStatus{text-shadow:0 0 2px rgba(0,0,0,.9),0 1px 5px rgba(0,0,0,.8)}      /* over a bright room too */
   .stage-title h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
   #specBtn{pointer-events:auto;margin-top:8px}
   #cfgBtn{pointer-events:auto;margin-top:8px} #cfgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
@@ -72,12 +73,13 @@
   .stage-title .notes{margin-top:6px;max-width:440px;display:grid;gap:4px;font-size:13px;color:var(--warn)}
   .stage-foot{position:absolute;left:14px;right:14px;bottom:12px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:end;pointer-events:none}
   .stage-foot>*{pointer-events:auto}
-  #stageStatus{font-size:13px;color:var(--sub);cursor:pointer;max-height:200px;overflow:auto;padding:6px 4px}
+  #stageStatus{font-size:13px;color:var(--text);cursor:pointer;max-height:200px;overflow:auto;padding:6px 4px}
   .cams{display:flex;flex-wrap:wrap;gap:2px;align-items:center;max-width:100%;padding:4px;border-radius:10px;background:rgba(16,18,21,.86);border:1px solid var(--line)}
   .cams .btn{background:none;border-color:transparent}
   .cams .btn:hover{background:var(--hover)}
   .cams .btn.on{background:var(--accent-soft);color:var(--text)}
-  .cams label{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:0 6px;font-size:13px;color:var(--sub);border-left:1px solid var(--line);margin-left:4px}
+  .cams label{white-space:nowrap;display:flex;align-items:center;gap:5px;padding:0 4px;font-size:13px;color:var(--sub)} .cams select{width:auto;padding-left:6px;padding-right:4px}
+  .stage-title .mute{color:var(--sub)}
   .cams input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
   .cams select{width:auto;height:28px;font-size:13px;padding:0 6px}
   .empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:4;pointer-events:none}
@@ -248,6 +250,7 @@
       <button class="btn small" id="btnHidden" hidden></button>
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
+      <label id="viewBgBox" title="Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất">Nền <select id="viewBg"><option value="light">Đen</option><option value="medium">Gara</option><option value="high">Xưởng</option></select></label>
     </div>
   </div>
 </main>
@@ -452,8 +455,16 @@ function syncViewer3D(clearManual = false){
   tried = false;
   v.applyBuild(activeWords(), activeSelections());
 }
+// what stands behind the car: the user's choice, else the workshop, or the lighter garage on a phone or with little memory
+const BKEY = 'cb_3d_backdrop';
+let viewBg = null; try { viewBg = localStorage.getItem(BKEY); } catch(e){}
+if (!['light', 'medium', 'high'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
+function setBg(kind){ viewBg = $('#viewBg').value = kind; try { localStorage.setItem(BKEY, kind); } catch(e){} }
+$('#viewBg').value = viewBg;
+$('#viewBg').onchange = e => { setBg(e.target.value); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
 function initViewer(){
   const run = () => {
+    window.CarViewer3D.backdrop = viewBg;
     window.CarViewer3D.mount($('#stageCanvas'), $('#stageStatus'), onViewer);
     if (cur && slots.length + extra.length) window.CarViewer3D.loadModel(cur.model, activeWords(), activeSelections());      // opened before the viewer was here
   };
@@ -467,11 +478,13 @@ function picHtml(m, small){
   return `<figure class="pic"><img src="${esc(m.pic)}" alt="${esc(m.label)}" onerror="this.parentElement.remove()">${small ? '' : `<figcaption>${t('Ảnh: {x}', {x: by})}</figcaption>`}</figure>`;
 }
 function onViewer(ev){
+  if (ev.state === 'backdrop') return setBg(ev.backdrop);
   if (ev.state === 'part') return showHit(ev.part);
   renderHidden();
   if (ev.state !== 'spin') lastView = ev;
   if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); }
   if (ev.state === 'spin'){ autoRot = ev.on; $('#btnRot').classList.toggle('on', autoRot); return; }
+  $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops();
   if (!cur) return;
   const bad = ev.state === 'missing' || ev.state === 'error';
   $('#stageEmpty').classList.toggle('hidden', !bad);

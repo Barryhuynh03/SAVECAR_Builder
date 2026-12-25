@@ -1,9 +1,9 @@
-<p align="center"><img src="docs/images/banner.png" alt="SAVECAR_builder: a black '90 Elegy with a wide body, tuned by the tool" width="100%"></p>
+<p align="center"><img src="docs/images/banner.png" alt="SAVECAR_builder: an Emerus tuned for the track, in the tool's workshop" width="100%"></p>
 
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.1-ff6a3d" alt="Version 0.0.1">
+  <img src="https://img.shields.io/badge/version-0.0.2-ff6a3d" alt="Version 0.0.2">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -17,33 +17,43 @@ SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/sav
 
 ## One car, seven styles
 
-<p align="center"><img src="docs/images/one-car.gif" alt="The same '90 Elegy built as drift, street, drag, show car, rally, track and murdered-out" width="80%"></p>
+<p align="center"><img src="docs/images/one-car.gif" alt="The same Comet S2 built as drift, street, drag, show car, rally, track and murdered-out" width="80%"></p>
 
 All seven builds are the tool's own, made with one press each.
 
-## New: stance, fit, factory builds and armour
+## New in 0.0.2: your car in a workshop
+
+The 3D view now has a place to stand in. Pick it under the car, at **Background**:
+
+| Background | What it is |
+|---|---|
+| **Workshop** | A tuning shop with lamps that show in the paint and a floor that mirrors the car. The finest, and the heaviest to draw |
+| **Garage** | A small home garage, for a normal PC |
+| **Black** | Only the car and its reflections. The lightest |
+
+## Stance, fit, factory builds and armour
 
 ### Set the stance by dragging
 
-<p align="center"><img src="docs/images/stance.gif" alt="A '90 Elegy going down as the ride height, camber and wheel spacing sliders are dragged, then two quick stances" width="100%"></p>
+<p align="center"><img src="docs/images/stance.gif" alt="A Vectre going down as the ride height, camber and wheel spacing sliders are dragged, then two quick stances" width="100%"></p>
 
 Ride height, wheel spacing, camber and tyre width, for the whole car or front and rear apart. The game has its own even steps for all four, so what you drag is what the code carries. In a hurry? Six **quick stances**, from off-road lift to lowest, take one press.
 
 ### Find a borrowed part that fits
 
-<p align="center"><img src="docs/images/fit.gif" alt="A diffuser 24 cm off a Sultan is swapped for one that is 4 cm off" width="100%"></p>
+<p align="center"><img src="docs/images/fit.gif" alt="A diffuser 18 cm off a Vectre is swapped for one that is 4 cm off" width="100%"></p>
 
 The game hangs a part on a fixed point of the car, and a code can't move it. So we measured **4,062 parts on 157 cars**. A borrowed part shows how many centimetres it is off, and **Find a better fit** lists the ones that sit right. It works without any 3D files. Parts players have already fitted to that car are marked.
 
 ### Start from the game's own builds
 
-<p align="center"><img src="docs/images/factory.gif" alt="A Sultan going through three factory builds of the game" width="100%"></p>
+<p align="center"><img src="docs/images/factory.gif" alt="A Tempesta going through three of the game's own builds" width="100%"></p>
 
 **1,687 factory builds for 213 cars**, the ones the game itself puts on the road. Pick one under **Choose a configuration** and tune on from there.
 
 ### Bulletproof in one press, and real car specs
 
-<p align="center"><img src="docs/images/bulletproof.gif" alt="A Banshee gets the full bulletproof set and a code, then its specs are compared with those of a '90 Elegy" width="100%"></p>
+<p align="center"><img src="docs/images/bulletproof.gif" alt="A Coquette D10 gets the full bulletproof set and a code, then its specs are compared with those of a Comet S2" width="100%"></p>
 
 **Fit the full set** adds the game's own armour: glass and body that stop bullets, and tyres that roll on when flat. Players have tried it on an Xbox. Explosions still wreck the car, and changing wheels in the game removes the tyre part.
 
@@ -92,7 +102,7 @@ Save Garage already has a very good car studio, and its randomizer rolls random 
 
 ## Wide bodies
 
-<p align="center"><img src="docs/images/wide.png" alt="wide bodies on the '90 Elegy, Growler, Lowline and Hellion" width="100%"></p>
+<p align="center"><img src="docs/images/wide.png" alt="Wide bodies on the '90 Elegy, Growler, Vectre and Hellion" width="100%"></p>
 
 The '90 Elegy, '88 Comet and Dubsta have a wide body of their own. The tool compared them with every car it had a model of, and lends them only where the arches land over the wheels. Borrowed wide bodies are **experimental**: try one and show us a screenshot.
 
@@ -108,11 +118,11 @@ Only counts and part names are kept, never a code or a plate.
 
 ## Click a part, change a part
 
-<p align="center"><img src="docs/images/click.png" alt="The hood of a Sultan clicked in the 3D view, with its name and the buttons Hide and Change part" width="100%"></p>
+<p align="center"><img src="docs/images/click.png" alt="The hood of a '96 Infernus clicked in the 3D view, with its name and the buttons Hide and Change part" width="100%"></p>
 
 ## Police cars in one tab
 
-<p align="center"><img src="docs/images/police.png" alt="A Stanier G2 with the Police tab: livery, light set, light bar and siren" width="100%"></p>
+<p align="center"><img src="docs/images/police.png" alt="A Coquette D10 with the Police tab: livery, light set, light bar and siren" width="100%"></p>
 
 17 vehicles have police or rescue versions, and all 80 police liveries are named by department. The 3D view can't draw liveries, so the tab links to photos on GTA Wiki.
 
@@ -176,6 +186,7 @@ If a feature from here goes into Save Garage or another project, please also lis
 - LeeXDA21 and RH-J3, in Save Garage [#397](https://github.com/NotHGM/save-garage/pull/397) and [#395](https://github.com/NotHGM/save-garage/pull/395): the bulletproof parts and what they do
 - [GTA VI Explorer](https://six.mics.dev) by Mic Scripts: pictures of 24 vehicles, shown from that site
 - [GTA Wiki](https://gta.wiki): photos of police cars, shown from that site
+- [jeantimex/showroom](https://github.com/jeantimex/showroom) (MIT): ideas for the 3D rooms. The rooms themselves are our own
 - Every player who shared a car
 
 Licence: [GNU GPL v3](LICENSE) with the additional terms in [NOTICE](NOTICE). Not made, approved or endorsed by Rockstar Games or Take-Two Interactive.

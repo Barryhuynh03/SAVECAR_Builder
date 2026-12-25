@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.1.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.2.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -19,6 +19,11 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - **Wheels** has sliders for ride height, wheel spacing, camber and tyre width, for the whole car or front and rear apart, and six quick stances. A note says when you go further than players do.
 - **Body** has a button for the full bulletproof set. The three parts are also in lists of their own.
 - **Car specs** shows the stock car's numbers and compares it with another car.
+
+### The 3D view's background
+- **Background**, under the car: a tuning **workshop**, a small **garage** or plain **black**. Your choice is kept.
+- The workshop needs the most of a graphics card, black the least. On a phone or with little memory the garage comes first, and black takes over if the graphics memory runs out.
+- A long van or truck gets a larger garage.
 
 ### Click a part in the 3D view
 - Left-click any part of the car to see its name and which list it is in.
@@ -131,6 +136,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `sg_ui.py` | Save Garage's viewer with small fixes (`web/patches`), and its pictures |
 | `saves.py` | Saved builds file |
 | `index.html`, `web/i18n.js`, `web/find.js` | The page, its texts and its search |
+| `web/backdrops.js`, `web/backdrops/` | The rooms behind a car: our own, no game models |
 | `web/viewer-*.js`, `web/hqspec.js` | The 3D views and clicking on parts |
 
 ### Tests
@@ -142,6 +148,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.2** (25 December 2026): three backgrounds for the 3D view: a tuning workshop, a small garage and black.
 - **25 December 2026**: 47 more rims for cars that no Mod shop sells: retro, industrial, truck, police and factory ones. The list says which car of the game comes with a rim, or that none does; random builds leave them alone. A "Painted" part now says which paint of the car it follows: the car's colour, the second or the third.
 - **25 December 2026**: easier to use. Search knows other names of a part and shows the best match first; the car's colour stands first, with swatches and colour groups; a button to try the tool on any car; the message after a copy says where the code goes; notes on a car in plain words. Fixed: a black floor under cars with an underglow, false warnings about a car's own parts, parts with the same name, an empty line in the 3D files window, the main button out of sight in low windows.
 - **25 December 2026**: colours in balance, not one colour. A random build now gets an accent by the rules of colour harmony (contrast, neighbouring hues, triad, metal), shown on the calipers, the stitching and one place outside. Showcars and donks dare more, luxury and retro cars less. Fixed: sills, grilles and handles could take the car's third paint coat, such as a red sill on a white car; the light under a car now goes with its colour. The same seed gives other colours than before.
@@ -157,6 +164,7 @@ Run them inside Save Garage's `app` folder:
 - **[Vice Versa](https://github.com/RH-J3/vice-versa-app)** by RH-J3: the way the car specs and factory builds came here. Specs: **[LeonidaPedia](https://leonidapedia.wiki)**. Factory builds: Florinida and **[Kerosene](https://github.com/ACDevkit/Kerosene)**. Driven wheels: **[DriveBay](https://github.com/ImWeeabooTrash/DriveBay)** by ImWeeabooTrash.
 - **[Garage Studio](https://github.com/sketchy-mike/Garage-Studio)** by sketchy-mike, from Predatuh: the quick stances. **[Astra XO](https://github.com/jazzbuzz/astraxo-gta6-save-editor)** by JazzBuzz: parts players have fitted.
 - **LeeXDA21** and **RH-J3**, in Save Garage #397 and #395: the bulletproof parts.
+- **[jeantimex/showroom](https://github.com/jeantimex/showroom)** (MIT): ideas for the 3D rooms, such as baked light and a mirror floor.
 - **[GTA VI Explorer](https://six.mics.dev)** by Mic Scripts: pictures of 24 vehicles, shown from that site with a link and not copied.
 - **[GTA Wiki](https://gta.wiki)**: photos of police cars, shown from that site with a link and not copied.
 

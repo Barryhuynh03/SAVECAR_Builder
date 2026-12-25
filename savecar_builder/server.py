@@ -26,8 +26,8 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.1'
-WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js')}}
+VERSION = '0.0.2'
+WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js', 'backdrops.js')}}
 
 if not os.path.isdir(ENGINE):
     print("Save Garage's engine folder was not found: %s" % ENGINE)
@@ -1603,6 +1603,9 @@ class H(BaseHTTPRequestHandler):
             return self.send_found(p, 'text/javascript; charset=utf-8')
         elif path.startswith(('/mm-hq/', '/3d/')):          # Save Garage's viewer asks for its files under mm-hq/
             self.send_asset(unquote(path.split('/', 2)[2]))
+        elif re.fullmatch(r'/web/backdrops/[a-z]+(\.glb|\.json|_lm\.webp)', path):          # the rooms behind a car
+            p = os.path.join(HERE, 'web', 'backdrops', path[15:])
+            return self.send_found(os.path.isfile(p) and p, {'b': 'model/gltf-binary', 'n': 'application/json', 'p': 'image/webp'}[p[-1]])
         elif path.startswith('/3dkept/'):
             return self.send_found(KEPT.file(unquote(path[8:])), 'model/gltf-binary')
         elif path.startswith('/3down/'):

@@ -37,6 +37,7 @@ class CarViewer {
     this.words = []; this.named = []; this.text = ''; this.details = [];
     this.on = {
       status: (t, d) => this.setStatus(t, d), state: (s, x) => this.emit(s, x),
+      backdrop: () => this.backdrop, lowered: () => { this.backdrop = 'light'; this.emit('backdrop', {backdrop: 'light'}); },
       paint: hex => { const el = document.getElementById('paintCol'); if (el && !this.paint) el.value = hex; },
       spin: on => { this.spin = on; this.emit('spin', {on}); }};
   }
@@ -139,6 +140,9 @@ class CarViewer {
   closePart() { this.part?.close(); }
 
   setCamera(name) { if (this.active === 'hq' || this.active === 'kept') this[this.active].setCamera(name); else if (this.active === 'old') this.old.setCamera(name); }
+  // what stands behind the car; the old viewer has none
+  setBackdrop(kind) { this.backdrop = kind; this.hq?.setBackdrop(); this.kept?.setBackdrop(); }
+  hasBackdrops() { return this.active === 'hq' || this.active === 'kept'; }
   setAutoRotate(on) { this.spin = !!on; if (this.active === 'hq' || this.active === 'kept') this[this.active].setSpin(on); else if (this.active === 'old') this.old.setAutoRotate(on); }
   setPreviewPaint(hex, finish = 'gloss') {
     this.paint = hex ? {hex, finish} : null;

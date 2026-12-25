@@ -2,6 +2,7 @@
 // SAVECAR_builder: the 3D view of high-quality (mm-hq) cars, drawn by Save Garage's own viewer (ui/viewer3d.js loadHQ).
 // This file only decides what is asked of it and when: one load at a time, and always the last thing asked for.
 import * as THREE from 'three';
+import {Backdrops} from './backdrops.js';
 import {makeCar, buildSpec, buildKey, panelCat, LAYER} from './hqspec.js';
 
 const VIEWS = {front34: [-0.62, 0.28, -1], side: [-1, 0.16, 0], rear34: [0.62, 0.28, 1], top: [0, 1, -0.001]};
@@ -31,7 +32,7 @@ export class HQView {
   // Showroom: the class of Save Garage's viewer. on: {status(text, details), state(state, extra), paint(hex), spin(on)}
   constructor(host, Showroom, on) {
     this.host = host; this.Showroom = Showroom; this.on = on;
-    this.viewer = null; this.quality = 'web';
+    this.viewer = null; this.quality = 'web'; this.back = null;
     this.want = null;            // {model, picks}: what the page asked for last
     this.shown = null;           // {model, key}: what is on screen, null when it has to be made anew
     this.stage = '';             // the model that is on screen
@@ -58,7 +59,7 @@ export class HQView {
     let ok = false, retries = 0;
     while (this.want) {
       const v = this.version, ctl = this.ctl = new AbortController();
-      try { ok = await this.draw(this.want, ctl.signal, () => v === this.version); if (ok) this.host.style.visibility = ''; }
+      try { ok = await this.draw(this.want, ctl.signal, () => v === this.version); if (ok) { this.host.style.visibility = ''; this.behind(); } }
       catch (e) {
         ok = false;
         if (v === this.version) {
@@ -180,16 +181,48 @@ export class HQView {
     catch (e) { e.noGL = !hasGL(); throw e; }
     seeThroughNeon(v);
     v.setSpin(this.spinning);
+    this.back = new Backdrops(v.renderer, v.scene, {onChange: () => this.viewer?.render()});
+    v.drawHook = (r, scene, camera) => this.drawBehind(camera);
+    this.setBackdrop();
     return v;
+  }
+
+  // ---- what stands behind the car: 'light' (black), 'medium' (garage) or 'high' (workshop), see backdrops.js
+  setBackdrop() {
+    const back = this.back, kind = this.on.backdrop?.() || 'light';
+    if (!back || back.asked === kind) return;
+    back.asked = kind;
+    back.set(kind).catch(e => {                       // a room that can't be read: the black one needs no file
+      console.warn('3D backdrop:', e);
+      if (back === this.back && back.asked === kind && kind !== 'light') return back.set('light');
+    }).then(() => { if (back === this.back) this.behind(); }).catch(e => console.warn('3D backdrop:', e));
+  }
+  // the car is on show, or changed: the room goes under it. The viewer's own contact shadow has its place and size
+  behind() {
+    const v = this.viewer, back = this.back, car = v?.vehicle?.root, blob = v?.floor.children[0];
+    if (!car || !blob || !back.kind) return;
+    const {width, height} = blob.geometry.parameters, y = blob.position.y - 0.004;
+    back.setCar(car);
+    back.place(blob.position.x, y, blob.position.z, {x: width / 1.5, z: height / 1.25, y: (v.home ? v.home.target.y - y : 0.7) * 2});
+    v.render();
+  }
+  drawBehind(camera) {
+    const v = this.viewer, back = this.back;
+    if (!v || !back?.kind) return null;
+    v.lights.visible = false;                                                                  // the room lights the car
+    for (const o of v.floor.children) o.visible = !!o.material.uniforms?.uSeg;                  // of the viewer's floor only the glow of neon stays
+    v.controls.maxPolarAngle = Math.PI / 2;                                                    // not from under the floor
+    return back.render(camera, v.quality === 'hd' ? 4.2e6 : 2.1e6);
   }
   // the graphics memory ran out: once more, on the lightest setting
   lost() {
     const again = this.quality !== 'simple' && this.want;
     this.quality = 'simple';
+    this.on.lowered?.();
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }
-  dispose() { this.ctl?.abort(); this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
+  dispose() { this.ctl?.abort(); this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
   setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
   setCamera(name) {
     const v = this.viewer, d = VIEWS[name];

@@ -79,7 +79,7 @@ The two names look almost the same, and you need **both**:
 
 <p align="center"><img src="images/install/5-first-car.gif" alt="Animation: start the tool, pick a car and a style, tune it, make the code and copy it" width="85%"></p>
 
-The tool works without 3D files, so **No 3D file for this car** is not an error. Want to see the cars? See [the 3D part](#optional-see-your-cars-in-3d) below.
+The car in the animation is there because 3D files were added. The tool works without them, so **No 3D file for this car** is not an error. Want to see the cars? See [the 3D part](#optional-see-your-cars-in-3d) below.
 
 ## Step 6: Put the car in your save
 

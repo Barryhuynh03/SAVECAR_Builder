@@ -149,6 +149,10 @@ Bộ ba màu|Triad|Tríada|三角配色|Tríade|Triade
 Nền trung tính, điểm nhấn|Neutral with an accent|Neutro con un acento|中性底色加点缀|Neutro com um destaque|Neutre avec une touche de couleur
 Trung tính|Neutral|Neutro|中性色|Neutro|Neutre
 Một màu, nền trung tính|One colour, the rest neutral|Un color, el resto neutro|单色配中性色|Uma cor, o resto neutro|Une couleur, le reste neutre
+Nền|Background|Fondo|背景|Fundo|Fond
+Gara|Garage|Garaje|车库|Garagem|Garage
+Xưởng|Workshop|Taller|改装店|Oficina|Atelier
+Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất|Black is the lightest to draw, Workshop the finest and the heaviest|Negro es el más ligero, Taller el más vistoso y el más pesado|黑色最省资源，改装店最精美但最吃性能|Preto é o mais leve, Oficina o mais bonito e o mais pesado|Noir est le plus léger, Atelier le plus beau et le plus lourd
 Đen|Black|Negro|黑|Preto|Noir
 Xám|Grey|Gris|灰|Cinza|Gris
 Trắng|White|Blanco|白|Branco|Blanc

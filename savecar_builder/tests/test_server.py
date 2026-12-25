@@ -142,6 +142,14 @@ class TestRoutes(Base):
             self.assertEqual(self.req(p)[0], 200, p)
         self.assertEqual(self.req('/web/package.json')[0], 404)
 
+    def test_rooms_behind_a_car(self):
+        for p, kind in (('garage.glb', 'model/gltf-binary'), ('workshop.json', 'application/json'), ('workshop_lm.webp', 'image/webp')):
+            s, body, h = self.req('/web/backdrops/' + p)
+            self.assertEqual((s, h['Content-Type']), (200, kind), p)
+            self.assertTrue(body)
+        for p in ('nothing.glb', '../hqspec.js', '%2e%2e/hqspec.js', 'garage.py', ''):
+            self.assertEqual(self.req('/web/backdrops/' + p)[0], 404, p)
+
     def test_mm_hq_alias_and_etag(self):
         s, body, h = self.req('/mm-hq/car.glb')
         self.assertEqual((s, body), (200, b'GLB'))

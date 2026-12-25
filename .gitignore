@@ -4,5 +4,6 @@ savecar_builder/config.json
 savecar_builder/community_looks.json
 # never here: models, saves, archives
 *.glb
+!savecar_builder/web/backdrops/*.glb
 *.zip
 mm-hq/
