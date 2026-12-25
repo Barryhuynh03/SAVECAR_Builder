@@ -6,6 +6,19 @@ const LANGS = {vi: 'Tiếng Việt', en: 'English', es: 'Español', zh: '简体�
 
 // vi | en | es | zh | pt | fr
 const UI = `
+File 3D thiếu tem hoặc vài món của bản này. Mã vẫn đủ.|The 3D files lack the livery or some parts of this build. The code has them all.|A los archivos 3D les falta el vinilo o algunas piezas de esta versión. El código las tiene todas.|3D 文件缺少此版本的涂装或部分部件，但代码是完整的。|Faltam nos arquivos 3D a pintura ou algumas peças desta versão. O código tem todas.|Il manque la livrée ou quelques pièces de cette version dans les fichiers 3D. Le code les contient toutes.
+Xem 3D|View in 3D|Ver en 3D|查看 3D|Ver em 3D|Voir en 3D
+Tắt 3D|Close 3D|Cerrar 3D|关闭 3D|Fechar 3D|Fermer la 3D
+Hình 3D|3D picture|Imagen 3D|3D 图片|Imagem 3D|Image 3D
+Mở để độ tiếp|Open and tune|Abrir y modificar|打开并改装|Abrir e modificar|Ouvrir et modifier
+Không xem được ở đây. Bấm Mở để xem trên trang chính.|It can't be shown here. Press Open to see it on the main page.|No se puede ver aquí. Pulsa Abrir para verlo en la página principal.|无法在此显示。点击“打开”在主页面查看。|Não dá para ver aqui. Toque em Abrir para ver na página principal.|Impossible de l'afficher ici. Appuyez sur Ouvrir pour la voir sur la page principale.
+{n} xe|{n} cars|{n} autos|{n} 辆车|{n} carros|{n} voitures
+Xe nổi tiếng|Famous cars|Autos famosos|名车|Carros famosos|Voitures célèbres
+Tên bản độ hoặc tên xe|Name of the build or the car|Nombre de la versión o del auto|改装版或车辆名称|Nome da versão ou do carro|Nom de la version ou de la voiture
+Loại bản độ|Kind of build|Tipo de versión|改装类型|Tipo de versão|Type de version
+Ảnh bản thường|Photo of the plain car|Foto del auto normal|普通版照片|Foto do carro comum|Photo de la version normale
+Chưa có ảnh|No photo yet|Sin foto|暂无照片|Sem foto|Pas de photo
+Bản Save Garage này chưa hỗ trợ. Hãy cập nhật Save Garage.|This version of Save Garage isn't supported. Update Save Garage.|Esta versión de Save Garage no es compatible. Actualiza Save Garage.|不支持此版本的 Save Garage，请更新。|Esta versão do Save Garage não é compatível. Atualize o Save Garage.|Cette version de Save Garage n'est pas prise en charge. Mettez Save Garage à jour.
 Chọn phong cách, tool phối cả chiếc xe cho hợp nhau. Hoặc tự đổi từng món. Xong bấm Tạo mã rồi dán vào Save Garage.|Pick a style and the tool matches the whole car. Or change parts one by one. Then press Make code and paste it into Save Garage.|Elige un estilo y la herramienta combina todo el auto. O cambia pieza por pieza. Luego crea el código y pégalo en Save Garage.|选择一种风格，工具会搭配整辆车。也可以逐件更换。完成后生成代码，粘贴到 Save Garage。|Escolha um estilo e a ferramenta combina o carro todo. Ou troque peça por peça. Depois crie o código e cole no Save Garage.|Choisissez un style et l'outil assortit toute la voiture. Ou changez pièce par pièce. Puis créez le code et collez-le dans Save Garage.
 Thử với một xe bất kỳ|Try it on any car|Probar con un auto cualquiera|随便选一辆车试试|Testar com um carro qualquer|Essayer avec une voiture au hasard
 Loại mã khác, dành cho studio 3D của Save Garage. Ô Share and import không đọc được mã này|Another kind of code, for Save Garage's 3D studio. The Share and import box can't read it|Otro tipo de código, para el estudio 3D de Save Garage. La casilla Share and import no lo lee|另一种代码，用于 Save Garage 的 3D 工作室。Share and import 框无法读取|Outro tipo de código, para o estúdio 3D do Save Garage. A caixa Share and import não o lê|Un autre type de code, pour le studio 3D de Save Garage. La case Share and import ne le lit pas

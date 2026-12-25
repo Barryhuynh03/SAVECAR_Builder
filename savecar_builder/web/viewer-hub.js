@@ -139,6 +139,26 @@ class CarViewer {
     return this.part.show(part);
   }
   closePart() { this.part?.close(); }
+  // a whole build of any car in a window of its own, next to the car on show, in the same quality and before the same background.
+  // words: all its parts as hex. -> 'shown' | 'lack' (no 3D files that can be read) | 'none' (this Save Garage can't draw it)
+  async previewBuild(host, model, words) {
+    if (!Showroom) return 'none';
+    this.hq ||= new HQView(this.hqHost, Showroom, this.on);      // for its data only: what is on show stays
+    if (!this.build) {
+      const box = document.createElement('div'), quiet = () => {};
+      box.style.cssText = 'position:absolute;inset:0';
+      host.replaceChildren(box);
+      this.build = new HQView(box, Showroom, {status: quiet, state: quiet, paint: quiet, spin: quiet, quality: this.on.quality, backdrop: this.on.backdrop, lowered: q => { this.on.lowered(q); this.build?.setBackdrop(); }});
+      this.build.data = m => this.hq.data(m);
+    }
+    return await this.build.load(model, words.map(w => ({word: w, cat: '', name: '', from: '', quiet: true}))) ? 'shown' : 'lack';
+  }
+  // livery: the word of its livery, if it wears one -> whether something of the build on show is not in the 3D files
+  buildLacks(livery) {
+    const s = this.build?.now?.spec;
+    return !!s && (s.missing.length > 0 || !!livery && !s.look.decals.some(d => d.group === 'livery.liveries.body_livery'));
+  }
+  closeBuild() { const b = this.build; this.build = null; if (b) { b.close(); b.dispose(); b.host.remove(); } }      // its graphics memory is given back
 
   setCamera(name) { if (this.active === 'hq' || this.active === 'kept') this[this.active].setCamera(name); else if (this.active === 'old') this.old.setCamera(name); }
   // what stands behind the car; the old viewer has none

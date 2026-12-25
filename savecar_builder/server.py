@@ -26,7 +26,7 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.3'
+VERSION = '0.0.4'
 WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-legacy.js', 'backdrops.js')}}
 
 if not os.path.isdir(ENGINE):
@@ -264,6 +264,8 @@ def models():
             'class': m.get('class') or vmeta.get('category') or 'Other',
             'buildable': buildable,
             'note': m.get('reason') or '',
+            # ready-made builds to start from, where there is no plain one
+            'named': 0 if buildable or name in NO_CODE else sum(1 for (h, k), _ in _recipes() if h == mh and not _aircraft(h, k)),
             'looks': len(data.ALL['police'].get(name) or ()) if name not in NO_CODE else 0,        # police cars the game has of it
             # what puts it under Police & Emergency: police liveries of the game's, or police cars to start from
             'police': max(len(police_kit(garage.J(name))[0]), len(data.ALL['police'].get(name) or ()) + len(data.LOOKS.get(name) or ())),
@@ -357,6 +359,20 @@ def mended(car):
 def police_words(name):
     """The parts of the game's own police car: what a car without a known stock build starts from. () if there is none."""
     return next((mended(vs.decode(x[5]))[0]['words'] for x in data.ALL['police'].get(name) or ()), ())
+
+
+STARTS = {}         # model: the parts of each ready-made car it can start from
+
+
+def start_words(name, words):
+    """What a car with these words started from, where Save Garage has no plain build of it: of the game's police cars and the
+    ready-made builds the one it shares the most parts with. () if there is none."""
+    if name not in STARTS:
+        mh = garage.J(name)
+        STARTS[name] = [{w.lower() for w in mended(vs.decode(x[5]))[0]['words']} for x in data.ALL['police'].get(name) or ()] + [
+            {'%08x' % (w & 0xffffffff) for w in r['parts']} for (h, k), r in _recipes() if h == mh and not _aircraft(h, k)]
+    have = {w.lower() for w in words}
+    return max(STARTS[name], key=lambda c: len(c & have), default=())
 
 
 def studio_car(code):
@@ -663,7 +679,7 @@ def fit_args(name, fits, donor=None):
     bases = stock.bases(mh)
     if donor is None:
         donor = {'%08x' % (w & 0xffffffff) for w in (bases[0][2] if bases else ())}
-    out, gone = paint.swaps({k: str(w).lower() for k, w in fits.items() if k in paint.LABEL}, donor), set()
+    out, gone = paint.swaps({k: str(w).lower() for k, w in fits.items() if k in paint.LABEL}, donor, stock.factory(mh) or start_words(name, donor)), set()
     for cid, w in fits.items():
         if cid in paint.LABEL:
             continue
@@ -950,7 +966,7 @@ def on_base(model, plate, req):
         return vs.encode(car), None, None
     mh = garage.J(model)
     zin = set(stock.factory(mh))
-    worn = zin or {w.lower() for w in police_words(model)}      # a slot's 'zin' is what any build of such a car has: only what this one had goes back on
+    worn = zin or start_words(model, car['words'])      # a slot's 'zin' is what any build of such a car has: only what this one had goes back on
     words = {w.lower() for w in car['words']}
     lists = model_slots(model)
     slots = {x['slot']: x for x in lists['slots']}
@@ -964,7 +980,8 @@ def on_base(model, plate, req):
             if k not in sets and k not in swaps and w in (slots[k]['stock'] or ()):
                 sets[k] = w
     args, new, fills = ['--base-code', code], {}, gm.slots(mh)
-    stock_in = lambda i, ws=(): sorted({*(worn.intersection(ws) if worn else ws), *(x for x in zin if place(model, x) == i)})
+    # off: the part that is taken off. It goes for good where the car only started with it, as no plain build is there to go back to
+    stock_in = lambda i, ws=(), off='': sorted({*(worn.intersection(ws) if worn else ws), *(x for x in worn if place(model, x) == i)} - (set() if zin else {off}))
 
     def stock_back(ws):
         for x in sorted(set(ws) - words):
@@ -976,7 +993,7 @@ def on_base(model, plate, req):
         if (k, w) in odd and (sets.get(k, w) != w or k in swaps):       # one the Mod shop does not list is not replaced by itself
             args += ['--fit', '=' + w]
         if k not in sets and k not in swaps:                            # taken off again: back to the stock part
-            own = stock_in(slots[k]['hash'], slots[k]['zin'])
+            own = stock_in(slots[k]['hash'], slots[k]['zin'], w)
             if len(own) == 1 and own[0] in shop[k]:
                 new[k] = own[0]
             elif own or (k, w) in odd or not fills[k]['nullable']:
@@ -984,16 +1001,16 @@ def on_base(model, plate, req):
                 args += ['--fit', '=' + w]
             else:
                 new[k] = 'none'
-    for a, b in paint.back([k for k in was['fit'] if k in paint.LABEL and k not in fits], words, stock.factory(mh)):
+    for a, b in paint.back([k for k in was['fit'] if k in paint.LABEL and k not in fits], words, stock.factory(mh) or sorted(worn)):
         args += ['--fit', a + '=' + b]
     for k, w in was['fit'].items():
         if k not in fits and k not in paint.LABEL:
             # a part for one axle and the part for both take each other's place: the stock ones of the lists without a pick go on again
             pair = next(((a, *b) for a, b in PAIRS if k in (a, *b)), (k,))
             free = [] if pair[0] in fits else [i for i in pair if i not in fits and (i != pair[0] or not any(j in fits for j in pair[1:]))]
-            stock_back(x for i in free for x in stock_in(i, in_list.get(i, set()) & zin))
+            stock_back(x for i in free for x in stock_in(i, in_list.get(i, set()) & worn, w))
             if k not in in_list:                # a bag of unrelated parts
-                stock_back(x for x in zin if spot(model, x) == spot(model, w))
+                stock_back(x for x in worn if spot(model, x) == spot(model, w) and (zin or x != w))
             args += ['--fit', '=' + w]
     for k, w in was_swap.items():
         if swaps.get(k) != w:
@@ -1173,6 +1190,81 @@ def read_car(car):
             'set': sets, 'fit': fits, 'swap': swap, 'unknown': len([w for w in words if w not in done]), 'rest': [w for w in words if w not in done]}
 
 
+def _recipes():
+    """[((model hash, key), recipe)] of every ready-made build Save Garage names; [] in an older one."""
+    try:
+        import standout
+        return list(standout.offered())
+    except (ImportError, AttributeError):
+        return []
+
+
+def _aircraft(mh, key):
+    import standout
+    return standout.kind(mh, key) == 'called'
+
+
+def starter(cars):
+    """What a car without a plain build starts from: the game's police car, or else its first ready-made build. None: neither."""
+    return next((c for c in cars if c['kind'] == 'police'), None) or next((c for c in cars if c['code'] and c['kind'] != 'called'), None)
+
+
+def _ready(mh, key, r):
+    """({key, name, kind, pic, code}, the car as decoded) of one of them. Raises when this Save Garage can't write it."""
+    import standout
+    car = {'model': '%08x' % (mh & 0xffffffff), 'preset': '%08x' % (r['saved_preset'] & 0xffffffff), 'name': ['00000000'] * 2, 'plate': 'BOB  RU ',
+           'words': ['%08x' % (w & 0xffffffff) for w in r['parts']],
+           'rows': [['%08x' % (it & 0xffffffff), '%08x' % (sl & 0xffffffff), bool(eq), 1] for it, sl, eq in r['children']]}
+    vs.catalogue_check(car)
+    code = vs.encode(car)
+    label = re.sub(r'\s*\((?:mission version)[^)]*?(?:config (\d+))?\)', lambda m: ' (mission%s)' % (' ' + m.group(1) if m.group(1) else ''), r['name'])
+    label = re.sub(r'\s*\(configuration (\d+)\)', r' (\1)', label)
+    pic = standout.picture(mh, key)
+    return {'key': '%08x' % (key & 0xffffffff), 'name': label, 'kind': standout.kind(mh, key), 'pic': '/pic/standouts/' + pic if pic else '', 'code': code}, vs.decode(code)
+
+
+FAMOUS = None
+DRAWN = os.path.join(HERE, 'web', 'famous')      # pictures of builds that have no photo, taken in the 3D view (<model>-<key>.webp)
+
+
+def famous():
+    """The page of famous cars: each ready-made build Save Garage names, of every car, by name. [{model, key, name, kind, pic, code}]"""
+    global FAMOUS
+    if FAMOUS is None:
+        out = []
+        for (mh, key), r in _recipes():
+            m = garage.MODELS.get(mh)
+            if not m or not m['name'] or m['name'] in NO_CODE:
+                continue
+            try:
+                x = _ready(mh, key, r)[0]
+                if not x['pic'] and os.path.isfile(os.path.join(DRAWN, '%s-%s.webp' % (m['name'], x['key']))):
+                    x.update(pic='/web/famous/%s-%s.webp' % (m['name'], x['key']), drawn=True)
+                if x['kind'] != 'called':       # aircraft: a code would park one in a garage, and the game may refuse such a save
+                    out.append(dict(x, model=m['name']))
+            except (garage.fl.FeatureError, KeyError, ValueError, TypeError):
+                continue
+        n = {}
+        for x in out:                           # as configurations() tells two of one name apart
+            k = (x['model'], x['name'])
+            n[k] = n.get(k, 0) + 1
+            if n[k] > 1:
+                x['name'] += ' #%d' % n[k]
+        # those with a photo of their own first, then the special cars, then the game's mission and plain looks
+        FAMOUS = sorted(out, key=lambda x: (not x['pic'], x['kind'] not in ('standout', 'game'), x['name'].lstrip("'").lower(), x['model']))
+    return FAMOUS
+
+
+def famous_words(name, key):
+    """{words, livery}: every part of one of them, for the 3D view, and which one is its livery ('': it wears none)."""
+    x = next((x for x in famous() if x['model'] == name and x['key'] == key), None)
+    if not x:
+        raise ValueError('unknown build')
+    car = vs.decode(x['code'])
+    has = read_car(car)
+    return {'words': car['words'], 'livery': has['set'].get('livery') or has['fit'].get('json_livery') or ''}
+
+
 def configurations(name):
     """The ready-made builds Save Garage has of a car (standouts, the game's own looks and mission versions), as codes:
     [{key, name, kind, pic, code, plate, set, fit, swap, unknown, rest}]."""
@@ -1180,27 +1272,16 @@ def configurations(name):
     if mh not in garage.MODELS:
         raise ValueError('unknown model')
     out, seen = [], []
-    try:
-        import standout
-        recipes = [(k, r) for k, r in standout.offered() if k[0] == mh]
-    except (ImportError, AttributeError):       # an older Save Garage
-        recipes = []
-    for (_, key), r in recipes:
-        car = {'model': '%08x' % (mh & 0xffffffff), 'preset': '%08x' % (r['saved_preset'] & 0xffffffff), 'name': ['00000000'] * 2, 'plate': 'BOB  RU ',
-               'words': ['%08x' % (w & 0xffffffff) for w in r['parts']],
-               'rows': [['%08x' % (it & 0xffffffff), '%08x' % (sl & 0xffffffff), bool(eq), 1] for it, sl, eq in r['children']]}
+    for (h, key), r in _recipes():
+        if h != mh:
+            continue
         try:
-            vs.catalogue_check(car)
-            code = vs.encode(car)
-            x = read_car(vs.decode(code))
+            head, car = _ready(mh, key, r)
+            x = read_car(car)
         except (garage.fl.FeatureError, KeyError, ValueError, TypeError):
             continue
-        label = re.sub(r'\s*\((?:mission version)[^)]*?(?:config (\d+))?\)', lambda m: ' (mission%s)' % (' ' + m.group(1) if m.group(1) else ''), r['name'])
-        label = re.sub(r'\s*\(configuration (\d+)\)', r' (\1)', label)
-        pic = standout.picture(mh, key)
-        seen.append(set(car['words']))
-        out.append({'key': '%08x' % (key & 0xffffffff), 'name': label, 'kind': standout.kind(mh, key), 'pic': '/pic/standouts/' + pic if pic else '', 'code': code,
-                    **{k: x[k] for k in ('set', 'fit', 'swap', 'unknown', 'rest')}})
+        seen.append({'%08x' % (w & 0xffffffff) for w in r['parts']})
+        out.append({**head, **{k: x[k] for k in ('set', 'fit', 'swap', 'unknown', 'rest')}})
     for i, (label, kind, livery, _, spec, code) in enumerate(data.ALL['police'].get(name) or ()):
         try:
             car = vs.decode(code)
@@ -1289,7 +1370,7 @@ def new_seed(style, avoid=()):
 
 
 def random_car(name, req, seed):
-    """One random build: random_builder's answer, plus 'base' when it is made on one of the game's police cars."""
+    """One random build: random_builder's answer, plus 'base' when it is made on a ready-made car."""
     with LOCK:
         cars = model_slots(name)
     r = rb.randomize_build(
@@ -1311,9 +1392,9 @@ def random_car(name, req, seed):
         r = dict(r, set={k: w for k, w in r['set'].items() if w not in on.get(k, ())})
         on = {c['id']: c['factory'] for c in cars['extra'] if c['id'] not in paint.LABEL}
         r['fit'] = {k: w for k, w in r['fit'].items() if on.get(k) != w}
-    if not r.get('base') and not stock.bases(garage.J(name)) and data.ALL['police'].get(name):
-        with LOCK:              # Save Garage knows this car only as a police car: that one is what the parts go on
-            c = next((c for c in configurations(name) if c['kind'] == 'police'), None)
+    if not r.get('base') and not stock.bases(garage.J(name)):
+        with LOCK:              # Save Garage has no plain build of this car: a ready-made one is what the parts go on
+            c = starter(configurations(name))
         if c:
             r = dict(r, set={**c['set'], **r['set']}, fit={**c['fit'], **r['fit']}, swap={**c['swap'], **r['swap']}, base=base_of(c))
     return r
@@ -1514,7 +1595,7 @@ def models_now():
         if not m['has_3d']:
             h = model_hash(m['model'])
             m = dict(m, has_3d=KEPT.way(h) is not None or OWN.has(h), hash=h, in_sg=h in KEPT.cars())
-        out.append(m)
+        out.append(dict(m, crash=True) if m['model'] in rb.CRASH_WARN_MODELS else m)
     return out
 
 
@@ -1626,6 +1707,9 @@ class H(BaseHTTPRequestHandler):
         elif re.fullmatch(r'/web/backdrops/[a-z]+(\.glb|\.json|_lm\.webp)', path):          # the rooms behind a car
             p = os.path.join(HERE, 'web', 'backdrops', path[15:])
             return self.send_found(os.path.isfile(p) and p, {'b': 'model/gltf-binary', 'n': 'application/json', 'p': 'image/webp'}[p[-1]])
+        elif re.fullmatch(r'/web/famous/[a-z0-9_]+-[0-9a-f]{8}\.webp', path):
+            p = os.path.join(HERE, 'web', 'famous', path[12:])
+            return self.send_found(os.path.isfile(p) and p, 'image/webp', 'max-age=86400')
         elif path.startswith('/3dkept/'):
             return self.send_found(KEPT.file(unquote(path[8:])), 'model/gltf-binary')
         elif path.startswith('/3down/'):
@@ -1750,9 +1834,17 @@ def get_facts(q):
     return {'facts': carfacts.ALL['cars'].get(name), 'seen': carfacts.ALL['seen'].get(name) or []}
 
 
+def get_famous_parts(q):
+    try:
+        return famous_words(q.get('m', ''), q.get('key', ''))
+    except ValueError:
+        raise NotFound('unknown build') from None
+
+
 GETS = {
     '/api/saved': asks()(get_saved), '/api/presets': asks()(get_presets), '/api/facts': asks()(get_facts), '/api/kits': asks()(lambda q: carfacts.ALL['kits']),
     '/api/models': asks()(lambda q: models_now()), '/api/model': asks(lock=True)(of_model(model_slots)), '/api/configs': asks(lock=True)(of_model(configurations)),
+    '/api/famous': asks(lock=True)(lambda q: famous()), '/api/famous/parts': asks(lock=True)(get_famous_parts),
     '/api/borrow': asks(lock=True)(get_borrow), '/api/bumpers': asks()(lambda q: search_bumpers(q=q.get('q', ''), side=q.get('side', 'all'), model=q.get('m', ''))),
     '/api/3d/status': asks()(lambda q: status_3d()), '/api/3d/index': asks()(lambda q: ASSETS_3D.hq_index()),
     '/api/3d/meta': asks()(get_meta), '/api/3d/kept': asks()(get_kept),

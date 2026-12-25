@@ -185,6 +185,14 @@
   dialog::backdrop{background:rgba(0,0,0,.62)}
   dialog header{display:flex;height:auto;padding:13px 18px;justify-content:space-between}
   dialog h2{font-size:17px}
+  #famModal{width:min(1180px,calc(100vw - 32px));height:86vh} .fam-top{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)} .fam-top input{flex:2 1 220px;width:auto} .fam-top select{flex:1 1 120px;width:auto}
+  .fam-body{flex:1;min-height:0;display:flex} #famModal .scroll{flex:1;min-width:0;overflow-y:auto} .fam-3d{flex:none;width:min(46%,520px);display:flex;flex-direction:column;border-left:1px solid var(--line)} .fam-3d[hidden]{display:none}
+  .fam-3d .view{position:relative;flex:1;min-height:0;background:var(--bg)} .fam-3d .view>div{position:absolute;inset:0} #fam3dView canvas{display:block;width:100%!important;height:100%!important} .fam-3d .view{overflow:hidden} .fam-3d .msg{display:grid;place-items:center;text-align:center;padding:18px;color:var(--sub);pointer-events:none} .fam-3d .cap{padding:12px 16px;display:grid;gap:3px;border-top:1px solid var(--line)} .fam-3d .cap small{color:var(--mute)} .fam-3d .row{margin-top:7px;flex-wrap:wrap}
+  .fam-3d .cap .warn{color:var(--warn)} .fam-3d .warn:empty{display:none}
+  .fam article.on{border-color:var(--accent)}
+  @media (max-width:760px){.fam-body{flex-direction:column} .fam-3d{order:-1;width:100%;border-left:0;border-bottom:1px solid var(--line)} .fam-3d .view{flex:none;height:28vh} .fam-3d .cap{padding:8px 16px 10px}} .fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px} .fam article{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden} .fam article:hover{border-color:var(--line2)}
+  .fam .shot{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:var(--raise);color:var(--mute);overflow:hidden} .fam .shot img{display:block;width:100%;height:100%;object-fit:cover} .fam .shot small{position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:6px;background:rgba(16,18,21,.86);color:var(--sub);font-size:12px}
+  .fam .txt{flex:1;padding:9px 11px 4px;display:grid;gap:2px;align-content:start;overflow-wrap:anywhere} .fam b{font-weight:600} .fam .txt small{color:var(--mute)} .fam .txt .warn{color:var(--warn)} .fam .row{padding:7px 11px 11px;flex-wrap:wrap}
   dialog .scroll{padding:16px 18px;display:grid;gap:11px;align-content:start}
   .spec{width:100%;border-collapse:collapse;font-size:14px} .spec th,.spec td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere} .spec th:first-child,.spec td:first-child{text-align:left;color:var(--sub);font-weight:400} .spec thead th{font-weight:600;color:var(--text)} .spec b{color:var(--accent)}
   .opts .seen{color:var(--ok,#6fcf97)} .worn .on{background:var(--accent-soft);border-color:var(--accent)}
@@ -214,6 +222,7 @@
   <span class="grow"></span>
   <select id="lang" aria-label="Ngôn ngữ" style="width:auto;height:30px;font-size:13px"></select>
   <button class="btn small" id="openCode">Nhập mã</button>
+  <button class="btn small" id="openFam">Xe nổi tiếng</button>
   <button class="btn small" id="openImport3D">File 3D</button>
 </header>
 
@@ -384,6 +393,12 @@
   <button class="btn main" type="submit" id="codeRead">Đọc mã</button>
   <p class="note" id="codeMsg" aria-live="polite"></p><div id="codeOut"></div>
 </form></dialog>
+
+<dialog id="famModal"><header><h2>Xe nổi tiếng</h2><button class="btn quiet small" data-close>Đóng</button></header>
+  <div class="fam-top"><input id="famQ" type="text" placeholder="Tên bản độ hoặc tên xe" aria-label="Tên bản độ hoặc tên xe"><select id="famKind" aria-label="Loại bản độ"></select><select id="famCls" aria-label="Loại xe"></select></div>
+  <div class="fam-body"><div class="scroll"><p class="note" id="famN" aria-live="polite"></p><div class="fam" id="famList"></div></div>
+  <section class="fam-3d" id="fam3d" aria-label="Xem 3D" hidden><div class="view"><div id="fam3dView"></div><div class="msg" id="fam3dMsg" role="status"></div></div>
+    <div class="cap"><b id="fam3dName"></b><small id="fam3dSub"></small><small class="warn" id="fam3dLack"></small><div class="row"><button type="button" class="btn small" id="fam3dOpen">Mở để độ tiếp</button><button type="button" class="btn small" id="fam3dCopy">Copy mã</button><span class="grow"></span><button type="button" class="btn quiet small" id="fam3dOff">Tắt 3D</button></div></div></section></div></dialog>
 
 <dialog id="saveModal" style="width:min(400px,calc(100vw - 32px))"><header><h2>Lưu bản độ</h2><button class="btn quiet small" data-close>Đóng</button></header><form class="scroll" id="saveForm">
   <label class="field">Tên<input id="saveNameInput" type="text" required></label>
@@ -1105,7 +1120,7 @@ $('#partList').oninput = e => {
 $('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; $('#partSearch').value = ''; $('#onlyChg').checked = false; activeCat = b.dataset.cat; openPart = ''; renderRail(); renderParts(); document.querySelector(`#rail [data-cat="${activeCat}"]`)?.focus(); };
 $('#partSearch').oninput = () => { openPart = ''; renderRail(); renderParts(); };
 $('#onlyChg').onchange = () => renderParts();
-$('#reset').onclick = () => { remember(); if (!cur.buildable){ useConfig(configs.find(c => c.kind === 'police')); return toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); } base = null; pick = {}; fit = {}; swap = {}; kept.clear(); lastSummary = ''; lastWarnings = []; changed(true); toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); };
+$('#reset').onclick = () => { remember(); if (!cur.buildable){ useConfig(starter()); return toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); } base = null; pick = {}; fit = {}; swap = {}; kept.clear(); lastSummary = ''; lastWarnings = []; changed(true); toast(t('Đã về zin. Bấm Hoàn tác để lấy lại.')); };
 $('#undo').onclick = () => step(history, future);
 $('#redo').onclick = () => step(future, history);
 document.addEventListener('keydown', e => {
@@ -1116,8 +1131,10 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- car list ---------- */
-// a car Save Garage has no plain build of can still be made when the game has it as a police car: that one is its base
-const canMake = m => !!m && (m.buildable || m.looks > 0);
+// a car Save Garage has no plain build of can still be made from a police car of the game or a ready-made build: that is its base
+const canMake = m => !!m && (m.buildable || m.looks > 0 || m.named > 0);
+// what a car without a plain build starts from (server.py: starter)
+const starter = () => configs.find(c => c.kind === 'police') || configs.find(c => c.code && c.kind !== 'called');
 const POLICE = 'Police & Emergency';
 function renderList(){
   const q = plain($('#q').value.trim()), cls = $('#clsSel').value, ok = $('#onlyOk').checked, d3 = $('#only3d').checked;
@@ -1176,9 +1193,10 @@ function renderNotes(){
   }
 }
 let asPolice = false;     // opened from the police section: it starts as a police car
-async function openModel(name, preset, police){
+let wanted = '';          // opened from the famous cars: the ready-made build it starts as
+async function openModel(name, preset, police, key){
   const m = MODELS.find(m => m.model === name); if (!m) return toast(t('Save Garage trên máy này chưa biết xe đó.'));
-  const seq = ++loadSeq; asPolice = !!police;
+  const seq = ++loadSeq; asPolice = !!police; wanted = key || '';
   cur = m; base = null; configs = []; strays = []; slots = []; extra = []; pick = {}; fit = {}; swap = {}; kept = new Set(); lentFor = null; lenders = []; lenderAt = ''; hidePeek(); history = []; future = []; openPart = ''; lastSummary = ''; lastWarnings = [];
   $('#onlyChg').checked = false; $('#partSearch').value = ''; $('#plate').value = preset ? preset.plate || '' : '';
   $('#list').querySelectorAll('.car').forEach(b => b.classList.toggle('sel', b.dataset.m === name));
@@ -1299,9 +1317,11 @@ async function loadConfigs(){
   const r = canMake(cur) ? await get('/api/configs?m=' + encodeURIComponent(m)).catch(() => []) : [];
   if (!cur || cur.model !== m) return;
   configs = Array.isArray(r) ? r : [];
-  if (!cur.buildable && !base){       // nothing else to start from; what was picked meanwhile stays on it
+  const want = wanted && configs.find(c => c.key === wanted); wanted = '';
+  if (want){ if (history.length) remember(); useConfig(want); }
+  else if (!cur.buildable && !base){       // nothing else to start from; what was picked meanwhile stays on it
     const mine = history.length ? {pick, fit, swap} : null;
-    useConfig(configs.find(c => c.kind === 'police'));
+    useConfig(starter());
     if (mine){ Object.assign(pick, mine.pick); Object.assign(fit, mine.fit); Object.assign(swap, mine.swap); for (const s in swap) delete pick[s]; changed(true); }
   }
   else if (asPolice && !base && !history.length) {      // the police spec takes no mods in the game: another one first
@@ -1336,6 +1356,64 @@ function useConfig(c){
   if (c && !$('#plate').value) $('#plate').value = cur.model.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
   changed(true);
 }
+
+/* ---------- famous cars: every ready-made build with a name, of all cars ---------- */
+let famAll = null, fam3dAt = -1, fam3dSeq = 0;
+const FAM_KIND = {special: ['Xe đặc biệt', ['standout', 'game']], mission: ['Xe trong nhiệm vụ', ['mission']], look: ['Cấu hình của game', ['look']]};
+function famFill(){
+  const k = $('#famKind').value, c = $('#famCls').value, l = famAll || [], cls = [...new Set(l.map(x => famCar(x).class))].sort((a, b) => t(a).localeCompare(t(b)));
+  $('#famKind').innerHTML = `<option value="">${esc(t('Tất cả'))}</option>` + Object.entries(FAM_KIND).map(([id, [n]]) => `<option value="${id}">${esc(t(n))}</option>`).join('');
+  $('#famCls').innerHTML = `<option value="">${esc(t('Mọi loại xe'))}</option>` + cls.map(x => `<option value="${esc(x)}">${esc(t(x))}</option>`).join('');
+  $('#famKind').value = k; $('#famCls').value = cls.includes(c) ? c : '';
+}
+const famCar = x => MODELS.find(m => m.model === x.model) || {model: x.model, label: x.model, class: 'Other'};
+function famRender(){
+  const q = $('#famQ').value.trim(), k = $('#famKind').value, c = $('#famCls').value;
+  const l = (famAll || []).map((x, i) => [x, i, famCar(x)]).filter(([x, , m]) => (!k || FAM_KIND[k][1].includes(x.kind)) && (!c || m.class === c) && (!q || FIND.has(q, plain(x.name).replace(/['’]/g, '') + ' ' + x.name + ' ' + m.label + ' ' + m.model)));
+  say('#famN', famAll ? l.length ? '{n} xe' : 'Không có xe nào khớp. Thử bỏ bớt bộ lọc.' : 'Đang tải...', {n: l.length});
+  $('#famList').innerHTML = l.map(([x, i, m]) => {
+    const own = m.pic && !m.page ? m.pic : '', kind = Object.values(FAM_KIND).find(f => f[1].includes(x.kind));
+    return `<article data-at="${i}"${i === fam3dAt ? ' class="on"' : ''}><button type="button" class="shot" ${m.has_3d ? 'data-fam3d' : 'data-fam'}="${i}" aria-label="${esc(m.has_3d ? t('Xem 3D') + ': ' + x.name : t('Mở {x}', {x: x.name}))}">${x.pic || own ? `<img src="${esc(x.pic || own)}" alt="" loading="lazy">` : ''}${x.pic && !x.drawn ? '' : `<small>${esc(t(x.drawn ? 'Hình 3D' : own ? 'Ảnh bản thường' : 'Chưa có ảnh'))}</small>`}</button>
+      <div class="txt"><b>${esc(x.name)}</b><small>${esc(m.label)} · ${esc(t(kind ? kind[0] : 'Cấu hình của game'))}</small>${m.crash ? `<small class="warn">${esc(t('Xe này từng làm crash game khi gọi giao xe. Nhớ sao lưu save.'))}</small>` : ''}</div>
+      <div class="row"><button type="button" class="btn small" data-fam="${i}">${esc(t('Mở'))}</button><button type="button" class="btn small" data-famcp="${i}">${esc(t('Copy mã'))}</button>${m.has_3d ? `<button type="button" class="btn small" data-fam3d="${i}">${esc(t('Xem 3D'))}</button>` : ''}</div></article>`; }).join('');
+}
+$('#openFam').onclick = async () => {
+  $('#famModal').showModal(); famFill(); famRender();
+  if (famAll) return;
+  const r = await get('/api/famous').catch(() => null);
+  if (!Array.isArray(r)) return say('#famN', 'Mất kết nối. Cửa sổ SAVECAR_builder còn mở không?');
+  if (!r.length) return say('#famN', 'Bản Save Garage này chưa hỗ trợ. Hãy cập nhật Save Garage.');
+  famAll = r; famFill(); famRender();
+};
+$('#famQ').oninput = $('#famKind').onchange = $('#famCls').onchange = () => { famRender(); $('#famModal .scroll').scrollTop = 0; };
+$('#famList').onclick = e => {
+  const b = e.target.closest('[data-fam],[data-famcp],[data-fam3d]'); if (!b) return;
+  if (b.dataset.famcp !== undefined) famCopy(famAll[b.dataset.famcp]);
+  else if (b.dataset.fam3d !== undefined) famLook(+b.dataset.fam3d);
+  else famOpen(famAll[b.dataset.fam]);
+};
+const famCopy = x => copyText(x.code, t('Đã copy. Trong Save Garage: Cars and garages › Share and import › dán mã.'), 7000);
+const famOpen = x => { $('#famModal').close(); switchTab('tune'); openModel(x.model, null, false, x.key); };
+const famMark = () => document.querySelectorAll('#famList article').forEach(a => a.classList.toggle('on', +a.dataset.at === fam3dAt));
+// the build itself in 3D, beside the list: from the user's own 3D files, drawn by the same viewer as the car on the page
+async function famLook(i){
+  const x = famAll[i], v = window.CarViewer3D, seq = ++fam3dSeq; fam3dAt = i; famMark();
+  $('#fam3d').hidden = false; $('#fam3dName').textContent = x.name; $('#fam3dSub').textContent = famCar(x).label;
+  say('#fam3dMsg', 'Đang tải...'); $('#fam3dView').style.visibility = 'hidden';        // not the last car under this one's name
+  let got = 'none', lack = false; say('#fam3dLack', '');
+  try {
+    const r = await fetch(`/api/famous/parts?m=${encodeURIComponent(x.model)}&key=${x.key}`), p = r.ok ? await r.json() : null;
+    if (seq !== fam3dSeq) return;
+    if (p && v && v.previewBuild) { got = await v.previewBuild($('#fam3dView'), x.model, p.words); lack = got === 'shown' && v.buildLacks(p.livery); }
+  } catch(e){ console.error(e); }
+  if (seq !== fam3dSeq) return;
+  $('#fam3dView').style.visibility = got === 'shown' ? '' : 'hidden';
+  if (lack) say('#fam3dLack', 'File 3D thiếu tem hoặc vài món của bản này. Mã vẫn đủ.');
+  say('#fam3dMsg', got === 'shown' ? '' : 'Không xem được ở đây. Bấm Mở để xem trên trang chính.');
+}
+function famLookOff(){ fam3dSeq++; fam3dAt = -1; famMark(); $('#fam3d').hidden = true; if (window.CarViewer3D && window.CarViewer3D.closeBuild) window.CarViewer3D.closeBuild(); }
+$('#fam3dOff').onclick = famLookOff; $('#famModal').addEventListener('close', famLookOff);
+$('#fam3dOpen').onclick = () => famOpen(famAll[fam3dAt]); $('#fam3dCopy').onclick = () => famCopy(famAll[fam3dAt]);
 
 /* ---------- code, copy, save ---------- */
 function setCode(text, kind){

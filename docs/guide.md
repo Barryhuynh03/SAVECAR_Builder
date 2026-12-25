@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.3.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.4.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -58,6 +58,13 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - A check over your own 3D files says which borrowed parts sit right, as a report you can save.
 - Take a spoiler, diffuser or other part from another car, if your car has a slot for it.
 - The game places a part by its mount point and a code cannot move it. SAVECAR_builder measures the 3D files of both cars, warns when a part would hang in the wrong place, and random builds skip those parts.
+
+### Famous cars
+- Every named build of the game that Save Garage knows, 267 in all, on one page: press **Famous cars** at the top.
+- Search by the name of the build or the car, or filter by kind and class. **Copy code** takes it as it is; **Open** lets you tune on from there.
+- With 3D files of your own, **View in 3D** shows the build itself, beside the list.
+- A picture marked **3D picture** was taken in the tool. **Photo of the plain car** means there is no picture of that build yet.
+- Aircraft are left out: a code would park one in a garage, and the game may refuse such a save.
 
 ### Ready-made versions and codes
 - Start from ready-made versions of a car that Save Garage knows, and change any part. Everything else stays.
@@ -148,6 +155,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.4** (25 December 2026): **Famous cars**, 267 named builds of the game on one page, with pictures, search and a 3D view. Cars that Save Garage has no plain build of, such as the Ruiner and the Jugular, now start from a ready-made one instead of being view only. Fixed: on police cars and other ready-made cars a part taken off again gives back the one that car came with, and a change elsewhere no longer resets the highlight of the second paint colour.
 - **0.0.3** (25 December 2026): fixes. One set of rims and one part per axle on a car, lent parts can always be taken off again, police cars go back to their stock rims, the line under a build names its real colours, and cars open faster in 3D. A seed can give a slightly different car than before.
 - **0.0.2** (25 December 2026): three backgrounds for the 3D view: a tuning workshop, a small garage and black.
 - **25 December 2026**: 47 more rims for cars that no Mod shop sells: retro, industrial, truck, police and factory ones. The list says which car of the game comes with a rim, or that none does; random builds leave them alone. A "Painted" part now says which paint of the car it follows: the car's colour, the second or the third.

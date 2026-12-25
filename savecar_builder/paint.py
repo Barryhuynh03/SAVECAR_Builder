@@ -59,10 +59,11 @@ def on(words):
     return {WHERE[w][0]: WHERE[w][1] for w in words if w in WHERE}
 
 
-def swaps(picks, words):
+def swaps(picks, words, own=()):
     """[(new word, 'old+old' or 'none')] that put the picks ({list id: word}) on a car with these words. A second layer painted
-    like the body follows it; one of another colour stays unless it is picked itself."""
-    now, want = on(words), {}
+    like the body follows it; one of another colour stays unless it is picked itself. own: the words the car started with; a layer
+    that gets its first colour again gets the highlight it had with it."""
+    now, want, first = on(words), {}, on(own)
     for cid, kind in ((COLOUR, 'Pc'), (SECOND, 'Sc'), (FINISH, 'Pf')):
         w = picks.get(cid)
         if w and (w not in WHERE or WHERE[w][0] != kind):
@@ -72,8 +73,8 @@ def swaps(picks, words):
         i = body if layer == 'P' or now.get(layer + 'c', now.get('Pc')) == now.get('Pc') else None
         if layer == 'S' and second is not None:
             i = second
-        if i is not None:
-            want[layer + 'c'], want[layer + 's'] = i, highlight(i)
+        if i is not None and now.get(layer + 'c') != i:         # a layer that has the colour already keeps the highlight it has, which may be another
+            want[layer + 'c'], want[layer + 's'] = i, first[layer + 's'] if first.get(layer + 'c') == i and layer + 's' in first else highlight(i)
         if finish is not None and (layer == 'P' or now.get(layer + 'f', now.get('Pf')) == now.get('Pf')):
             want[layer + 'f'] = finish
     return [(new, '+'.join(old) or 'none') for new, old in _change({k: WORDS[k][i] for k, i in want.items()}, words)]

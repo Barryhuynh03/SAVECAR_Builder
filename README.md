@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.3-ff6a3d" alt="Version 0.0.3">
+  <img src="https://img.shields.io/badge/version-0.0.4-ff6a3d" alt="Version 0.0.4">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -21,9 +21,15 @@ SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/sav
 
 All seven builds are the tool's own, made with one press each.
 
-## New in 0.0.2: your car in a workshop
+## New in 0.0.4: the famous cars
 
-The 3D view now has a place to stand in. Pick it under the car, at **Background**:
+<p align="center"><img src="docs/images/famous.png" alt="The Famous cars window: named builds with pictures, and one of them in 3D beside the list" width="100%"></p>
+
+Every named build of the game that Save Garage knows, on one page: **267 cars**, from Dre'Quan's Widebody Dubsta to the Charred Toros and the mission cars. Search by name, copy the code as it is, or open the car and tune on from there. With 3D files of your own you can look at each build from all sides first.
+
+## Your car in a workshop
+
+The 3D view has a place to stand in. Pick it under the car, at **Background**:
 
 | Background | What it is |
 |---|---|
