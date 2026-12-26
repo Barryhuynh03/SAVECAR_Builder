@@ -85,6 +85,7 @@ export class Picker {
   meshes(root, wanted) { const list = []; root.traverseVisible(o => { if (o.isMesh && wanted(this.id(o, root))) list.push(o); }); return list; }
 
   // the shapes of a part once more, in one plain colour over it. Their geometry is the car's own and is not given back here
+  // through: seen through what covers it, for a part that is wholly inside the car
   light(c, list, opacity, through) {
     this.dark(false);
     if (!list.length) return;
@@ -119,12 +120,24 @@ export class Picker {
       out.push(b);
     }
     this.leave(); this.clear(false);
-    this.light(c, list, 0.34, true);
+    this.light(c, list, 0.34, this.covered(c, list));
     this.fade = setTimeout(() => this.dark(), 1500);
     return out.sort((a, b) => a.distanceToPoint(c.camera.position) - b.distanceToPoint(c.camera.position));
   }
 
-  mark(c, key) { this.light(c, this.meshes(c.root, p => p.key === key), 0.36, true); this.held = true; }
+  mark(c, key) { this.light(c, this.meshes(c.root, p => p.key === key), 0.36, false); this.held = true; }
+  // whether other parts hide all of it from where the camera is; glass hides nothing
+  covered(c, list) {
+    const solid = [], own = new Set(list), p = new THREE.Vector3(), ray = new THREE.Raycaster(), eye = c.camera.position;
+    c.root.traverseVisible(o => { if (o.isMesh && (own.has(o) || ![].concat(o.material)[0].transparent)) solid.push(o); });
+    for (let i = 0; i < 16; i++) {
+      const o = list[i % list.length]; if (!o) return false;
+      o.getVertexPosition(Math.floor((i + 0.5) / 16 * o.geometry.attributes.position.count), p).applyMatrix4(o.matrixWorld);
+      ray.set(eye, p.sub(eye).normalize());
+      if (own.has(ray.intersectObjects(solid, false)[0]?.object)) return false;
+    }
+    return true;
+  }
   clear(tell = true) { this.over = ''; this.dark(); if (tell) { this.point(null); this.on(null); } }
 
   hide(key) { this.hidden.set(key, true); this.apply(); this.clear(); }

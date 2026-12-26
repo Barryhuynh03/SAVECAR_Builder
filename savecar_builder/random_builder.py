@@ -1472,7 +1472,7 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
             if cl == 'suspension kits':
                 whole, packs = rules.kits(ruled, prof, opts, inches)
                 pool = [p for p in (whole, packs) if p]
-                if pool and rng.random() < (0 if led and led['stance'] else rules.rule(ruled)['susp_prob']):
+                if pool and rng.random() < (0 if led and led['stance'] else taste.kit_chance(rules.rule(ruled)['susp_prob'], known)):
                     kit = rng.choice(rng.choice(pool))
                     fit[c['id']] = kit['w']
                 continue

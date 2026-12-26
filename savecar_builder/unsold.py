@@ -22,6 +22,7 @@ COATS = {
          'e0047bcc ec1df686 eca347e0 f02bf66e f3538189 f64c3e11 '),
     'T': ('0bfd0d38 1605b65b 202c38ce 597355fc 66a8d96f 687e24d9 74307e6e 79c88f2c 8eafc001 b07a9cb9 cd19b516 ce130ac0 cf5be0d6 d8382c51 ')}
 COATS = {w: c for c, l in COATS.items() for w in l.split()}
+POLICE = ('Vapid Police Issue', 'Bravado Police Issue', 'Police Issue Rims', 'Police Issue Classic Fives')         # the only ones the game has a name for
 KIND = {'retro': 'old', 'serv911': 'serv911', 'uni_70_classic': 'old', 'uni_80_classic': 'old', 'uni_steel': 'steel', 'industrial': 'industrial', 'truck': 'industrial'}
 _on = {}
 
@@ -34,7 +35,7 @@ def file_of(word):
 
 def label(word):
     kind, n = RIMS[word]
-    return 'Rim %s %d' % ({'serv911': 'Police'}.get(kind) or kind.replace('_', ' ').title(), n)
+    return POLICE[n - 1] if kind == 'serv911' else 'Rim %s %d' % (kind.replace('_', ' ').title(), n)
 
 
 def worn(cars, catalogue):

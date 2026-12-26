@@ -26,6 +26,11 @@ export class KeptView extends HQView {
     const v = Object.fromEntries(Object.entries(j.manifest.vehicles).map(([h, c]) => [h, onlyHere(c, j.files)]));
     return Object.values(readGarage({...j.manifest, vehicles: v}, base))[0];
   }
+  // a pick this car's kept models can show: all pieces of the part, or its stickers (a livery may be stickers alone)
+  shows(d, p) {
+    const here = f => !!f && d.have.has(f.url), m = !p.from && d.car.mods[p.word], v = d.car.tiers.web.pieces, s = d.car.decals[p.word];
+    return !!m && (m.pieces.length || s) && m.pieces.every(k => v[k] && (here(v[k].src) || v[k].hd)) && (!s || here(s.src) || here(s.hd)) && !!(d.car.hdcar || d.car.tiers.web.body.every(here));
+  }
   async draw({model, picks}, signal, current) {
     const same = this.shown?.model === model;
     if (!same) { this.flight?.forget(); this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
@@ -34,10 +39,7 @@ export class KeptView extends HQView {
     if (!current()) return false;
     if (!d.car) throw new Error('manifest.json');
     const here = f => d.have.has(f.url), mods = {};
-    for (const p of picks || []) {
-      const m = !p.from && d.car.mods[p.word], v = d.car.tiers.web.pieces;
-      if (m && m.pieces.length && m.pieces.every(k => v[k] && (here(v[k].src) || v[k].hd)) && (d.car.hdcar || d.car.tiers.web.body.every(here))) mods[m.slot] = p.word;
-    }
+    for (const p of picks || []) if (this.shows(d, p)) mods[d.car.mods[p.word].slot] = p.word;
     // another part than the configuration's: from the pieces, as the whole-car file can't change
     const asm = assemble(d.car, d.config, 'hd', {mods});
     const files = asm.files.filter(f => here(f.src)), key = files.map(f => f.src.url).join() + asm.hidden.join();

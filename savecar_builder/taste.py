@@ -140,6 +140,15 @@ def tune(cfg, t):
     return out
 
 
+def kit_chance(rule, t):
+    """How often a build wears a suspension kit, which throws the hand-set camber and track width away: the style's own
+    chance, moved towards the share of the cars that wear one."""
+    if not t['n']:
+        return rule
+    w = weight(t['n'])
+    return (1 - w) * rule + w * min(1.0, sum((t['parts'].get('suspension kits') or {}).values()) / t['n'])
+
+
 def likes(t, seed):
     """({list: part}, aero to leave off) of one build: each as often as the cars have it, so that builds stay different."""
     rng, like, bare, n = random.Random('taste/%s' % seed), {}, set(), t['n']

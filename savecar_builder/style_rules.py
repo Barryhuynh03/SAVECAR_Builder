@@ -133,7 +133,7 @@ RULES = {
         good={SEDAN, SPORT, SUPER}, ok={CLASSIC, MUSCLE, SUV, VAN},
         rims=['stanced', 'deep', 'dished', 'fractal', 'snowflake', 'concave', 'forged', 'mesh'],
         rims_no=['donk', 'off-road', 'steelie', 'police', 'suv'],
-        tyres=['lowpro', 'sport'], body_kit='street racing build',
+        tyres=['lowpro', 'sport', 'drift'], body_kit='street racing build',
         susp=['cambered stance', 'dropped stance'], susp_prob=0.7, boost='nitrous',
         carbon=ACCENT, panel=['carbon'] + PAINT, trim=['anodized', 'carbon'], tip=['anodized', 'titanium'],
         cloth=['velvet', 'suede', 'fade'], plate=['flame', 'modern']),

@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.6.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.7.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -167,6 +167,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.7** (27 December 2026): fixes. A clicked part no longer shines through the bonnet and the doors in 3D. Random showcars keep the camber and track width learned from players, which a suspension kit used to throw away, and can wear drift tyres. Four police rims have their real names. Liveries made of stickers only show on 3D models kept by Save Garage. A seed can give another car than before.
 - **0.0.6** (26 December 2026): fixes. 27 cars, among them the '90 Elegy, Cypher, Dominator and '65 Chino, now start from the ordinary stock car: until now they started from one of the game's one-off cars, whose parts and paint stayed in the code. **If you made a code for one of these cars before, make it again.** In **Compare with stock** the stock car has the right size on screens scaled to 125% or 150%. Clicking quickly from car to car no longer holds up the 3D view. A seed gives another build than before on those 27 cars.
 - **0.0.5** (26 December 2026): the 3D view is for working, not only for looking. The part under the mouse lights up and says its name, one click opens its list, and the camera flies to a part you open in the list. **Compare with stock** shows the stock car and your build in one picture, with a line to drag. Pieces of the car such as windows, lights and doors have names in all six languages.
 - **0.0.4** (25 December 2026): **Famous cars**, 267 named builds of the game on one page, with pictures, search and a 3D view. Cars that Save Garage has no plain build of, such as the Ruiner and the Jugular, now start from a ready-made one instead of being view only. Fixed: on police cars and other ready-made cars a part taken off again gives back the one that car came with, and a change elsewhere no longer resets the highlight of the second paint colour.

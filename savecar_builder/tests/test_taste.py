@@ -12,6 +12,7 @@ CB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ['SAVECAR_BUILDER_DATA'] = tempfile.mkdtemp()
 sys.path.insert(0, CB)
 import kinds  # noqa: E402
+import random_builder as rb  # noqa: E402
 import server as s  # noqa: E402
 import restraint  # noqa: E402
 import taste  # noqa: E402
@@ -57,6 +58,16 @@ class Taste(unittest.TestCase):
         self.assertTrue(100 < sum('tow hook' in g[0] for g in got) < 170)
         self.assertFalse(any('grill respray' in g[0] for g in got))
         self.assertTrue(any('diffuser' in g[1] for g in got) and not all('diffuser' in g[1] for g in got))
+
+    def test_kits_give_way_to_hand_set_stance(self):
+        self.assertEqual(taste.kit_chance(0.7, taste.empty()), 0.7)
+        t = {}
+        for _ in range(12):
+            taste.add(t, car('showcar', 'stance'))
+        self.assertAlmostEqual(taste.kit_chance(0.7, t['showcar:stance']), 0.7 * 4 / 16)
+        for _ in range(12):
+            taste.add(t, car('showcar', 'stance', like={'suspension kits': 'Dropped Stance'}))
+        self.assertTrue(0.5 < taste.kit_chance(0.7, t['showcar:stance']) < 0.7)
 
     def test_kinds_do_not_mix(self):
         t = {}
