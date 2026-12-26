@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.5-ff6a3d" alt="Version 0.0.5">
+  <img src="https://img.shields.io/badge/version-0.0.6-ff6a3d" alt="Version 0.0.6">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -202,7 +202,7 @@ If a feature from here goes into Save Garage or another project, please also lis
 
 - [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM: the engine and the 3D viewer. Support its author at https://savegarage.dev/support
 - [zemabinks/save-garage](https://github.com/zemabinks/save-garage), an unofficial version: extra part tables and viewer fixes
-- [Vice Versa](https://github.com/RH-J3/vice-versa-app) by RH-J3: the car specs and factory builds came by way of it
+- [Vice Versa](https://github.com/RH-J3/vice-versa-app) by RH-J3: the car specs and factory builds came by way of it, and the ordinary stock builds of 27 cars are from it
 - [LeonidaPedia](https://leonidapedia.wiki): car specs
 - Florinida and [Kerosene](https://github.com/ACDevkit/Kerosene): factory builds
 - [DriveBay](https://github.com/ImWeeabooTrash/DriveBay) by ImWeeabooTrash: which wheels each car drives

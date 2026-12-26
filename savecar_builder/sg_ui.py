@@ -8,6 +8,8 @@ Save Garage's NOTICE; commit 53032ec and others), some of them shortened:
   livery.patch   liveries of two layers; carbon stays visible under a livery; a body livery stays off the lamps
   loading.patch  bone textures freed with their model; a rim zone file that failed is asked for again
   memory.patch   the copies of tyre and look geometry freed with their car (about 21 MB at every change of a part)
+  leaving.patch  a car given up on while it loads: what comes in late is freed, and the next car does not wait for its reads;
+                 a borrowed shifter head drawn once
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
 A patch goes in whole or not at all: only when each of its places is in the file exactly once. A later Save Garage that
@@ -43,7 +45,7 @@ def hq_viewer(ui):
 
 # ---- the viewer and its fixes
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web', 'patches')
-NAMES = ('wheels', 'livery', 'loading', 'memory')
+NAMES = ('wheels', 'livery', 'loading', 'memory', 'leaving')
 _seen = {}
 
 

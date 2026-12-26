@@ -22,6 +22,8 @@ What comes from others:
                                        (GPL-3.0-or-later) and Kerosene (MIT, notice below); quick stances of sketchy-mike/Garage-Studio
                                        (GPL-3.0), from Predatuh; parts players have fitted of jazzbuzz/astraxo-gta6-save-editor (GPL-3.0);
                                        driven wheels of ImWeeabooTrash/DriveBay (GPL-3.0). Changed: only what this tool uses was taken
+  savecar_builder/plainstock.py        the ordinary stock builds of 27 cars, picked by RH-J3 for vice-versa-app (GPL-3.0). Changed: only the
+                                       part words are kept
   savecar_builder/armour.py            what the parts do: LeeXDA21 and RH-J3, in Save Garage
   photos of police cars                shown from GTA Wiki (gta.wiki) and not copied
 

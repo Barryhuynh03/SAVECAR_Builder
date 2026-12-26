@@ -1,0 +1,87 @@
+--- viewer3d.js
++++ viewer3d.js
+@@ -467,5 +467,9 @@
+     return this.prepare(gltf.scene);
+   }
+-  async open(src, opts) { return this.parse(await fetchModel(src, opts), {meshopt: !!src?.meshopt}); }
++  async open(src, opts) {
++    const obj = await this.parse(await fetchModel(src, opts), {meshopt: !!src?.meshopt});
++    if (opts?.signal?.aborted) { disposeTree(obj); throw new DOMException('aborted', 'AbortError'); }
++    return obj;
++  }
+   async openKept(src, opts = {}) {
+     if (src instanceof ArrayBuffer || !src?.url) return this.open(src, opts);
+@@ -474,8 +478,12 @@
+     if (t) { sceneCache.delete(key); sceneCache.set(key, t); opts.onProgress?.(src.size || 1, src.size || 1); }
+     else {
+-      let p = this.sgPending?.get(key);
+-      if (!p) { (this.sgPending ||= new Map()).set(key, p = this.open(src, opts).finally(() => this.sgPending.delete(key))); }
+-      t = await p;
++      // a read that a car given up on had started is no use to the next one: it ends with that car
++      const pending = this.sgPending ||= new Map();
++      let job = pending.get(key);
++      if (!job || job.signal !== opts.signal) pending.set(key, job = {signal: opts.signal, promise: this.open(src, opts)});
++      try { t = await job.promise; }
++      finally { if (pending.get(key) === job) pending.delete(key); }
+       if (!sceneCache.has(key)) keepScene(key, t);
++      else if (sceneCache.get(key) !== t) disposeTree(t);
+       t = sceneCache.get(key) || t;
+     }
+@@ -1914,14 +1922,15 @@
+     const prog = () => onProgress?.(got.reduce((a, b) => a + b, 0), total);
+     const objs = new Array(files.length);
+-    let next = 0;
++    let next = 0, failed = false;
+     const worker = async () => {
+       while (next < files.length) {
+         const i = next++;
+         objs[i] = await this.openKept(files[i].src, {signal, onProgress: g => { got[i] = g; prog(); }});
++        if (failed) { disposeTree(objs[i]); return; }      // the car was given up on while this one was read
+         if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+       }
+     };
+     try { await Promise.all(Array.from({length: Math.min(4, files.length)}, worker)); await this.fitForeign(files, objs, signal); }
+-    catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
++    catch (e) { failed = true; for (const o of objs) if (o) disposeTree(o); throw e; }
+     const car = new THREE.Group();
+     car.name = 'vehicle';
+@@ -1963,5 +1972,5 @@
+     const got = new Array(srcs.length).fill(0), total = srcs.reduce((a, s) => a + (s.size || 0), 0);
+     const objs = new Array(srcs.length);
+-    let next = 0;
++    let next = 0, failed = false;
+     const worker = async () => {
+       while (next < srcs.length) {
+@@ -1969,9 +1978,10 @@
+         try { objs[i] = await this.openKept(srcs[i], {signal, onProgress: g => { got[i] = g; onProgress?.(got.reduce((a, b) => a + b, 0), total); }}); }
+         catch (e) { if (!i || e?.name === 'AbortError') throw e; objs[i] = null; }   // a missing piece: the car without it
++        if (failed) { disposeTree(objs[i]); return; }      // the car was given up on while this one was read
+         if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+       }
+     };
+     try { await Promise.all(Array.from({length: Math.min(6, srcs.length)}, worker)); }
+-    catch (e) { for (const o of objs) if (o) disposeTree(o); throw e; }
++    catch (e) { failed = true; for (const o of objs) if (o) disposeTree(o); throw e; }
+     // EXPCODES' FORK: each file's root keeps its file name (mm-hq/<file>): the tyre zones are listed per file (mmPrints)
+     objs.forEach((o, i) => { const m = o && /^mm-hq\/([^/?#]+\.glb)$/.exec(String(srcs[i]?.url || '')); if (m) o.userData.mmFile = m[1]; });
+@@ -2010,4 +2020,14 @@
+     const altKey = p => `${p.asset || ''}|${p.from || ''}|${p.grp || ''}`;
+     const placed = new Set(pieces.map((p, i) => (onBody(i) ? altKey(p) : null)).filter(Boolean));
++    // A borrowed shifter head can name two places for the same choice, the lever's own bone and a mount on it that this car
++    // lacks or has right there: it is drawn once, on the bone. Places that lie apart still get one each.
++    const secondHead = (p, at) => {
++      if (p.mount !== 'mod_shifter_head_attach' || !p.donor?.url || !p.asset || !p.from || !p.src?.url || p.matrix || p.parentMount || p.skin || p.whole || p.origin) return false;
++      const head = nodes.get('shifter_head'), still = at && at.position.lengthSq() === 0 && at.quaternion.w === 1 && at.scale.x === 1 && at.scale.y === 1 && at.scale.z === 1;
++      const grp = String(p.grp || '').split(':');
++      if (!head || (at && (at.parent !== head || !still)) || grp.length !== 3 || grp[2] !== p.mount) return false;
++      return pieces.some((q, k) => objs[k + 1] && q.mount === 'shifter_head' && q.grp === `${grp[0]}:${grp[1]}:shifter_head` && q.from === p.from
++        && q.donor?.url === p.donor.url && q.asset === p.asset && q.src?.url === p.src.url && !q.matrix && !q.parentMount && !q.skin && !q.whole && !q.origin);
++    };
+     const fitted = [];
+     const inParts = (name, self) => { for (const f of fitted) if (f !== self) { const n = f.getObjectByName(name); if (n && n !== f) return n; } return null; };
+@@ -2038,4 +2058,5 @@
+       // mount point of that name on this car or its fitted parts it hangs on the car's root, as the game does (mmNoMount)
+       if (!at && (p.donor || p.origin)) at = inParts(sane(p.mount), o);
++      if (secondHead(p, at)) { disposeTree(o); objs[i + 1] = null; return; }
+       if (!at && (p.donor || p.origin) && placed.has(altKey(p))) { disposeTree(o); objs[i + 1] = null; return; }   // another copy of it found its bone
+       if (at) { at.add(o); fitted.push(o); if (p.donor || p.origin) placed.add(altKey(p)); }

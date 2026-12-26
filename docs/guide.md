@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.5.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.6.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -139,7 +139,7 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `paint.py`, `paint.json` | Colours and paint finishes |
 | `wide.py` | Wide bodies and the cars that can borrow one |
 | `studio.py` | Save Garage studio codes |
-| `stock.py` | The stock build of each car |
+| `stock.py`, `plainstock.py` | The stock build of each car; the ordinary build of the 27 cars whose only one in Save Garage is a one-off |
 | `policeparts.py`, `policepics.py` | The Police tab and its links to photos |
 | `kept.py` | Reads the 3D models Save Garage kept on this PC |
 | `colours.py` | One colour scheme per car: the paint, neutrals and one accent that goes with it |
@@ -162,11 +162,12 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 
 Run them inside Save Garage's `app` folder:
 
-    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
+    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour, test_plainstock)
     node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs savecar_builder/tests/zones.test.mjs
 
 ## Changes
 
+- **0.0.6** (26 December 2026): fixes. 27 cars, among them the '90 Elegy, Cypher, Dominator and '65 Chino, now start from the ordinary stock car: until now they started from one of the game's one-off cars, whose parts and paint stayed in the code. **If you made a code for one of these cars before, make it again.** In **Compare with stock** the stock car has the right size on screens scaled to 125% or 150%. Clicking quickly from car to car no longer holds up the 3D view. A seed gives another build than before on those 27 cars.
 - **0.0.5** (26 December 2026): the 3D view is for working, not only for looking. The part under the mouse lights up and says its name, one click opens its list, and the camera flies to a part you open in the list. **Compare with stock** shows the stock car and your build in one picture, with a line to drag. Pieces of the car such as windows, lights and doors have names in all six languages.
 - **0.0.4** (25 December 2026): **Famous cars**, 267 named builds of the game on one page, with pictures, search and a 3D view. Cars that Save Garage has no plain build of, such as the Ruiner and the Jugular, now start from a ready-made one instead of being view only. Fixed: on police cars and other ready-made cars a part taken off again gives back the one that car came with, and a change elsewhere no longer resets the highlight of the second paint colour.
 - **0.0.3** (25 December 2026): fixes. One set of rims and one part per axle on a car, lent parts can always be taken off again, police cars go back to their stock rims, the line under a build names its real colours, and cars open faster in 3D. A seed can give a slightly different car than before.
@@ -183,7 +184,7 @@ Run them inside Save Garage's `app` folder:
 - **[Save Garage](https://github.com/NotHGM/save-garage)** by NotHGM: the engine and the 3D viewer. If you like it, support its author at https://savegarage.dev/support
 - **[zemabinks/save-garage](https://github.com/zemabinks/save-garage)**, an unofficial version: extra part tables and viewer fixes.
 - **[gta6-hash-database](https://github.com/NotHGM/gta6-hash-database)** by NotHGM (MIT): the game's own names of rims that no shop sells.
-- **[Vice Versa](https://github.com/RH-J3/vice-versa-app)** by RH-J3: the way the car specs and factory builds came here. Specs: **[LeonidaPedia](https://leonidapedia.wiki)**. Factory builds: Florinida and **[Kerosene](https://github.com/ACDevkit/Kerosene)**. Driven wheels: **[DriveBay](https://github.com/ImWeeabooTrash/DriveBay)** by ImWeeabooTrash.
+- **[Vice Versa](https://github.com/RH-J3/vice-versa-app)** by RH-J3: the way the car specs and factory builds came here, and the ordinary stock builds of 27 cars. Specs: **[LeonidaPedia](https://leonidapedia.wiki)**. Factory builds: Florinida and **[Kerosene](https://github.com/ACDevkit/Kerosene)**. Driven wheels: **[DriveBay](https://github.com/ImWeeabooTrash/DriveBay)** by ImWeeabooTrash.
 - **[Garage Studio](https://github.com/sketchy-mike/Garage-Studio)** by sketchy-mike, from Predatuh: the quick stances. **[Astra XO](https://github.com/jazzbuzz/astraxo-gta6-save-editor)** by JazzBuzz: parts players have fitted.
 - **LeeXDA21** and **RH-J3**, in Save Garage #397 and #395: the bulletproof parts.
 - **[jeantimex/showroom](https://github.com/jeantimex/showroom)** (MIT): ideas for the 3D rooms, such as baked light and a mirror floor.

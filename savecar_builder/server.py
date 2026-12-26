@@ -26,7 +26,7 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.5'
+VERSION = '0.0.6'
 WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-fly.js', 'zones.js', 'viewer-legacy.js', 'backdrops.js')}}
 
 if not os.path.isdir(ENGINE):
@@ -375,6 +375,18 @@ def start_words(name, words):
     return max(STARTS[name], key=lambda c: len(c & have), default=())
 
 
+def studio_stock(mh):
+    """The car a studio code counts its changes from: Save Garage's own stock car. Where that is a one-off (stock.py), what no list
+    has, and so no code can name, is the ordinary car's."""
+    theirs, plain = stock.theirs(mh), stock.plain(mh)
+    words = ['%08x' % w for w in theirs[0][2]] if theirs else []
+    if not plain:
+        return words
+    name, plain = garage.MODELS[mh]['name'], ['%08x' % w for w in plain]
+    listed = lambda w: bool(re.fullmatch('[0-9a-f]{8}', place(name, w) or ''))
+    return list(dict.fromkeys([w for w in words if listed(w)] + [w for w in plain if not listed(w)]))
+
+
 def studio_car(code):
     """A studio code as a car like vs.decode's: the stock car with the code's parts on -> (car, its name)."""
     p = studio.read(code)
@@ -382,7 +394,7 @@ def studio_car(code):
     if mh not in garage.MODELS:
         raise ValueError('share_unknown_model')
     name = garage.MODELS[mh]['name']
-    words = list(stock.factory(mh) or police_words(name))
+    words = studio_stock(mh) or list(police_words(name))
     if not words:
         raise ValueError('share_no_stock')
     gone, put, empty = dropped_on_import(mh), {}, set()
@@ -413,7 +425,7 @@ def studio_car(code):
 def studio_code(car, title=''):
     """A car as a studio code: every part that isn't the stock one, and the stock lists it left empty."""
     mh = int(car['model'], 16)
-    name, zin = garage.MODELS[mh]['name'], set(stock.factory(mh))
+    name, zin = garage.MODELS[mh]['name'], set(studio_stock(mh))
     own = own_places(name)
     lent = {v['w']: v['from'] for v in read_car(car)['swap'].values()}
     here = {place(name, w) for w in car['words']}

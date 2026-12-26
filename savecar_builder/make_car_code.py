@@ -276,6 +276,12 @@ def main():
         if bases[0][0] == vs.BASE_STOCK:
             raw = bytes.fromhex(garagestock.STOCK[mh]['parts_hex'])
             donor = [w for w in struct.unpack('<%dI' % (len(raw) // 4), raw) if w not in garage.TRACKER_WORDS]
+        try:                    # the ordinary build where Save Garage's only one is a one-off (stock.py)
+            sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+            import plainstock
+            donor = [int(w, 16) for w in plainstock.PLAIN[A.model].split()]
+        except (ImportError, KeyError):
+            pass
     trunk = garage.MODELS[mh].get('trunk') or 4
     key = 0x1001
     kids = [(garage.J('slotid_trunk'), garage.J('vehicle_trunk_storage_%d' % trunk))]
