@@ -153,6 +153,12 @@
   .peek .check{padding:0 11px 9px}
   .hit{position:absolute;z-index:9;width:min(280px,calc(100% - 24px));padding:11px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);display:grid;gap:3px;font-size:13px;color:var(--sub)} .hit[hidden]{display:none}
   .hit b{font-size:15px;font-weight:600;color:var(--text);overflow-wrap:anywhere;padding-right:24px} .hit .now{color:var(--accent);overflow-wrap:anywhere} .hit code{font-size:12px;overflow-wrap:anywhere}
+  .tip{position:absolute;z-index:8;max-width:min(260px,calc(100% - 24px));padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:rgba(16,18,21,.92);font-size:13px;color:var(--sub);pointer-events:none;display:grid;gap:1px;overflow-wrap:anywhere} .tip[hidden]{display:none} .tip b{font-weight:600;color:var(--text)}
+  .cmp{position:absolute;inset:0;z-index:4;touch-action:none;cursor:ew-resize;overflow:hidden} .cmp[hidden]{display:none}
+  .cmp .was{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#2b2f37 0,#17191e 58%,#101215 100%);clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+  .cmp .bar{position:absolute;top:0;bottom:0;left:var(--at);width:2px;margin-left:-1px;background:var(--accent);border:0;padding:0} .cmp .bar:focus-visible{outline:0} .cmp .bar:focus-visible::after{outline:2px solid var(--text);outline-offset:2px}
+  .cmp .bar::after{content:"\2194";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:20px;line-height:35px;text-align:center}
+  .cmp .side-l,.cmp .side-r{position:absolute;top:50%;transform:translateY(-50%);padding:4px 10px;border-radius:7px;background:rgba(16,18,21,.86);font-size:13px;font-weight:600;white-space:nowrap} .cmp .side-l{right:calc(100% - var(--at) + 30px)} .cmp .side-r{left:calc(var(--at) + 30px)}
   .hit .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px} .hit .shut{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mute);width:28px;height:28px;border-radius:7px;font-size:17px} .hit .shut:hover{background:var(--raise);color:var(--text)}
   .block{margin-bottom:22px;display:grid;gap:9px}
   .block>h3{font-size:15px;font-weight:600}
@@ -247,6 +253,8 @@
     <div class="cap"><b id="peekName"></b><span class="mute" id="peekFrom"></span><button class="hash" id="peekHash" title="Bấm để copy mã hash của món này" hidden><code></code></button></div>
     <label class="check" id="peekTry"><input id="tryOn" type="checkbox"> Xem luôn trên xe khi trỏ vào</label>
   </div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="cmp" id="cmp" hidden><div class="was" id="cmpWas"></div><span class="side-l">Xe zin</span><span class="side-r">Đang độ</span><button type="button" class="bar" id="cmpBar" role="slider" aria-label="Kéo để so xe zin với xe đang độ" aria-valuemin="0" aria-valuemax="100"></button></div>
   <div class="hit" id="hit" role="dialog" aria-label="Món đang chọn" hidden></div>
   <div class="stage-foot">
     <div id="stageStatus" title="Bấm để xem chi tiết"></div>
@@ -256,6 +264,8 @@
       <button class="btn small" data-cam="rear34">Sau</button>
       <button class="btn small" data-cam="top">Trên</button>
       <button class="btn small" id="btnRot">Xoay</button>
+      <button class="btn small" id="btnFly" title="Mở một món trong danh sách thì camera bay tới món đó">Bám món</button>
+      <button class="btn small" id="btnCmp" title="Đặt xe zin cạnh xe đang độ, kéo qua lại để xem khác gì" disabled>So với zin</button>
       <button class="btn small" id="btnHidden" hidden></button>
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
@@ -482,8 +492,8 @@ keep(QLOAD, null); $('#viewQ').value = viewQ;
 const BKEY = 'cb_3d_backdrop';
 let viewBg = kept3d(BKEY); if (!['light', 'medium', 'high'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
 $('#viewBg').value = viewBg;
-$('#viewBg').onchange = e => { viewBg = e.target.value; keep(BKEY, viewBg); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
-$('#viewQ').onchange = e => { viewQ = e.target.value; keep(QKEY, viewQ); window.CarViewer3D && window.CarViewer3D.setQuality(viewQ); };
+$('#viewBg').onchange = e => { cmpOff(); viewBg = e.target.value; keep(BKEY, viewBg); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
+$('#viewQ').onchange = e => { cmpOff(); viewQ = e.target.value; keep(QKEY, viewQ); window.CarViewer3D && window.CarViewer3D.setQuality(viewQ); };
 addEventListener('pagehide', () => keep(QLOAD, null));       // closed by the user, not by a lack of memory
 function initViewer(){
   const run = () => {
@@ -504,6 +514,8 @@ function onViewer(ev){
   if (ev.state === 'quality'){ viewQ = ev.quality; keep(QKEY, viewQ); $('#viewQ').value = viewQ; viewBg = 'light'; keep(BKEY, viewBg); $('#viewBg').value = viewBg; return toast(t('Card đồ họa không đủ bộ nhớ nên 3D đã giảm chất lượng.'), 5000); }
   if (viewQ === 'hd') keep(QLOAD, ev.state === 'loading' ? '1' : null);
   if (ev.state === 'part') return showHit(ev.part);
+  if (ev.state === 'point') return showTip(ev.part);
+  if (ev.state !== 'ready' && ev.state !== 'spin') cmpOff();
   renderHidden();
   if (ev.state !== 'spin') lastView = ev;
   if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); }
@@ -520,25 +532,53 @@ function onViewer(ev){
 /* ---------- a click on the car: which part it is, where it is listed; hide it, take it off or change it ---------- */
 let hit = null;
 const STRIPPED = /^(none$|no component overrides|no windshield|no panniers)/i;       // the choices that leave the place empty
-const boneName = b => { const k = String(b || '').toLowerCase(), s = k.replace(/_/g, ' '), vi = SLOT_VI[k] || LABEL_VI[s] || PART_VI[s] || {rim: 'Mâm', tyre: 'Lốp', bodyshell: 'Vỏ xe', chassis: 'Khung gầm'}[k]; return vi && window.I18N.lang !== 'en' ? t(vi) : s; };
+// the car's own pieces by the names in the 3D files: what they are called, and the part of the list that changes how they look
+const PANELS = [[/windscreen/, 'Kính chắn gió'], [/wiper/, 'Gạt mưa'], [/doorcard|sunvisor|interior|shifter|handbrake|park_brake|int_/, 'Nội thất'], [/seat/, 'Ghế'], [/steering/, 'Vô lăng'],
+  [/indicator_[lr]r/, 'Đèn xi nhan', 'd3e631b2'], [/indicator/, 'Đèn xi nhan', 'd0fabda3'], [/headlight|drlight/, 'Đèn trước', 'light_tint_front'], [/taillight|brakelight|bootlight/, 'Đèn sau', 'light_tint_rear'],
+  [/reversinglight/, 'Đèn lùi'], [/foglight/, 'Đèn sương mù'], [/platelight/, 'Đèn biển số'], [/light|marker/, 'Đèn phụ'], [/window|glass|sunroof/, 'Kính xe'], [/mirror/, 'Gương'], [/grill/, 'Lưới tản nhiệt'],
+  [/sidewall|tread|rubber|tyre/, 'Lốp', '85be39be'], [/^rim$/, 'Mâm', 'rims'], [/^brake|caliper|^hub/, 'Phanh'], [/exhaust/, 'Ống xả'], [/engine|blower/, 'Khoang máy'], [/aerial/, 'Ăng ten'], [/chassis|archliner|shock|link|driveshaft/, 'Khung gầm'],
+  [/bonnet/, 'Nắp capo', 'paint'], [/boot/, 'Cốp xe', 'paint'], [/door/, 'Cửa xe', 'paint'], [/wing|fender|quarter/, 'Vè xe', 'paint'], [/bumper_f/, 'Cản trước', 'paint'], [/bumper/, 'Cản sau', 'paint'], [/bodyshell|sill|roof|panel/, 'Vỏ xe', 'paint']];
+const panelOf = b => PANELS.find(([re]) => re.test(String(b || '').toLowerCase()));
+const boneName = b => { const k = String(b || '').toLowerCase(), s = k.replace(/_/g, ' '), vi = SLOT_VI[k] || LABEL_VI[s] || PART_VI[s] || panelOf(k)?.[1]; return vi ? t(vi) : s; };
 function hitItem(p){
   if (!p.word && !p.cat) return null;
   const all = allItems();
   if (p.from) return all.find(it => value(it) === p.word) || null;
   return all.find(it => (it.extra ? it.data.id : it.data.hash) === p.cat) || null;
 }
+// what a clicked or pointed-at part is called, and what is on it now
+const hitName = (p, it) => it ? title(it) : boneName(p.bone || p.asset || p.key);
+function hitNow(p, it){
+  if (!it) return '';
+  const v = value(it), w = v || p.word;
+  return v ? optName(it, v) : it.data.options.some(o => o.w === w) ? t('Zin: {x}', {x: optName(it, w)}) : t('Đồ zin của xe');
+}
+// a piece that is in no list itself: the part that changes it, such as the body paint for a door
+const besideIt = p => { const id = p.asset ? '' : panelOf(p.bone || p.key)?.[2]; return id ? allItems().find(it => it.id === (id === 'paint' ? PAINT_FIRST[0] : id)) || null : null; };
+const isPaint = it => it.id === PAINT_FIRST[0];
+const wideView = () => matchMedia('(min-width: 901px)').matches;       // the list is beside the car and not under it
+function showTip(p){
+  const box = $('#tip'); box.hidden = !p || !cur || !!hit; if (box.hidden) return;
+  const it = hitItem(p), now = hitNow(p, it), to = it || besideIt(p), act = !to ? '' : t(isPaint(to) ? 'Bấm để đổi màu sơn' : 'Bấm để đổi');
+  box.innerHTML = `<b>${esc(hitName(p, it))}</b>${now ? `<span>${esc(now)}</span>` : ''}${act ? `<span>${esc(act)}</span>` : ''}`;
+  const s = $('.stage').getBoundingClientRect(), x = p.x - s.left, y = p.y - s.top;
+  box.style.left = Math.max(12, x + 18 + box.offsetWidth > s.width - 12 ? x - 14 - box.offsetWidth : x + 18) + 'px';
+  box.style.top = Math.max(12, Math.min(y + 18, s.height - box.offsetHeight - 60)) + 'px';
+}
 function showHit(p){
+  $('#tip').hidden = true;
   const box = $('#hit'), it = p && cur && hitItem(p);
   hit = p && cur ? {p, it} : null; box.hidden = !hit;
   if (!hit) return;
-  const v = it && value(it), w = v || p.word, known = it && it.data.options.some(o => o.w === w) || v;
+  const v = it && value(it), w = v || p.word, to = it || besideIt(p);
   const bare = it && it.data.options.find(o => STRIPPED.test(o.name));
   const where = it && [ICON_CATS.find(c => c.id === it.cat)?.title || 'Khác', section(it)].map(x => t(x)).join(' › ');
-  box.innerHTML = `<button class="shut" data-hit="shut" aria-label="${esc(t('Đóng'))}">×</button><b>${esc(it ? title(it) : boneName(p.bone || p.asset || p.key))}</b>
-    ${it ? `<span class="now">${esc(v ? optName(it, v) : known ? t('Zin: {x}', {x: optName(it, w)}) : t('Đồ zin của xe'))}</span><span>${esc(t('Nằm ở: {x}', {x: where}))}</span>`
-      : `<span>${t('Không có trong danh sách món của xe nên chỉ ẩn được.')}</span>`}
+  box.innerHTML = `<button class="shut" data-hit="shut" aria-label="${esc(t('Đóng'))}">×</button><b>${esc(hitName(p, it))}</b>
+    ${it ? `<span class="now">${esc(hitNow(p, it))}</span>${wideView() ? '' : `<span>${esc(t('Nằm ở: {x}', {x: where}))}</span>`}`
+      : to ? '' : `<span>${t('Không có trong danh sách món của xe nên chỉ ẩn được.')}</span>`}
     <span><code>${esc(it && w ? w : p.asset || p.key)}</code></span>
-    <div class="acts"><button class="btn small" data-hit="hide" title="${esc(t('Chỉ để xem, không vào mã'))}">${t('Ẩn')}</button>${v ? `<button class="btn small" data-hit="stock">${t('Về zin')}</button>` : ''}${bare && w !== bare.w ? `<button class="btn small" data-hit="bare">${t('Xóa khỏi xe')}</button>` : ''}${it ? `<button class="btn small" data-hit="list">${t('Đổi món')}</button>` : ''}</div>`;
+    <div class="acts"><button class="btn small" data-hit="hide" title="${esc(t('Chỉ để xem, không vào mã'))}">${t('Ẩn')}</button>${v ? `<button class="btn small" data-hit="stock">${t('Về zin')}</button>` : ''}${bare && w !== bare.w ? `<button class="btn small" data-hit="bare">${t('Xóa khỏi xe')}</button>` : ''}${to && !wideView() ? `<button class="btn small" data-hit="list">${t(isPaint(to) ? 'Đổi màu sơn' : 'Đổi món')}</button>` : ''}</div>`;
+  if (to && wideView()) goTo(to);         // the list opens by itself where both are in sight
   const s = $('.stage').getBoundingClientRect(), put = (at, size, room) => Math.max(12, at + 16 + size > room - 12 ? at - 16 - size : at + 16);
   box.style.left = Math.min(put(p.x - s.left, box.offsetWidth, s.width), s.width - box.offsetWidth - 12) + 'px';
   box.style.top = Math.max(12, Math.min(put(p.y - s.top, box.offsetHeight, s.height), s.height - box.offsetHeight - 60)) + 'px';
@@ -559,7 +599,7 @@ $('#hit').onclick = e => {
   if (act === 'hide'){ v.hidePart(p.key); renderHidden(); }
   else v.closePick();
   if (act === 'stock' || act === 'bare'){ setPart(it, act === 'bare' ? it.data.options.find(o => STRIPPED.test(o.name)).w : ''); toast(t('Đã đổi {x}. Bấm Hoàn tác để lấy lại.', {x: title(it)})); }
-  if (act === 'list') goTo(it);
+  if (act === 'list') goTo(it || besideIt(p));
 };
 $('#btnHidden').onclick = () => { window.CarViewer3D.showHidden(); renderHidden(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hit) window.CarViewer3D.closePick(); });
@@ -576,8 +616,41 @@ $('#emptyCard').addEventListener('click', async e => {
   $('#doRand').click();
 });
 $('#emptyCard').onclick = e => { if (e.target.closest('[data-import]')) openImport(); };
-document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => window.CarViewer3D && window.CarViewer3D.setCamera(b.dataset.cam));
-$('#btnRot').onclick = () => { autoRot = !autoRot; $('#btnRot').classList.toggle('on', autoRot); window.CarViewer3D && window.CarViewer3D.setAutoRotate(autoRot); };
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { cmpOff(); window.CarViewer3D && window.CarViewer3D.setCamera(b.dataset.cam); });
+/* ---------- the camera goes to the part opened in the list ---------- */
+const FKEY = 'cb_3d_follow';
+let follow = kept3d(FKEY) !== '0';
+const markFollow = () => { $('#btnFly').classList.toggle('on', follow); $('#btnFly').setAttribute('aria-pressed', follow); };
+markFollow();
+$('#btnFly').onclick = () => { follow = !follow; keep(FKEY, follow ? '1' : '0'); markFollow(); const it = follow && openPart && allItems().find(x => x.key === openPart); if (it) lookAt(it); else window.CarViewer3D?.leavePart?.(); };
+function lookAt(it){
+  if (!follow || !$('#cmp').hidden || !window.CarViewer3D?.focusPart) return;
+  const lent = swap[it.id], cat = it.extra ? it.data.id : it.data.hash;
+  window.CarViewer3D.focusPart({cat, word: value(it), from: lent ? lent.from : '', text: (it.cat === 'wheels' && !it.extra ? 'wheel ' : '') + it.id + ' ' + (it.data.label || '')});
+}
+/* ---------- the stock car against the build: a picture of the one over the other, with an edge to drag ---------- */
+let cmpSeq = 0;
+function cmpAt(x){ const p = Math.max(0, Math.min(100, x)); $('#cmp').style.setProperty('--at', p + '%'); $('#cmpBar').setAttribute('aria-valuenow', Math.round(p)); $('#cmp').dataset.at = p; }
+function cmpOff(){ cmpSeq++; $('#cmp').hidden = true; $('#cmpWas').replaceChildren(); $('#btnCmp').classList.remove('on'); $('#btnCmp').setAttribute('aria-pressed', 'false'); }
+async function cmpOn(){
+  const v = window.CarViewer3D, mine = ++cmpSeq, was = [pick, fit, swap]; if (!v?.shotOf) return;
+  let list; try { pick = {}; fit = {}; swap = {}; list = activeSelections(); } finally { [pick, fit, swap] = was; }
+  $('#btnCmp').classList.add('on'); toast(t('Đang chụp xe zin...'), 20000);
+  const pic = await v.shotOf(list.map(x => x.word), list).catch(e => { console.error(e); return null; });
+  toast('', 0);
+  if (mine !== cmpSeq) return;
+  if (!pic){ cmpOff(); return toast(t('Chưa so được. Đợi 3D hiện xong rồi thử lại.'), 3500); }
+  if (autoRot) $('#btnRot').click();
+  v.closePick();
+  $('#cmpWas').replaceChildren(pic); cmpAt(50); $('#cmp').hidden = false; $('#btnCmp').setAttribute('aria-pressed', 'true'); $('#cmpBar').focus({preventScroll: true});
+}
+$('#btnCmp').onclick = () => $('#btnCmp').classList.contains('on') ? cmpOff() : cmpOn();
+$('#cmp').addEventListener('pointerdown', e => { const go = m => { const r = $('#cmp').getBoundingClientRect(); cmpAt((m.clientX - r.left) / r.width * 100); }; go(e); $('#cmp').setPointerCapture(e.pointerId); $('#cmp').onpointermove = go; });
+for (const k of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(k, () => { $('#cmp').onpointermove = null; });
+$('#cmpBar').onkeydown = e => { const d = {ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100}[e.key]; if (d){ e.preventDefault(); cmpAt(+$('#cmp').dataset.at + d); } };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cmp').hidden && !document.querySelector('dialog[open]')){ cmpOff(); $('#btnCmp').focus(); } });
+new ResizeObserver(() => { if (!$('#cmp').hidden) cmpOff(); }).observe($('.stage'));      // the car stands elsewhere in a window of another size
+$('#btnRot').onclick = () => { cmpOff(); autoRot = !autoRot; $('#btnRot').classList.toggle('on', autoRot); window.CarViewer3D && window.CarViewer3D.setAutoRotate(autoRot); };
 $('#paintCol').oninput = $('#paintFin').onchange = () => window.CarViewer3D && window.CarViewer3D.setPreviewPaint($('#paintCol').value, $('#paintFin').value);
 
 /* ---------- names in plain Vietnamese ---------- */
@@ -1012,7 +1085,7 @@ function factsHtml(){
 function renderCounts(){
   const n = Object.keys(pick).length + Object.keys(fit).length + Object.keys(swap).length;
   $('#cnt').textContent = t('Chỉ món đã đổi ({n})', {n});
-  $('#reset').disabled = !n && !base; $('#undo').disabled = !history.length; $('#redo').disabled = !future.length;
+  $('#btnCmp').disabled = !n && !$('#btnCmp').classList.contains('on'); $('#reset').disabled = !n && !base; $('#undo').disabled = !history.length; $('#redo').disabled = !future.length;
 }
 const snapshot = () => ({base, pick: {...pick}, fit: {...fit}, swap: {...swap}, plate: $('#plate').value, s: lastSummary, w: lastWarnings, kept: [...kept]});
 let plateTyped = false;      // one undo step for a plate, not one for each letter
@@ -1098,7 +1171,8 @@ $('#partList').onclick = e => {
     el.insertAdjacentHTML('beforeend', pickerHtml(it)); el.querySelector('.part-b').setAttribute('aria-expanded', 'true'); if (el.querySelector('.flt')?.value) sift(el.querySelector('.pick'));
     const on = el.querySelector('.opts .on'), box = el.querySelector('.opts'); if (on) box.scrollTop = on.offsetTop - box.offsetTop - 60;
     el.scrollIntoView({block: 'nearest'});
-  }
+    lookAt(it);
+  } else window.CarViewer3D?.leavePart?.();
 };
 $('#partList').addEventListener('click', e => { const s = e.target.closest('summary'); if (s && !$('#partSearch').value && !$('#onlyChg').checked) openSecs.set(s.parentElement.dataset.sec, !s.parentElement.open); });
 function flipFav(e){

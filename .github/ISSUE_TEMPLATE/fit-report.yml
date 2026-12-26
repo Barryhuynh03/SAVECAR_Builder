@@ -49,4 +49,4 @@ body:
     id: version
     attributes:
       label: Version of SAVECAR_builder
-      placeholder: 0.0.4
+      placeholder: 0.0.5

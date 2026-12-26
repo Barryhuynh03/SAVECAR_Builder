@@ -3,6 +3,7 @@
 // This file only decides what is asked of it and when: one load at a time, and always the last thing asked for.
 import * as THREE from 'three';
 import {Backdrops} from './backdrops.js';
+import {Flight} from './viewer-fly.js';
 import {makeCar, buildSpec, buildKey, panelCat, LAYER} from './hqspec.js';
 
 const VIEWS = {front34: [-0.62, 0.28, -1], side: [-1, 0.16, 0], rear34: [0.62, 0.28, 1], top: [0, 1, -0.001]};
@@ -82,7 +83,7 @@ export class HQView {
 
   async draw({model, picks}, signal, current) {
     const same = this.shown?.model === model;
-    if (!same) { this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
+    if (!same) { this.flight?.forget(); this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
     const data = await this.data(model), donors = {};
     // the cars that lend a part; one whose files are not here only means that its part is not drawn
     await Promise.all([...new Set((picks || []).map(p => p.from).filter(Boolean))].map(async m => { donors[m] = await this.data(m).catch(() => null); }));
@@ -137,7 +138,7 @@ export class HQView {
     return [...out.values()];
   }
   // ---- for a click on the car (viewer-pick.js)
-  scene() { const v = this.viewer; return v?.vehicle ? {root: v.vehicle.root, scene: v.scene, camera: v.camera, canvas: v.renderer.domElement, render: () => v.render()} : null; }
+  scene() { const v = this.viewer; return v?.vehicle ? {root: v.vehicle.root, scene: v.scene, camera: v.camera, canvas: v.renderer.domElement, render: () => v.render(), moving: this.spinning || !!this.flight?.moving} : null; }
   // the part of the build that a node of the scene stands for: {cat, word, from}, words as the page has them
   partOf(p) {
     const {spec, data} = this.now || {}, hex = n => n == null ? '' : (Number(n) >>> 0).toString(16).padStart(8, '0');
@@ -182,6 +183,7 @@ export class HQView {
     catch (e) { e.noGL = !hasGL(); throw e; }
     seeThroughNeon(v);
     v.setSpin(this.spinning);
+    this.flight = new Flight(v);
     if (this.plain) return v;
     this.back = new Backdrops(v.renderer, v.scene, {onChange: () => this.viewer?.render()});
     v.drawHook = (r, scene, camera) => this.drawBehind(camera);
@@ -247,15 +249,27 @@ export class HQView {
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }
-  dispose() { this.ctl?.abort(); this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
+  dispose() { this.ctl?.abort(); this.flight?.stop(); this.flight = null; this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
   setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
   setCamera(name) {
     const v = this.viewer, d = VIEWS[name];
     if (!v?.home || !d) return;
     const len = v.home.position.distanceTo(v.home.target), k = len / Math.hypot(...d);
-    v.controls.target.copy(v.home.target);
-    v.camera.position.copy(v.home.target).add({x: d[0] * k, y: d[1] * k, z: d[2] * k});
-    v.controls.update();
-    v.render();
+    this.flight.before = null;
+    this.flight.to(v.home.target.clone(), v.home.target.clone().add({x: d[0] * k, y: d[1] * k, z: d[2] * k}));
+  }
+  // to a place of viewer-fly.js; a turning car stands still for it
+  goTo(place) {
+    if (!place) return false;
+    if (this.spinning) { this.setSpin(false); this.on.spin(false); }
+    this.flight.visit(place);
+    return true;
+  }
+  // what is on screen now, as a canvas of its own. Drawn and copied in one go: the browser empties the drawing after each frame
+  shot() {
+    const v = this.viewer, c = v?.renderer?.domElement; if (!v?.vehicle || !c?.width) return null;
+    const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+    v.draw(); o.getContext('2d').drawImage(c, 0, 0);
+    return o;
   }
 }

@@ -1,5 +1,5 @@
 // SAVECAR_builder - Copyright (C) 2026 Barryhuynh03 - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// SAVECAR_builder: a click on the car in the 3D view. Finds the part under the pointer, draws a box around it and can hide it.
+// SAVECAR_builder: the pointer on the car in the 3D view. Finds the part under it, lights it up (while pointing, and after a click) and can hide it.
 // Hiding is for looking only; what is in the build is the page's business.
 import * as THREE from 'three';
 
@@ -22,11 +22,20 @@ function partOf(o, root) {
 
 export class Picker {
   // canvasHost: where the clicks land. car(): {root, scene, camera, canvas, render} or null. facts(part): what the data says of a part
-  constructor(canvasHost, car, facts, on) {
-    this.car = car; this.facts = facts; this.on = on;
+  // on(part | null): clicked; point(part | null): the mouse rests on it
+  constructor(canvasHost, car, facts, on, point = () => {}) {
+    this.car = car; this.facts = facts; this.on = on; this.point = point; this.over = ''; this.timer = 0; this.fade = 0;
     this.hidden = new Map();         // key -> name, until another car is opened
     let down = null;
-    canvasHost.addEventListener('pointerdown', e => { down = e.button === 0 && e.isPrimary ? {x: e.clientX, y: e.clientY} : null; if (!down) this.clear(); }, true);
+    canvasHost.addEventListener('pointerdown', e => { down = e.button === 0 && e.isPrimary ? {x: e.clientX, y: e.clientY} : null; this.leave(); if (!down) this.clear(); }, true);
+    // looked up once the mouse rests for a moment: on a fine model one look costs some milliseconds
+    canvasHost.addEventListener('pointermove', e => {
+      clearTimeout(this.timer);
+      if (e.pointerType !== 'mouse' || e.buttons || this.held) return this.leave();
+      this.timer = setTimeout(() => this.hover(e.clientX, e.clientY), 45);
+    });
+    canvasHost.addEventListener('pointerleave', () => this.leave());
+    canvasHost.addEventListener('wheel', () => this.leave(), {passive: true});
     canvasHost.addEventListener('pointerup', e => {
       const still = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5; down = null;
       if (still) this.click(e.clientX, e.clientY); else this.clear();       // a drag turns the car and picks nothing
@@ -42,6 +51,15 @@ export class Picker {
     this.mark(c, part.key);
     this.on({...part, x, y});
   }
+  hover(x, y) {
+    const c = this.car();
+    if (!c || c.moving) return this.leave();
+    const hit = this.under(c, x, y), part = hit && this.id(hit, c.root);
+    if (!part) return this.leave();
+    if (part.key !== this.over) { this.over = part.key; this.light(c, this.meshes(c.root, p => p.key === part.key), 0.26, false); }
+    this.point({...part, x, y});
+  }
+  leave() { clearTimeout(this.timer); if (!this.over) return; this.over = ''; this.dark(); this.point(null); }
   under({root, camera, canvas}, x, y) {
     const r = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), box = new THREE.Box3(), at = new THREE.Vector3(), near = [];
     if (!r.width || !r.height) return null;
@@ -64,20 +82,50 @@ export class Picker {
     }
     return best?.object || null;
   }
-  each(root, key, fn) { const list = []; root.traverse(o => { if (o.isMesh && this.id(o, root).key === key) list.push(o); }); list.forEach(fn); }
+  meshes(root, wanted) { const list = []; root.traverseVisible(o => { if (o.isMesh && wanted(this.id(o, root))) list.push(o); }); return list; }
 
-  mark(c, key) {
-    const box = new THREE.Box3(), one = new THREE.Box3();
-    this.each(c.root, key, o => { if (o.isSkinnedMesh) o.computeBoundingBox(); if (!one.setFromObject(o).isEmpty()) box.union(one); });
-    if (box.isEmpty()) return;
-    this.box = new THREE.Box3Helper(box.expandByScalar(0.01), 0xffb020);
-    this.box.material.depthTest = false; this.box.renderOrder = 999;
-    this.scene = c.scene; c.scene.add(this.box); c.render();
+  // the shapes of a part once more, in one plain colour over it. Their geometry is the car's own and is not given back here
+  light(c, list, opacity, through) {
+    this.dark(false);
+    if (!list.length) return;
+    const m = new THREE.MeshBasicMaterial({color: 0xff7a3d, transparent: true, opacity, depthTest: !through, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+    const g = this.lit = new THREE.Group();
+    g.name = 'savecar_light';
+    for (const o of list) {
+      const x = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, m) : new THREE.Mesh(o.geometry, m);
+      x.matrixAutoUpdate = false; x.matrix.copy(o.matrixWorld); x.frustumCulled = false; x.renderOrder = 999; x.castShadow = x.receiveShadow = false;
+      if (o.morphTargetInfluences) x.morphTargetInfluences = o.morphTargetInfluences;
+      if (o.isSkinnedMesh) x.bind(o.skeleton, o.bindMatrix);
+      g.add(x);
+    }
+    this.scene = c.scene; c.scene.add(g); c.render();
   }
-  clear(tell = true) {
-    if (this.box) { this.scene.remove(this.box); this.box.geometry.dispose(); this.box.material.dispose(); this.box = null; this.car()?.render(); }
-    if (tell) this.on(null);
+  dark(draw = true) {
+    clearTimeout(this.fade);
+    if (!this.lit) return;
+    this.scene.remove(this.lit); this.lit.children[0]?.material.dispose(); this.lit = null; this.held = false;
+    if (draw) this.car()?.render();
   }
+  // a part the page names: its meshes are lit for a moment -> their boxes, those that touch put together (a rim on each wheel
+  // stays four), nearest to the camera first
+  show(wanted) {
+    const c = this.car(); if (!c) return [];
+    c.root.updateMatrixWorld(true);
+    const list = this.meshes(c.root, wanted), out = [];
+    for (const o of list) {
+      if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); }
+      let b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) continue;
+      for (let i = out.length; i--;) if (out[i].clone().expandByScalar(0.06).intersectsBox(b)) { b = b.union(out[i]); out.splice(i, 1); i = out.length; }
+      out.push(b);
+    }
+    this.leave(); this.clear(false);
+    this.light(c, list, 0.34, true);
+    this.fade = setTimeout(() => this.dark(), 1500);
+    return out.sort((a, b) => a.distanceToPoint(c.camera.position) - b.distanceToPoint(c.camera.position));
+  }
+
+  mark(c, key) { this.light(c, this.meshes(c.root, p => p.key === key), 0.36, true); this.held = true; }
+  clear(tell = true) { this.over = ''; this.dark(); if (tell) { this.point(null); this.on(null); } }
 
   hide(key) { this.hidden.set(key, true); this.apply(); this.clear(); }
   // after every change of the car: what the user hid stays hidden. Meshes are hidden one by one, so the viewer's own

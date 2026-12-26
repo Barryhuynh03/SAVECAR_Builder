@@ -206,6 +206,30 @@ Món đang chọn|Selected part|Pieza elegida|所选部件|Peça escolhida|Pièc
 Ẩn|Hide|Ocultar|隐藏|Ocultar|Masquer
 Về zin|Back to stock|Volver a serie|恢复原厂|Voltar ao original|Remettre d'origine
 Xóa khỏi xe|Take off the car|Quitar del auto|从车上拆除|Tirar do carro|Retirer de la voiture
+Bấm để đổi|Click to change|Haz clic para cambiar|点击更换|Clique para trocar|Cliquez pour changer
+Bấm để đổi màu sơn|Click to change the paint|Haz clic para cambiar la pintura|点击更换车漆|Clique para trocar a pintura|Cliquez pour changer la peinture
+Đổi màu sơn|Change paint|Cambiar pintura|更换车漆|Trocar pintura|Changer la peinture
+Bám món|Follow part|Seguir pieza|跟随部件|Seguir peça|Suivre la pièce
+Mở một món trong danh sách thì camera bay tới món đó|Open a part in the list and the camera flies to it|Abre una pieza de la lista y la cámara va hasta ella|在列表中打开部件时，镜头会移到该部件|Abra uma peça na lista e a câmera vai até ela|Ouvrez une pièce de la liste et la caméra s'en approche
+So với zin|Compare with stock|Comparar con la de serie|与原厂对比|Comparar com original|Comparer à l'origine
+Đặt xe zin cạnh xe đang độ, kéo qua lại để xem khác gì|Puts the stock car next to your build. Drag to see what changed|Pone el coche de serie junto a tu versión. Arrastra para ver los cambios|将原厂车与你的改装并排，拖动查看差别|Coloca o carro original ao lado do seu. Arraste para ver o que mudou|Place la voiture d'origine à côté de la vôtre. Faites glisser pour voir les différences
+Xe zin|Stock|De serie|原厂|Original|D'origine
+Đang độ|Your build|Tu versión|你的改装|Seu carro|Votre version
+Kéo để so xe zin với xe đang độ|Drag to compare the stock car with your build|Arrastra para comparar el coche de serie con tu versión|拖动对比原厂车与你的改装|Arraste para comparar o carro original com o seu|Faites glisser pour comparer la voiture d'origine et la vôtre
+Đang chụp xe zin...|Taking a picture of the stock car...|Capturando el coche de serie...|正在拍摄原厂车...|Capturando o carro original...|Capture de la voiture d'origine...
+Chưa so được. Đợi 3D hiện xong rồi thử lại.|Can't compare yet. Wait for the 3D view, then try again.|Aún no se puede comparar. Espera a que cargue el 3D e inténtalo de nuevo.|暂时无法对比。请等 3D 加载完成后重试。|Ainda não dá para comparar. Espere o 3D carregar e tente de novo.|Comparaison impossible pour l'instant. Attendez la vue 3D, puis réessayez.
+Kính chắn gió|Windscreen|Parabrisas|挡风玻璃|Para-brisa|Pare-brise
+Kính xe|Window|Ventanilla|车窗|Vidro|Vitre
+Đèn xi nhan|Indicator|Intermitente|转向灯|Pisca|Clignotant
+Đèn sau|Tail light|Luz trasera|尾灯|Lanterna traseira|Feu arrière
+Đèn lùi|Reversing light|Luz de marcha atrás|倒车灯|Luz de ré|Feu de recul
+Đèn sương mù|Fog light|Faro antiniebla|雾灯|Farol de neblina|Feu antibrouillard
+Đèn biển số|Plate light|Luz de matrícula|牌照灯|Luz da placa|Éclairage de plaque
+Đèn phụ|Extra light|Luz auxiliar|辅助灯|Luz auxiliar|Feu supplémentaire
+Khoang máy|Engine bay|Vano motor|发动机舱|Cofre do motor|Compartiment moteur
+Ăng ten|Aerial|Antena|天线|Antena|Antenne
+Cốp xe|Boot|Maletero|后备箱|Porta-malas|Coffre
+Vè xe|Wing|Aleta|翼子板|Para-lama|Aile
 Đổi món|Change part|Cambiar pieza|更换部件|Trocar peça|Changer la pièce
 Hiện lại ({n})|Show again ({n})|Mostrar ({n})|重新显示（{n}）|Mostrar ({n})|Réafficher ({n})
 Zin: {x}|Stock: {x}|De serie: {x}|原厂：{x}|Original: {x}|D'origine : {x}
@@ -873,6 +897,14 @@ Nóc xe|Roof
 Thùng xe|Truck bed
 Nắp capo|Hood
 Cánh gió sau|Rear spoiler
+Vô lăng|Steering wheel
+Đèn trước|Headlight
+Gương|Mirror
+Lưới tản nhiệt|Grille
+Mâm|Rim
+Cửa xe|Door
+Cản trước|Front bumper
+Cản sau|Rear bumper
 `;
 const dict = Object.fromEntries(Object.keys(LANGS).map(k => [k, new Map()]));
 const load = (text, cols, key) => text.trim().split('\n').forEach(line => { const c = line.split('|'); cols.forEach((k, i) => { if (k) dict[k].set(c[key], c[i]); }); });

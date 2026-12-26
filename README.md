@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.4-ff6a3d" alt="Version 0.0.4">
+  <img src="https://img.shields.io/badge/version-0.0.5-ff6a3d" alt="Version 0.0.5">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -21,7 +21,29 @@ SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/sav
 
 All seven builds are the tool's own, made with one press each.
 
-## New in 0.0.4: the famous cars
+## New in 0.0.5: work on the car itself
+
+You don't have to know what a part is called. Point at it.
+
+### See what you changed
+
+<p align="center"><img src="docs/images/compare.gif" alt="A line dragged across a '90 Elegy: the stock car on its left, the purple wide body build with gold rims on its right" width="100%"></p>
+
+**Compare with stock** puts the stock car and your build in one picture. Drag the line to see what the build did. Keep changing parts while it is open.
+
+### Point, click, change
+
+<p align="center"><img src="docs/images/click.png" alt="The rims of a '90 Elegy lit up in the 3D view after a click, with the list of 499 rims open beside the car" width="100%"></p>
+
+Whatever is under the mouse lights up and says its name. One click opens its list: the rims, the hood, the splitter. Click a door for the body paint, or a headlight for its tint.
+
+### The camera comes along
+
+<p align="center"><img src="docs/images/fly.gif" alt="Rims, spoiler and hood are opened in the list one after another, and the camera flies to each" width="90%"></p>
+
+Open a part in the list and the camera flies to it. Close it and the camera goes back. **Follow part** under the car turns this off.
+
+## The famous cars
 
 <p align="center"><img src="docs/images/famous.png" alt="The Famous cars window: named builds with pictures, and one of them in 3D beside the list" width="100%"></p>
 
@@ -75,7 +97,8 @@ Save Garage already has a very good car studio, and its randomizer rolls random 
 | **Learns from players** | It studied what players change on the cars they share, and what they leave alone |
 | **Real wide bodies** | Cars that have a wide body wear it. A few others can borrow one that lines up with their wheels |
 | **Parts that sit right** | It measures where a borrowed part lands and skips the ones that would float beside the car |
-| **Click the car** | Click any part in 3D to see its name, hide it or change it |
+| **Click the car** | Every part in 3D says its name. A click opens its list |
+| **Before and after** | The stock car and your build in one picture, with a line to drag |
 | **Every part's hash** | Point at a part to see its picture and its hash. A click copies it |
 | **A Police tab** | Livery, light set, light bar, siren, scanner and Police spec in one place |
 | **Your taste** | Paste codes of cars you like and random builds lean towards them |
@@ -121,10 +144,6 @@ Early versions changed too much. So we counted what players change on 24 cars th
 Only counts and part names are kept, never a code or a plate.
 
 **Help it get better.** 24 cars is a small start, and some styles have none yet. [Share a car you built](https://github.com/Barryhuynh03/SAVECAR_Builder/issues/new?title=Car%20for%20training) with its style and code, and a later version can learn from it.
-
-## Click a part, change a part
-
-<p align="center"><img src="docs/images/click.png" alt="The hood of a '96 Infernus clicked in the 3D view, with its name and the buttons Hide and Change part" width="100%"></p>
 
 ## Police cars in one tab
 

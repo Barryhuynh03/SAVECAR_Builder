@@ -28,7 +28,7 @@ export class KeptView extends HQView {
   }
   async draw({model, picks}, signal, current) {
     const same = this.shown?.model === model;
-    if (!same) { this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
+    if (!same) { this.flight?.forget(); this.on.status(`Đang tải ${model}...`); this.on.state('loading', {model}); }
     if (this.kept?.model !== model) this.kept = null;
     const d = this.kept ||= await this.data(model);
     if (!current()) return false;

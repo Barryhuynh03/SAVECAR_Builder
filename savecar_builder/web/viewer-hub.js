@@ -6,6 +6,7 @@ import {HQView} from './web/viewer-hq.js';
 import {LegacyViewer} from './web/viewer-legacy.js';
 import {PartView} from './web/viewer-part.js';
 import {Picker} from './web/viewer-pick.js';
+import {zoneOf} from './web/zones.js';
 
 let Showroom = null;
 try {
@@ -33,7 +34,7 @@ class CarViewer {
     if (statusEl) statusEl.onclick = () => { if (this.details?.length) { this.open = !this.open; this.showStatus(); } };
     this.seq = 0; this.active = null; this.hq = null; this.old = null; this.kept = null;
     this.picker = new Picker(container, () => this.active === 'hq' ? this.hq.scene() : this.active === 'kept' ? this.kept.scene() : this.active === 'old' ? this.old.scenery() : null,
-      p => this.active === 'hq' ? this.hq.partOf(p) : {}, part => this.emit('part', {part}));
+      p => this.active === 'hq' ? this.hq.partOf(p) : {}, part => this.emit('part', {part}), part => this.emit('point', {part}));
     this.words = []; this.named = []; this.text = ''; this.details = [];
     this.on = {
       status: (t, d) => this.setStatus(t, d), state: (s, x) => this.emit(s, x),
@@ -59,9 +60,34 @@ class CarViewer {
   showHidden() { this.picker.showAll(); }
   hiddenParts() { return this.picker.hidden.size; }
   closePick() { this.picker.clear(); }
+  // the view that draws with Save Garage's viewer and has a car on show; the old one can't do what follows
+  live() { const v = this.active === 'hq' || this.active === 'kept' ? this[this.active] : null; return v?.viewer?.vehicle && !this.pending ? v : null; }
+  // the camera goes to a part of the build and the part lights up. p: {cat, word, from} as activeSelections has them, text: its names,
+  // for a place to look at when the 3D has no shape of it -> whether it moved
+  focusPart(p) {
+    const view = this.live(); if (!view) return false;
+    const boxes = this.picker.show(q => p.from ? q.word === p.word && q.from === p.from : !q.from && !!p.cat && q.cat === p.cat), zone = zoneOf(p.text);
+    return view.goTo(boxes.length && !zone.startsWith('wheel') ? view.flight.place(boxes[0]) : view.flight.zone(zone));
+  }
+  leavePart() { this.live()?.flight.back(); }
+  // a picture of the same car with other parts, from where the camera is now; then the build is put back.
+  // null: there is no such view, or the page asked for something else meanwhile
+  async shotOf(words, named) {
+    const view = this.live(); if (!view) return null;
+    const mine = this.asked, keep = [this.words, this.named], paint = view.paint;
+    let pic = null;
+    view.flight.stop(); this.picker.clear();
+    view.paint = null;                                        // a colour tried on is not the stock car's
+    try { if (await this.put(words, named) && mine === this.asked && this.live() === view) pic = view.shot(); }
+    finally { if (view.paint === null) view.paint = paint; }
+    if (mine !== this.asked) return null;
+    await this.put(...keep);
+    return mine === this.asked && this.live() === view ? pic : null;
+  }
 
   async loadModel(model, words = [], named = []) {
     const seq = ++this.seq;
+    this.asked = (this.asked || 0) + 1;
     if (model !== this.model) this.picker.reset();
     if (model !== this.model) this.paint = null;             // a preview colour is for the car it was tried on
     this.model = model; this.words = words; this.named = named;
@@ -120,7 +146,9 @@ class CarViewer {
     if (which === 'kept') { this.kept.paint = this.paint || null; this.kept.setSpin(this.spin); }
     if (which === 'old') { this.old.manualPaintHex = this.paint?.hex || ''; this.old.manualPaintFinish = this.paint?.finish || 'gloss'; this.old.setAutoRotate(this.spin); }
   }
-  applyBuild(words = [], named = []) {
+  applyBuild(words = [], named = []) { this.asked = (this.asked || 0) + 1; return this.put(words, named); }
+  put(words, named) {
+    this.picker.leave(); this.picker.dark(false);             // it shares the shapes of the parts that may go now
     this.words = words; this.named = named;
     if (this.pending) return null;                          // the car being opened takes these picks
     if (this.active === 'hq') return this.hq.apply(picksOf(named));

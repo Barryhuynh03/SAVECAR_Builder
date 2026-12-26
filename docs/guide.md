@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.4.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.5.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -26,10 +26,21 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - A long van or truck gets a larger garage.
 
 ### Click a part in the 3D view
-- Left-click any part of the car to see its name and which list it is in.
+- Point at the car: the part under the mouse lights up and says its name and what is on it now.
+- Left-click it and its list opens beside the car. In a narrow window, such as on a phone, press **Change part** first.
+- Doors, wings, bumpers and the body open the body paint, headlights and tail lights their tint.
 - **Hide** it to look behind it. This changes the picture only, never the code.
 - **Back to stock** or **Take off the car** changes the build itself. Undo brings it back.
-- **Change part** opens its list.
+
+### The camera follows the part
+- Open a part in the list and the camera flies to it, and the part lights up for a moment. Colours, stance and places with nothing fitted yet work too.
+- Close the part and the camera goes back to where it was, unless you turned the car yourself.
+- **Follow part**, under the car, turns this on and off. Your choice is kept.
+
+### Compare with stock
+- **Compare with stock**, under the car, shows the stock car on the left of a line and your build on the right. Drag the line, or use the arrow keys.
+- You can keep changing parts while it is open. **Esc**, the same button or another camera view closes it.
+- It needs a car with a high-quality set or a model kept by Save Garage.
 
 ### Random builds by style
 - Street, drift, track, drag, off-road, rally, VIP, lowrider, donk, retro, show car, murdered out, police and rat rod.
@@ -144,17 +155,19 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 | `saves.py` | Saved builds file |
 | `index.html`, `web/i18n.js`, `web/find.js` | The page, its texts and its search |
 | `web/backdrops.js`, `web/backdrops/` | The rooms behind a car: our own, no game models |
-| `web/viewer-*.js`, `web/hqspec.js` | The 3D views and clicking on parts |
+| `web/viewer-*.js`, `web/hqspec.js` | The 3D views, clicking on parts and the camera's flights |
+| `web/zones.js` | Where on a car a part sits, by its name |
 
 ### Tests
 
 Run them inside Save Garage's `app` folder:
 
     python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour)
-    node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs
+    node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs savecar_builder/tests/zones.test.mjs
 
 ## Changes
 
+- **0.0.5** (26 December 2026): the 3D view is for working, not only for looking. The part under the mouse lights up and says its name, one click opens its list, and the camera flies to a part you open in the list. **Compare with stock** shows the stock car and your build in one picture, with a line to drag. Pieces of the car such as windows, lights and doors have names in all six languages.
 - **0.0.4** (25 December 2026): **Famous cars**, 267 named builds of the game on one page, with pictures, search and a 3D view. Cars that Save Garage has no plain build of, such as the Ruiner and the Jugular, now start from a ready-made one instead of being view only. Fixed: on police cars and other ready-made cars a part taken off again gives back the one that car came with, and a change elsewhere no longer resets the highlight of the second paint colour.
 - **0.0.3** (25 December 2026): fixes. One set of rims and one part per axle on a car, lent parts can always be taken off again, police cars go back to their stock rims, the line under a build names its real colours, and cars open faster in 3D. A seed can give a slightly different car than before.
 - **0.0.2** (25 December 2026): three backgrounds for the 3D view: a tuning workshop, a small garage and black.
