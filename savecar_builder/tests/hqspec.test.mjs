@@ -28,6 +28,18 @@ function car(extra = {}) {
 const pick = (cat, w) => ({cat: hex(cat), word: hex(w), name: 'n' + w});
 const assets = s => s.pieces.map(p => p.asset);
 
+test('a rim zone shows its paint, not its highlight, whichever word comes first', () => {
+  const zone = {id: 11, label: 'Wheel Rim 2 Colour', options: [110, 111]}, shine = {id: 12, label: 'Wheel Rim 2 Specular Colour', options: [120, 121]};
+  for (const cats of [[zone, shine], [shine, zone]]) {
+    const c = car({cats}); Object.assign(c.parts.partGeometry, {11: {110: {effects: {wheelPaint: {colours: {2: '877868'}}}}, 111: {effects: {wheelPaint: {colours: {2: '0D4DB8'}}}}},
+      12: {120: {effects: {wheelSurface: {specular: {2: {high_spec: '969696'}}}}}, 121: {effects: {wheelSurface: {specular: {2: {high_spec: 'ff0000'}}}}}}});
+    c.opts.factory[11] = 110; c.opts.factory[12] = 120;
+    assert.equal(buildSpec(c, []).look.colours[2], '877868');
+    assert.equal(buildSpec(c, [pick(11, 111)]).look.colours[2], '0d4db8'); assert.equal(buildSpec(c, [pick(11, 111)]).look.specs[2], undefined);
+    const s = buildSpec(c, [pick(11, 111), pick(12, 121)]).look; assert.equal(s.colours[2], '0d4db8'); assert.equal(s.specs[2], 'ff0000');
+    delete c.opts.factory[11]; assert.equal(buildSpec(c, []).look.colours[2], '969696');      // no paint of its own: the highlight is all it has
+  }
+});
 test('a rim that has no place on a one-piece wheel is not drawn', () => {
   const c = car(); c.parts.unfittedRims = {[RIMS]: [123456]};
   const s = buildSpec(c, [pick(RIMS, 123456)]);

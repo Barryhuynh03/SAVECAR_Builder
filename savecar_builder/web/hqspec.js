@@ -246,7 +246,7 @@ function source(d, asset) {
 // ---- the look: paint zones and what colours them, wheel changes, tints (viewer3d.js mmApplyLook says what each is)
 function makeLook(d, words, byCat, paint) {
   const look = {zones: {}, partZones: {}, regions: {}, colours: {}, finishes: {}, coats: {}, specs: {}, meshPaint: {}, meshKeys: {}, decals: [], rim: null, rimR: null};
-  const catOf = new Map([...byCat].map(([c, w]) => [w, c])), effects = [], ride = {};
+  const catOf = new Map([...byCat].map(([c, w]) => [w, c])), effects = [], ride = {}, painted = new Set(), shine = new Map();
   const regionsOf = c => d.regs.byCat.get(String(c)) || (d.index.labelRegions?.[d.catLabel.get(c)] || []).filter(r => d.regs.zoned.has(r) && !d.regs.claimed.has(r));
   for (const w of words) {
     const c = d.optCat.get(w) ?? catOf.get(w);
@@ -263,9 +263,10 @@ function makeLook(d, words, byCat, paint) {
       Object.assign(look.finishes, src.finishes || {});
       if (src.regions) coloured = true;
     }
+    for (const n of Object.keys(fx.wheelPaint?.colours || {})) painted.add(n);
     for (const [n, sp] of Object.entries(fx.wheelSurface?.specular || {})) {
       const hx = /#([0-9a-f]{6})/i.exec(label)?.[1] || sp?.high_spec;
-      if (HEX6.test(hx || '')) { look.colours[n] = hx.toLowerCase(); coloured = true; }
+      if (HEX6.test(hx || '')) { shine.set(n, {hex: hx.toLowerCase(), own: Number(d.opts?.factory?.[c]) !== w}); coloured = true; }
     }
     Object.assign(look.meshPaint, fx.paint || {});
     for (const [asset, zm] of Object.entries(fx.partZoneMaps || {})) if (zm?.slots) look.partZones[asset] = zm.slots;
@@ -285,6 +286,9 @@ function makeLook(d, words, byCat, paint) {
     for (const r of rs) look.regions[r] = k;
     if (k && !rs.length && /^body\.roof/.test(grp) && /roof material/i.test(d.catLabel.get(c) || '')) look.meshKeys.roof = k;
   }
+  // a rim zone's highlight ("Specular Colour") is its colour only where the car gives that zone no paint of its own. It used to take the
+  // paint's place whenever its word came later: zone 2 of the '90 Elegy stayed grey whatever was picked. One picked for the build tints the shine
+  for (const [n, x] of shine) if (!painted.has(n)) look.colours[n] = x.hex; else if (x.own) look.specs[n] = x.hex;
   // the body paint: the factory's, then the paint words', then the colour picked to preview
   const fp = d.index.paint?.[d.asset] || {};
   for (const [k, h] of Object.entries(fp)) if (h && LAYER[k]) look.colours[LAYER[k]] = String(h).replace('#', '').toLowerCase();
