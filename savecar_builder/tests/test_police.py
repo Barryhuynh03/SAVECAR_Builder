@@ -58,7 +58,9 @@ class Police(unittest.TestCase):
         r = s.build({'model': 'stanierg2', 'plate': 'POLICE 1', 'base': c['code'], 'set': {**c['set'], 'livery': other['w']}, 'fit': {**c['fit'], 'police_lights': other['lights']}, 'swap': c['swap']})     # as the page does
         self.assertTrue(r['ok'], r)
         made = next(x[5] for x in MODELS['stanierg2'] if 'Port Gellhorn' in x[0])
-        self.assertEqual(set(s.vs.decode(r['code'])['words']), set(s.vs.decode(made)['words']))
+        import paint
+        plain = lambda code: {w for w in s.vs.decode(code)['words'] if w not in paint.WHERE}       # the paint is that of the car it was put on
+        self.assertEqual(plain(r['code']), plain(made))
 
     def test_a_police_livery_goes_on_a_plain_car(self):
         for m in ('stanierg2', 'tempesta', 'coquette4'):         # listed by the Mod shop, not listed
