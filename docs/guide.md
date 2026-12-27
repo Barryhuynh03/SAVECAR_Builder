@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.9.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.10.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -167,6 +167,7 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.10** (27 December 2026): fix. A car stands on the floor in 3D. With some parts it hung in the air, because the floor followed the lowest piece of the car and not its tyres.
 - **0.0.9** (27 December 2026): fix. 44 ready-made police cars wear the paint of their own department. They had kept that of the car they were made from: a Vice City Montagne was black, a Leonard County Lowline white. Seven of the Bison 1800 no longer have the lift, the snorkel and the coloured light of the Alpha Bison. **If you made a code for a police car from one of these before, make it again.**
 - **0.0.8** (27 December 2026): fix. In 3D every zone of a rim shows the colour picked for it. On many cars a zone kept the colour of its shine, whatever was picked. Codes were always right and need not be made again.
 - **0.0.7** (27 December 2026): fixes. A clicked part no longer shines through the bonnet and the doors in 3D. Random showcars keep the camber and track width learned from players, which a suspension kit used to throw away, and can wear drift tyres. Four police rims have their real names. Liveries made of stickers only show on 3D models kept by Save Garage. A seed can give another car than before.

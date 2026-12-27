@@ -14,6 +14,7 @@ const getJson = async (url, optional = false) => {
   throw new Error(`${url}: HTTP ${r.status}`);
 };
 
+const under = (o, re) => { for (let q = o; q; q = q.parent) if (re.test(q.name || '')) return true; return false; };
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
 
 // The glow of neon under a car adds light, and opacity with it. Save Garage has a room behind the car; this page's canvas is
@@ -211,8 +212,23 @@ export class HQView {
     }).then(() => { if (back === this.back) this.behind(); }).catch(e => console.warn('3D backdrop:', e));
   }
   // the car is on show, or changed: the room goes under it. The viewer's own contact shadow has its place and size
+  // where the tyres stand. The viewer takes the lowest point of all there is, hidden pieces and those hanging clear of the car too: the floor lay
+  // under it, and the car floated
+  ground() {
+    const car = this.viewer?.vehicle?.root, p = new THREE.Vector3(); let y = Infinity;
+    if (!car) return 0;
+    car.updateMatrixWorld(true);
+    const low = tyres => car.traverseVisible(o => {
+      if (!o.isMesh || !o.geometry?.attributes.position || !under(o, /^wheel_[lr][fmr]/) || tyres && !/tyre|tire|tread|sidewall/i.test(o.name + ' ' + [].concat(o.material)[0].name)) return;
+      for (let i = 0, n = o.geometry.attributes.position.count; i < n; i++) { const h = o.getVertexPosition(i, p).applyMatrix4(o.matrixWorld).y; if (h < y) y = h; }
+    });
+    low(true); if (y === Infinity) low(false);
+    return y;
+  }
   behind() {
     const v = this.viewer, back = this.back, car = v?.vehicle?.root, blob = v?.floor?.children[0];
+    const own = blob && this.ground(), off = Number.isFinite(own) && car ? own - (blob.position.y - 0.004) : 0;
+    if (Math.abs(off) > 0.004) for (const o of v.floor.children) o.position.y += off;
     if (!car || !back?.kind) return;
     if (!blob?.geometry?.parameters?.width) return this.noBackdrops('no contact shadow');
     const {width, height} = blob.geometry.parameters, y = blob.position.y - 0.004;
