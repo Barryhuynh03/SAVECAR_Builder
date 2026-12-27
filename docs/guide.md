@@ -173,7 +173,7 @@ Run them inside Save Garage's `app` folder:
 ## Changes
 
 - **0.0.12** (27 December 2026): real materials, springs and steering in 3D.
-  - Tyres, seats, carpets and brake discs have scanned surfaces. Quality **Light** leaves them out. Picked colours stay as they are.
+  - Tyres, seats, carpets and brake discs have scanned surfaces. Picked colours stay as they are.
   - The car stands on its own suspension: **Steer** turns the front wheels, and the body settles on its springs when the stance changes. Motorcycles have forks and a swing arm.
   - The afternoon sun in the workshop no longer turns black tyres and dark paint brown.
 - **0.0.11** (27 December 2026): new backgrounds and truer colours in 3D.
