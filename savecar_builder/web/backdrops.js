@@ -36,7 +36,7 @@ export const ROOMS = {
 };
 // sun: from where (x, y, z), its colour; the windows it comes in by: the wall's x, from and to in z, sill and lintel. yard: the light out there
 // on the car, what its paint mirrors there, and what falls in by an open gate
-Object.assign(ROOMS.high, { sun: { dir: [1, .36, .40], colour: [3.2, 2.05, 1.09], wall: 9.5, open: [-6.6, -2.3, -.9, 3.4], sill: .62, top: 3.7 }, yard: [[1.0, .92, .80], [.95, .92, .86], [.62, .55, .46]] });
+Object.assign(ROOMS.high, { sun: { dir: [1, .36, .40], colour: [2.45, 2.15, 1.75], wall: 9.5, open: [-6.6, -2.3, -.9, 3.4], sill: .62, top: 3.7 }, yard: [[1.0, .92, .80], [.95, .92, .86], [.62, .55, .46]] });
 ROOMS.night = { ...ROOMS.high, light: 'night', sun: null, brighter: 2.3, yard: [[.050, .062, .095], [.07, .09, .15], [.05, .06, .10]] };
 // behind: free floor to the wall behind the car, and what stands there. lamps: the car's own light on a floor this dark
 // gate: one in the middle of the back wall and one of the front wall; yard: how far from its place a car can stand outside.
