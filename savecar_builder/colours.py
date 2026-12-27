@@ -208,6 +208,13 @@ def echo(slots, extra, pick, fit, s, keep=()):
                 bag[k] = next((o for o in may if o['name'] in used), may[0])['w']        # the same gold as elsewhere on the car
 
 
+def seen(slots, extra, pick, fit, s):
+    """In how many places the accent is; the lists of one rim are one place."""
+    on = {'rims' if 'rim' in c['label'].lower().split() else c['label'].lower() for bag, lists, key in ((pick, slots, 'slot'), (fit, extra, 'id'))
+          for c in lists if c[key] in bag for o in c['options'] if o['w'] == bag[c[key]] and tone(o['name']) == s['accent']}
+    return len(on)
+
+
 # the one place outside where an accent of another hue than the body's is seen from afar, by style
 PLACES = {'drift': 'rims 5 spoiler 3 mirrors 1 trim 1', 'showcar': 'rims 4 mirrors 2 trim 2 spoiler 1', 'donk': 'rims 4 trim 2 mirrors 1', 'lowrider': 'rims 2 trim 2 mirrors 1',
           'street': 'mirrors 3 spoiler 3 rims 2 trim 2', 'track': 'spoiler 4 mirrors 3 rims 1 trim 1', 'rally': 'mirrors 2 spoiler 2 rims 2 trim 1', 'drag': 'spoiler 2 rims 3 mirrors 1 trim 1', '': 'trim 2 mirrors 1'}

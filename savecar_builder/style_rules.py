@@ -50,7 +50,7 @@ RULES = {
         good={SEDAN, SPORT, CLASSIC}, ok={SUPER, MUSCLE, SUV, VAN},
         rims=['street', 'tuner', 'mesh', 'multispoke', 'forged', 'sport', 'split', 'endo', 'cup hero', 'open fives'],
         rims_no=['donk', 'off-road', 'steelie', 'laced up', 'davis', 'muscle', 'wire', 'police'],
-        tyres=['lowpro', 'sport', 'car 1', 'standard'], body_kit='street racing build',
+        tyres=['lowpro', 'sport', 'car 1', 'standard', 'track', 'race', 'drift'], body_kit='street racing build',      # the last three only as players have them (taste.py)
         susp=['lowered suspension kit', 'street racing setup'], susp_prob=0.45, boost='nitrous',
         carbon=('hood', 'bonnet', 'mirror', 'splitter', 'spoiler'),
         panel=PAINT, trim=PLASTIC, tip=['stainless', 'titanium', 'plain steel'],

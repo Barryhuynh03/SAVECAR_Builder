@@ -59,6 +59,32 @@ class Taste(unittest.TestCase):
         self.assertFalse(any('grill respray' in g[0] for g in got))
         self.assertTrue(any('diffuser' in g[1] for g in got) and not all('diffuser' in g[1] for g in got))
 
+    def test_tyres_count_by_their_use(self):
+        t = {}
+        for x in ('Tyre Drift 2', 'Tyre Drift 3', 'Tyre Rally 1', 'Tyre Lowpro 1'):
+            taste.add(t, car('street', like={'tyres': x, 'tow hook': x}))
+        got = {taste.likes(t['street'], i)[0].get('tyres') for i in range(200)}
+        self.assertEqual(got, {None, 'Tyre Drift 2', 'Tyre Drift 3'})        # one rally car is no taste
+        self.assertFalse(any('tow hook' in taste.likes(t['street'], i)[0] for i in range(50)))
+
+    def test_what_players_wear_beats_a_doubtful_tag(self):
+        """the rear lamps' tints carry the tag "luxury", which a show car may not have; 12 of 14 show cars wear one"""
+        worn = sum('light_tint_rear' in s.random_car('elegy', {'style': 'showcar', 'kind': 'stance'}, i)['set'] for i in range(30))
+        self.assertTrue(3 <= worn <= 25, worn)
+
+    def test_street_may_wear_grip_tyres_only_as_players_do(self):
+        def names(m, i):
+            r, lists = s.random_car(m, {'style': 'street', 'kind': 'euro'}, i), s.model_slots(m)['extra']
+            return next((o['name'] for c in lists if c['label'].lower() == 'tyres' for o in c['options'] if o['w'] == r['fit'].get(c['id'])), '')
+        got = [names(m, i) for m in ('elegy', 'cypher') for i in range(30)]
+        grip = sum(any(w in n for w in ('Drift', 'Race', 'Track')) for n in got)
+        self.assertTrue(3 <= grip <= 40, grip)
+        old, taste.SHIPPED = taste.SHIPPED, {}
+        try:
+            self.assertFalse([n for n in (names('elegy', i) for i in range(20)) if 'Drift' in n])
+        finally:
+            taste.SHIPPED = old
+
     def test_kits_give_way_to_hand_set_stance(self):
         self.assertEqual(taste.kit_chance(0.7, taste.empty()), 0.7)
         t = {}
@@ -108,19 +134,22 @@ class Restraint(unittest.TestCase):
         self.assertNotIn('SGV', json.dumps(restraint.KNOWN))
 
     def test_seen_styles_lean_more(self):
-        self.assertLess(restraint.keep_chance('street', 'splitter'), 0.6)
-        self.assertGreater(restraint.keep_chance('luxury', 'splitter'), 0.6)
+        has, did = restraint.KNOWN['lists']['street']['splitter']
+        left = restraint.KNOWN['random']['street']['splitter'] * restraint.keep_chance('street', 'splitter')
+        self.assertLess(abs(left - did / has), abs(restraint.KNOWN['random']['street']['splitter'] - did / has))        # nearer to the players' cars than before
+        self.assertLess(restraint.keep_chance('street', 'splitter'), 0.85)
+        self.assertLess(restraint.keep_chance('street', 'splitter') + 0.1, restraint.keep_chance('luxury', 'splitter'))      # none sent
         self.assertEqual(restraint.keep_chance('street', 'no such list'), 1)
 
     def test_wheels_and_pinned_parts_stay(self):
         slots, extra = [{'slot': 'rims', 'label': 'Rims'}, {'slot': 'splitter', 'label': 'Splitter'}], [{'id': 'a1', 'label': 'Body kit'}]
         gone = 0
-        for i in range(60):
+        for i in range(200):
             pick, fit = {'rims': 'x', 'splitter': 'y'}, {'a1': 'z'}
             restraint.trim('street', i, slots, extra, pick, fit, {'body kit'})
             self.assertTrue('rims' in pick and 'a1' in fit)
             gone += 'splitter' not in pick
-        self.assertGreater(gone, 15)
+        self.assertAlmostEqual(gone / 200, 1 - restraint.keep_chance('street', 'splitter'), delta=0.1)
 
     def test_wild_builds_keep_everything(self):
         size = lambda mode: sum(len(r['set']) + len(r['fit']) for r in (s.random_car('sultan', {'style': 'street', 'mode': mode}, i) for i in range(12)))

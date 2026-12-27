@@ -56,10 +56,11 @@ def keep_chance(style, name):
 
 
 def trim(style, seed, slots, extra, pick, fit, safe):
-    """Takes parts players would have left stock out of a random build. safe: lists (by name) and ids that stay."""
+    """Takes parts players would have left stock out of a random build. safe: lists (by name) and ids that stay.
+    -> what it took out, so that nothing later on puts it back."""
     if not ON[0]:
-        return 0
-    rng, n = random.Random('restraint/%s' % seed), 0
+        return set()
+    rng, gone = random.Random('restraint/%s' % seed), set()
     for lists, bag, is_slot in ((slots, pick, True), (extra, fit, False)):
         for x in lists:
             i = x['slot'] if is_slot else x['id']
@@ -68,8 +69,8 @@ def trim(style, seed, slots, extra, pick, fit, safe):
                 continue
             if rng.random() > keep_chance(style, name):
                 del bag[i]
-                n += 1
-    return n
+                gone.add(i)
+    return gone
 
 
 def main(path):

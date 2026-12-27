@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.12.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.13.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -172,6 +172,10 @@ Run them inside Save Garage's `app` folder:
 
 ## Changes
 
+- **0.0.13** (27 December 2026): fixes of random builds.
+  - They leave alone again what players leave alone. Chassis paint, fuel tank, bumper trim, stickers and brake calipers had come to change on nearly every car.
+  - Show cars and drag cars can have tinted tail lights, and street cars the grip tyres that players fit.
+  - A seed gives another car than in earlier versions.
 - **0.0.12** (27 December 2026): real materials, springs and steering in 3D.
   - Tyres, seats, carpets and brake discs have scanned surfaces. Picked colours stay as they are.
   - The car stands on its own suspension: **Steer** turns the front wheels, and the body settles on its springs when the stance changes. Motorcycles have forks and a swing arm.

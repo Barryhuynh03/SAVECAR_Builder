@@ -25,6 +25,8 @@ LIMIT = {'ride': (-0.11, 0.12), 'camber': (0.0, 0.15), 'spacing': (-0.04, 0.06),
 SIZE = {'for wheel radius and width adjustments': 'fr', 'for front wheel radius adjustments': 'f', 'for rear wheel radius adjustments': 'r'}
 # colours and cabins are a car's own; names of one car's own parts mean nothing on another
 NOT_SHARED = re.compile(r'colour|body paint finish|interior|paint type|^for |offset|stitching|plate|seat|drag chute|steering|props|shell|livery|sticker|calipers rear', re.I)
+TYRES = ('tyres', 'tyre wall swap', 'tyre tread swap')
+USE = re.compile(r'drift|drag|race|track|rally|off-road|lowpro|vintage', re.I)
 NO_NAME = re.compile(r'factory fit|default|component|release|#[0-9a-f]{6}|^mẫu|^$|varies|apply wheel|color fill', re.I)
 
 
@@ -149,15 +151,25 @@ def kit_chance(rule, t):
     return (1 - w) * rule + w * min(1.0, sum((t['parts'].get('suspension kits') or {}).values()) / t['n'])
 
 
+def _twice(k, c):
+    """The parts of a list that two cars or more have. Of tyres it is their use that counts: Drift 2 and Drift 3 are one taste."""
+    if k not in TYRES:
+        return {a for a in c if c[a] >= 2}
+    use, n = {a: (USE.search(a) or [''])[0].lower().replace('track', 'race') for a in c}, {}
+    for a in c:
+        n[use[a]] = n.get(use[a], 0) + c[a]
+    return {a for a in c if use[a] and n[use[a]] >= 2}
+
+
 def likes(t, seed):
     """({list: part}, aero to leave off) of one build: each as often as the cars have it, so that builds stay different."""
     rng, like, bare, n = random.Random('taste/%s' % seed), {}, set(), t['n']
     for k in sorted(t['parts']):
         c = t['parts'][k]
-        rims = k == 'rims'
+        rims, two = k == 'rims', _twice(k, c)
         at, roll = 0, rng.random()
         for name in sorted(c):
-            if c[name] >= 2 or rims:
+            if name in two or rims:
                 at += c[name] / n * (0.5 if rims else weight(n))
                 if roll < at:
                     like[k] = name

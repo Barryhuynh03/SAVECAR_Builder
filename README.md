@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.12-ff6a3d" alt="Version 0.0.12">
+  <img src="https://img.shields.io/badge/version-0.0.13-ff6a3d" alt="Version 0.0.13">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -150,7 +150,7 @@ The '90 Elegy, '88 Comet and Dubsta have a wide body of their own. The tool comp
 
 Early versions changed too much. So we counted what players change on 24 cars they shared, and taught the tool to leave the same things alone.
 
-<p align="center"><img src="docs/images/learned.png" alt="Share of cars with a changed part. Trim paint: players 16%, before 95%, now 36%. Brake caliper paint: 12, 86, 28. Body kit: 12, 54, 18. Splitter: 16, 51, 39. Window stickers: 4, 44, 16." width="80%"></p>
+<p align="center"><img src="docs/images/learned.png" alt="Share of cars with a changed part: players, random builds without what the tool learned, random builds now. Trim paint: 17%, 86%, 35%. Brake caliper paint: 13, 92, 40. Body kit: 12, 49, 22. Splitter: 17, 50, 37. Windscreen stickers: 13, 72, 30." width="80%"></p>
 
 Only counts and part names are kept, never a code or a plate.
 

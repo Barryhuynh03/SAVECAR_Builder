@@ -815,7 +815,8 @@ def _score_bumper(opt, style_cfg, mix_cfg=None, target_family='', allow_rust=Fal
     return score
 
 
-def _score_option(opt, style_cfg, theme_cfg, cat_label='', cat_group='', locked_trim='', mix_cfg=None, is_wild=False, real=None):
+def _score_option(opt, style_cfg, theme_cfg, cat_label='', cat_group='', locked_trim='', mix_cfg=None, is_wild=False, real=None, worn=False):
+    """worn: players of this style wear this very part (taste.py), which says more than a doubtful tag against it."""
     allow_rust = style_cfg.get('allow_rust') or (mix_cfg and mix_cfg.get('allow_rust'))
     if not _is_globally_safe(opt, allow_rust=allow_rust):
         return -1000
@@ -858,7 +859,7 @@ def _score_option(opt, style_cfg, theme_cfg, cat_label='', cat_group='', locked_
     has_soft = any(t in owner_cfg['primary_tags'] for t in soft) or (bool(mix_cfg) and any(t in mix_cfg['primary_tags'] for t in soft))
     has_conflict = any(t in owner_cfg['conflict_tags'] for t in tags)
 
-    if has_conflict and not has_owner and not has_other and real_pts < 100:
+    if has_conflict and not has_owner and not has_other and real_pts < 100 and not worn:
         return -600     # a clear name beats a doubtful tag
 
     if 'tyre' in cl or 'tire' in cl or 'lốp' in cg or 'sidewall' in cl or 'tread' in cl:
@@ -872,7 +873,7 @@ def _score_option(opt, style_cfg, theme_cfg, cat_label='', cat_group='', locked_
         return 15
 
     score = 12 + real_pts
-    if has_conflict:
+    if has_conflict and not worn:
         score -= 20
     if has_owner:
         score += 130
@@ -929,11 +930,12 @@ def _score_option(opt, style_cfg, theme_cfg, cat_label='', cat_group='', locked_
 def _weighted_pick(opts, style_cfg, theme_cfg, rng, cat_label='', cat_group='', locked_trim='', min_score=10, mix_cfg=None, is_wild=False, real=None, like=None):
     scored = []
     want = (like or {}).get(cat_label) or (like or {}).get(cat_group) or ''
-    rims = want and rules.is_rim((cat_label or '').lower(), (cat_group or '').lower())
+    rims, tyre = want and rules.is_rim((cat_label or '').lower(), (cat_group or '').lower()), rules.is_tyre((cat_label or '').lower())
     for o in opts:
-        sc = _score_option(o, style_cfg, theme_cfg, cat_label, cat_group, locked_trim, mix_cfg=mix_cfg, is_wild=is_wild, real=real)
+        same = bool(want) and learn.plain(o['name']) == want
+        sc = _score_option(o, style_cfg, theme_cfg, cat_label, cat_group, locked_trim, mix_cfg=mix_cfg, is_wild=is_wild, real=real, worn=same)
         if want and sc > 0:         # the example's part, as long as the style has nothing against it
-            sc += 400 if rims and learn.rim_family(o['name']) == learn.rim_family(want) else 200 if learn.plain(o['name']) == want else 0
+            sc += 400 if rims and learn.rim_family(o['name']) == learn.rim_family(want) or tyre and same else 200 if same else 0
         if sc >= min_score:
             scored.append((sc, o))
     if not scored:
@@ -1750,9 +1752,10 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
 
     kind_label = var.get('name') or ''
     style_summary = f"{style_cfg['label']} × {mix_cfg['label']}" if mix_cfg else style_cfg['label']
+    gone = set()
     if is_deep and not is_wild and not mix and not led and style != 'police':        # fewer parts, as on players' cars; wild builds keep them all
         safe = set(keep) | set(liked) | set(var.get('wants') or {}) | ({'body kit'} if wide or kind == 'wide' else set())
-        restraint.trim(style, seed, slots, extra, pick, fit, safe)
+        gone = restraint.trim(style, seed, slots, extra, pick, fit, safe)
     if 'livery' in pick or 'livery' in swap:         # one livery on a car
         fit.pop('46268fee', None)
     if style != 'drag':
@@ -1774,8 +1777,10 @@ def randomize_build(model_name, slots, extra, style='street', mode='full', theme
         palette.unify(slots, extra, pick, fit, style, colour_dice, have)          # what was changed takes the kinds the car has
         if is_deep:
             colours.glow(extra, fit, look, style, set(keep))
-        colours.echo(slots, extra, pick, fit, look, set(keep))
+        colours.echo(slots, extra, pick, fit, look, set(keep) | gone)
         colours.show(colour_dice, slots, extra, pick, fit, look, style, set(keep))
+        if gone and look['accent'] and colours.seen(slots, extra, pick, fit, look) < 2:       # alone it would look like a leftover
+            colours.echo(slots, extra, pick, fit, look, set(keep))
         gold = {colours.CALIPER: pick[colours.CALIPER]} if look['accent'] == 'gold' and colours.CALIPER in pick else {}
         palette.unify(slots, extra, pick, fit, style, colour_dice, {**gold, **(have or {})})          # the calipers come in one gold: the rest takes it
         if is_deep:

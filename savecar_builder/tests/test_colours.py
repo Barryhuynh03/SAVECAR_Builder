@@ -61,7 +61,7 @@ class TestColours(unittest.TestCase):
         self.assertGreater(said.count('gold'), 150)         # the theme the user chose
 
     def test_an_accent_is_small_and_seen_twice(self):
-        big = calipers = n = 0
+        big = twice = calipers = n = 0
         for i in range(60):
             m = CARS[i % 7]
             r, d = s.random_car(m, {'style': ('drift', 'showcar', 'street', 'track')[i % 4], 'mode': 'full'}, 900 + i), s.model_slots(m)
@@ -71,10 +71,12 @@ class TestColours(unittest.TestCase):
             n += 1
             on = {x['label'] for x in d['slots'] + d['extra'] for o in x['options'] if o['w'] == (r['set'].get(x.get('slot')) or r['fit'].get(x.get('id'))) and C.tone(o['name']) == h['accent']}
             big += len([x for x in on if C.LARGE.search(x)]) > 1
-            calipers += 'Brake calipers' in on and ('Interior stitching' in on or h['accent'] == 'gold')
+            twice += C.seen(d['slots'], d['extra'], r['set'], r['fit'], h) > 1
+            calipers += 'Brake calipers' in on
         self.assertGreater(n, 20)
         self.assertEqual(big, 0)
-        self.assertGreater(calipers, n * 0.8)
+        self.assertGreater(twice, n * 0.9)
+        self.assertTrue(n * 0.3 < calipers < n * 0.9, (calipers, n))        # not on every car: players paint them on one of three
 
     def test_the_light_under_the_car_goes_with_it(self):
         names = {'g': 'Street Racing Build - Standard', 'o': 'Street Racing Build - Advanced', 'r': 'Street Racing Build - Elite', 'x': 'Racing Build - Elite'}
