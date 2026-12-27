@@ -2,7 +2,7 @@
 // Run: node --test savecar_builder/tests/hqspec.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeCar, buildSpec, joaat, panelCat, LAYER} from '../web/hqspec.js';
+import {makeCar, buildSpec, joaat, panelCat, seated, LAYER} from '../web/hqspec.js';
 
 const RIMS = 1606258253, RIMS_R = 3443262952, W = ['lf', 'rf', 'lr', 'rr'];
 const hex = n => (n >>> 0).toString(16).padStart(8, '0');
@@ -160,4 +160,26 @@ test('a click: which part a piece, a rim and a panel of the body belong to', () 
   assert.equal(panelCat(d, 'a@boot'), 2);
   assert.equal(panelCat(d, 'wheel_lf_stock_tyre'), 1);
   assert.equal(panelCat(d, 'x@bodyshell'), null);
+});
+
+test('a picked colour is shown as its code, also where the files only name it; what cannot be shown says why', () => {
+  const cats = [{id: 1, label: 'Interior Stitching Respray', options: [10, 11, 12]}, {id: 2, label: 'Front Bumper Respray', options: [20, 21, 22, 23]}, {id: 0x1713bfaf, label: 'Wheel Brake Caliper', options: [30, 31]}, {id: 4, label: 'Wheel Rim 1 Colour', group: 'wheels.colour', options: [40, 41]}];
+  const d = makeCar({asset: 'x', opts: {categories: cats, factory: {1: 12, 2: 23, 4: 41}}, index: {files: ['cal.glb'], labelRegions: {'Front Bumper Respray': ['aa', 'bb']}}, game: null,
+    parts: {labels: {10: 'Yellow', 11: 'Indexed palette colour 150', 12: 'Black', 20: 'Anodized Red', 21: 'Copper', 22: 'Default', 23: 'Red #8A0D00', 30: 'Dark Red #9E0000', 31: 'Factory', 40: 'Indexed palette colour 3', 41: 'White #E6E6E6'}, swatches: {10: 'D9A600'},
+      partGeometry: {1: {10: {effects: {cabinPaint: {regions: {st: null}}}}, 11: {effects: {cabinPaint: {regions: {st: null}}}}, 12: {effects: {cabinPaint: {regions: {st: 'k'}, colours: {k: '1f1f1f'}}}}},
+        2: {20: {partial: true, effects: {cabinPaint: {regions: {aa: 'm'}, colours: {m: '8a0d00'}, slots: {aa: [1], bb: [2]}}}}, 23: {effects: {cabinPaint: {regions: {aa: 'n', bb: 'n'}, colours: {n: '8b0c01'}}}}},
+        3: {}, 4: {41: {effects: {wheelPaint: {colours: {1: 'e5e5e5'}}}}}, 9: {90: {pieces: [{asset: 'cal', mount: 'caliper_lf'}]}}}}});
+  const see = (cat, w, n) => { const s = buildSpec(d, [{cat: cat.toString(16), word: w.toString(16), name: n || ''}, {cat: '9', word: '5a', name: ''}]), key = w.toString(16).padStart(8, '0'); return {s, L: s.look, why: s.why[key], at: r => s.look.colours[s.look.regions[r]]}; };
+  assert.equal(see(1, 10, 'Yellow').at('st'), 'd9a600');                       // from the swatch: the file gives the place and no colour
+  const blank = see(1, 11, 'Indexed palette colour 150');
+  assert.deepEqual([blank.at('st'), blank.why], ['1f1f1f', 'hue']);              // no colour known: the stock one stays, and it is said
+  const red = see(2, 20, 'Anodized Red');
+  assert.deepEqual([red.at('aa'), red.at('bb')], ['8a0d00', '8a0d00']);          // half told: both places of the bumper
+  assert.equal(see(2, 23, 'Red #8A0D00').at('aa'), '8a0d00');                     // the listed code and not the file's rounded one
+  assert.equal(see(2, 21, 'Copper').why, 'near');
+  assert.equal(see(0x1713bfaf, 30, 'Dark Red #9E0000').at('calipers'), '9e0000');
+  assert.deepEqual(see(0x1713bfaf, 30, 'x').L.partZones.cal, {calipers: [32]});
+  assert.equal(see(4, 40, 'Indexed palette colour 3').L.colours[1], 'e6e6e6');
+  assert.equal(seated(d, red.s, new Set(['bb']))['00000014'], undefined);
+  assert.equal(seated(d, red.s, new Set())['00000014'], 'carrier');
 });

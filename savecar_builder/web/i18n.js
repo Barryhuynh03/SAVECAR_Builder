@@ -98,6 +98,7 @@ Tiếng còi|Siren sound|Sonido de sirena|警笛声|Som da sirene|Son de sirène
 Bộ đàm police|Police scanner|Escáner policial|警用电台|Rádio policial|Scanner de police
 Máy đọc biển số|Plate reader|Lector de matrículas|车牌识别器|Leitor de placas|Lecteur de plaques
 Vách ngăn cốp|Cargo partition|Separador de carga|货舱隔板|Divisória de carga|Cloison de coffre
+Đèn rọi cột kính|Police spotlight|Foco de policía|警用探照灯|Holofote policial|Projecteur de police
 Chế độ Police Spec|Police spec|Modo Police Spec|Police Spec 模式|Modo Police Spec|Mode Police Spec
 Không gắn|Not fitted|Sin montar|不安装|Sem montar|Non monté
 Không gắn · {n} lựa chọn|Not fitted · {n} choices|Sin montar · {n} opciones|未安装 · {n} 个选项|Sem montar · {n} opções|Non monté · {n} choix
@@ -171,6 +172,16 @@ Card đồ họa không đủ bộ nhớ nên 3D đã giảm chất lượng.|Th
 Nền|Background|Fondo|背景|Fundo|Fond
 Gara|Garage|Garaje|车库|Garagem|Garage
 Xưởng|Workshop|Taller|改装店|Oficina|Atelier
+Thiếu file 3D của món này, vẫn có trong mã|This part's 3D file is missing, still in the code|Falta el archivo 3D de esta pieza, pero está en el código|缺少此部件的 3D 文件，但代码中有|Falta o arquivo 3D desta peça, mas está no código|Fichier 3D de la pièce manquant, mais présente dans le code
+Bộ 3D của xe này không có món này, vẫn có trong mã|This car's 3D files don't have this part, still in the code|Los archivos 3D de este auto no tienen esta pieza, pero está en el código|此车的 3D 文件没有该部件，但代码中有|Os arquivos 3D deste carro não têm esta peça, mas está no código|Les fichiers 3D de cette voiture n'ont pas cette pièce, mais elle est dans le code
+Bánh xe này là một khối liền nên hình không thay mâm được, vẫn có trong mã|This car's wheel is one piece in 3D, so new rims can't be shown, still in the code|La rueda de este auto es una sola pieza en 3D y no se pueden mostrar otros rines, pero están en el código|此车的 3D 车轮是一整块，无法显示新轮圈，但代码中有|A roda deste carro é uma peça só em 3D e não dá para mostrar outros aros, mas estão no código|La roue de cette voiture est d'un seul bloc en 3D : les jantes ne s'affichent pas, mais sont dans le code
+Hình 3D của xe này không có chỗ nhận màu này, vẫn có trong mã|This car's 3D has no spot that takes this colour, still in the code|El 3D de este auto no tiene dónde mostrar este color, pero está en el código|此车的 3D 没有可显示该颜色的部位，但代码中有|O 3D deste carro não tem onde mostrar esta cor, mas está no código|Le 3D de cette voiture n'a pas d'endroit pour cette couleur, mais elle est dans le code
+Màu này chỉ hiện trên món độ chưa gắn vào xe, vẫn có trong mã|This colour only shows on a part that isn't fitted, still in the code|Este color solo se ve en una pieza que no está puesta, pero está en el código|该颜色只在尚未安装的部件上显示，但代码中有|Esta cor só aparece em uma peça que não está instalada, mas está no código|Cette couleur ne se voit que sur une pièce non montée, mais elle est dans le code
+Game không ghi mã màu cho món này nên hình giữ màu zin, vẫn có trong mã|The game's data gives no colour code for this, so the picture keeps the stock colour, still in the code|Los datos del juego no dan código de color, la imagen conserva el color de fábrica, pero está en el código|游戏数据未提供该项的颜色代码，画面保持原厂颜色，但代码中有|Os dados do jogo não dão o código da cor, a imagem mantém a cor de fábrica, mas está no código|Les données du jeu ne donnent pas de code couleur : l'image garde celle d'origine, mais elle est dans le code
+Game chỉ ghi tên màu, hình hiện màu gần giống|The game only names this colour, the picture shows a near one|El juego solo da el nombre del color, se muestra uno parecido|游戏只给出颜色名称，画面显示相近颜色|O jogo só dá o nome da cor, a imagem mostra uma parecida|Le jeu ne donne que le nom de la couleur, l'image en montre une proche
+Sơn đổi màu theo góc nhìn, hình chỉ hiện một màu|This paint shifts with the angle, the picture shows one colour|Esta pintura cambia según el ángulo, la imagen muestra un solo color|此漆随角度变色，画面只显示一种颜色|Esta pintura muda com o ângulo, a imagem mostra uma só cor|Cette peinture change selon l'angle, l'image n'en montre qu'une couleur
+Xưởng, chiều|Workshop, afternoon|Taller, tarde|改装店（傍晚）|Oficina, tarde|Atelier, après-midi
+Xưởng, tối|Workshop, evening|Taller, noche|改装店（夜晚）|Oficina, noite|Atelier, soir
 Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất|Black is the lightest to draw, Workshop the finest and the heaviest|Negro es el más ligero, Taller el más vistoso y el más pesado|黑色最省资源，改装店最精美但最吃性能|Preto é o mais leve, Oficina o mais bonito e o mais pesado|Noir est le plus léger, Atelier le plus beau et le plus lourd
 Đen|Black|Negro|黑|Preto|Noir
 Xám|Grey|Gris|灰|Cinza|Gris

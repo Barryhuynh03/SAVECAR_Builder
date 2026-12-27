@@ -11,7 +11,7 @@
 // Option words: hex strings in SAVECAR_builder, decimal keys in the JSON files. They are numbers in here.
 
 export const LAYER = {P: '7ed76b9f', S: '4c440679', T: 'a16130b6', Q: '70decfae', V: '13c5157c'};
-const RIMS = 1606258253, RIMS_REAR = 3443262952;
+const RIMS = 1606258253, RIMS_REAR = 3443262952, CALIPER = 0x1713bfaf, CALIPER_KEY = 'm22b3aad0', CALIPER_ZONE = 32;      // the files have a colour for the calipers but don't say where it goes: zone 32 is the body of every caliper looked at
 const HEX6 = /^[0-9a-f]{6}$/i;
 
 export function joaat(text) {
@@ -49,7 +49,7 @@ function paintRegions(d) {
       if (!src) continue;
       for (const r of Object.keys(src.slots || {})) zoned.add(r);
       const rs = Object.keys(src.regions || {});
-      if (rs.length) { if (!byCat.has(cid)) byCat.set(cid, rs); for (const r of rs) claimed.add(r); }
+      if (rs.length) { byCat.set(cid, [...new Set([...byCat.get(cid) || [], ...rs])]); for (const r of rs) claimed.add(r); }      // of all options: some name only one of two places
     }
     for (const zm of Object.values(fx.partZoneMaps || {})) for (const r of Object.keys(zm?.slots || {})) zoned.add(r);
   }
@@ -113,10 +113,11 @@ function fitOf(wheels, axle) {
 // ---- colours and finishes. A finish by its name, for an option whose data has no colour of its own
 const FINISH = [[/24k gold|\bgold\b/i, 'c9a43a', 0.2, 1], [/satin chrome/i, 'b4b8be', 0.3, 1], [/chrome/i, 'e2e5ea', 0.04, 1],
   [/plain steel|brushed|steel/i, '8c8f93', 0.38, 1], [/aluminium|aluminum/i, 'a7aaae', 0.3, 1], [/carbon/i, '1d1d20', 0.32, 0.15],
+  [/galvani[sz]ed black/i, '2a2b2d', 0.5, 0.9], [/galvani[sz]ed/i, '9a9da0', 0.5, 0.9], [/\bbrass\b/i, 'a8873f', 0.28, 1], [/titanium/i, '8b8680', 0.32, 1], [/black metal/i, '222222', 0.35, 0.9],
   [/shiny black plastic/i, '0d0d0d', 0.22, 0], [/black plastic/i, '151515', 0.62, 0], [/satin black/i, '121212', 0.45, 0.1], [/matte black/i, '121212', 0.8, 0]];
 const GLOSS = {black: '0b0b0c', white: 'e9e9e6', red: 'a3120f', orange: 'd9600f', yellow: 'e0b60e', green: '1c6b2c', blue: '12408f', purple: '4b1f7a', pink: 'd95a96', grey: '6b6e72', gray: '6b6e72', silver: 'a7aaae'};
 function finishByName(d, label) {
-  const t = String(label || ''), hex = /#([0-9a-f]{6})\b/i.exec(t)?.[1], an = /anodi[sz]ed\s+([a-z ]+)/i.exec(t);
+  const t = String(label || ''), hex = /#([0-9a-f]{6})\b/i.exec(t)?.[1]?.toLowerCase(), an = /anodi[sz]ed\s+([a-z ]+)/i.exec(t);
   if (an) {
     const w = an[1].trim().toLowerCase(), all = d.index.colours || [];
     const c = all.find(x => String(x.name).toLowerCase() === w) || all.find(x => String(x.name).toLowerCase().includes(w));
@@ -128,7 +129,22 @@ function finishByName(d, label) {
   const gl = /\b(gloss|matte|satin)\s+(black|white|red|orange|yellow|green|blue|purple|pink|grey|gray|silver)\b/i.exec(t);
   if (gl && !hex) return {hex: GLOSS[gl[2].toLowerCase()], f: [{gloss: 0.12, satin: 0.4, matte: 0.8}[gl[1].toLowerCase()], 0.05]};
   if (/vinyl roof/i.test(t)) return {hex: '101010', f: [0.75, 0]};
-  return hex ? {hex, f: null} : null;
+  return hex ? {hex, f: null} : hueByName(d, t);
+}
+// a colour that the data gives as a word only. The first list is the game's own: cloth, stitching and rims of these names have these codes in
+// every car's files. The others are the nearest thing to the word, not the game's code: told as such (`near`)
+const HUES = {black: '1f1f1f', gray: '646464', white: 'e6e6e6', beige: 'bab4a4', taupe: '9e8c77', brown: '826d58', yellow: 'd9a600', orange: 'e05707', red: 'bf0606', pink: 'db2c7b', blue: '006cab', lime: '6eb800', green: '0d5713'};
+const NEAR = {copper: 'b06a43', bronze: '8c6a42', wine: '4a0f1c', tan: 'a88a66', silver: 'a7aaae', purple: '4b1f7a', violet: '4b1f7a', grey: '646464'};
+function hueByName(d, t) {
+  const w = t.split(' \u00b7 ').pop().replace(/\s*\(M\u1eabu #?\d+\)$/, '').trim().toLowerCase();
+  if (HUES[w]) return {hex: HUES[w], f: null, near: true};
+  const c = /^[a-z ]+$/.test(w) && (d.index.colours || []).find(x => String(x.name).toLowerCase() === w), hex = c?.srgb || NEAR[w];
+  return hex ? {hex: hex.toLowerCase(), f: null, near: true} : null;
+}
+// the code of a colour as the lists have it: in its name, or among the car's swatches. The files' own numbers are up to 6 of 255 off it
+function codeOf(d, w, label) {
+  const all = String(label || '').match(/#[0-9a-f]{6}\b/gi) || [], s = d.parts.swatches?.[w];
+  return all.length === 1 ? all[0].slice(1).toLowerCase() : !all.length && HEX6.test(s || '') ? s.toLowerCase() : null;
 }
 // a finish row of game.json, [name, 'p', roughness, metal, flake size, pearl strength], as the viewer draws it:
 // f [roughness, metalness, weave], fx [clear coat, its roughness, flake size, pearl strength]
@@ -244,29 +260,55 @@ function source(d, asset) {
 }
 
 // ---- the look: paint zones and what colours them, wheel changes, tints (viewer3d.js mmApplyLook says what each is)
-function makeLook(d, words, byCat, paint) {
+// what a name says; of a rim's paint type only a plain finish ("Chrome finish"): "Chrome Street Blazer" is the name of a car
+const byName = (d, c, label) => /paint type$/i.test(d.catLabel.get(c) || '') && !/finish( \(M\u1eabu.*)?$/i.test(label || '') ? null : finishByName(d, label);
+// whether the data, or at least the name, says how an option looks
+function hasColour(d, c, w, label) {
+  const fx = d.geo[c]?.[w]?.effects || {}, srcs = [fx.cabinPaint, fx.wheelPaint, fx.wheelSurface].filter(Boolean);
+  return srcs.some(s => Object.keys(s.colours || {}).length || Object.keys(s.finishes || {}).length || Object.keys(s.specular || {}).length || Object.values(s.regions || {}).some(k => k != null)) || !!codeOf(d, w, label)
+    || !!byName(d, c, label) || /body paint|painted|body colou?r/i.test(label || '') || !!d.geo[c]?.[w]?.pieces?.length || !!(fx.decals || []).length;
+}
+function makeLook(d, words, byCat, paint, names = new Map(), told = new Map()) {      // told: word -> what the look made of it (see `whys`)
   const look = {zones: {}, partZones: {}, regions: {}, colours: {}, finishes: {}, coats: {}, specs: {}, meshPaint: {}, meshKeys: {}, decals: [], rim: null, rimR: null};
   const catOf = new Map([...byCat].map(([c, w]) => [w, c])), effects = [], ride = {}, painted = new Set(), shine = new Map();
   const regionsOf = c => d.regs.byCat.get(String(c)) || (d.index.labelRegions?.[d.catLabel.get(c)] || []).filter(r => d.regs.zoned.has(r) && !d.regs.claimed.has(r));
+  // the stock option goes first under a pick whose data gives no colour, so that the place keeps the stock one and isn't left bare
+  const stock = new Map(Object.entries(d.opts.factory || {}).map(([c, w]) => [Number(c) >>> 0, Number(w) >>> 0])), dress = [];
   for (const w of words) {
+    const c = d.optCat.get(w) ?? catOf.get(w), z = c == null ? null : stock.get(c);
+    if (z != null && z !== w && names.has(w) && TINTED.test(d.catLabel.get(c) || '') && !hasColour(d, c, w, d.labels[w] || names.get(w))) dress.push(z);
+    dress.push(w);
+  }
+  for (const w of dress) {
     const c = d.optCat.get(w) ?? catOf.get(w);
     if (c == null) continue;
     if (c === RIMS) { look.rim = w; continue; }
     if (c === RIMS_REAR) { look.rimR = w; continue; }
-    const fx = d.geo[c]?.[w]?.effects || {}, label = String(d.labels[w] || ''), grp = d.catGroup.get(c) || '';
-    let coloured = false;
+    const fx = d.geo[c]?.[w]?.effects || {}, label = String(d.labels[w] || names.get(w) || ''), grp = d.catGroup.get(c) || '', code = codeOf(d, w, d.labels[w] ? label : names.get(w));
+    let coloured = false, empty = null;
     for (const src of [fx.cabinPaint, fx.wheelPaint, fx.wheelSurface]) {
       if (!src) continue;
       for (const [r, zs] of Object.entries(src.slots || {})) for (const z of zs) look.zones[z] = r;
-      Object.assign(look.regions, src.regions || {});
-      for (const [k, h] of Object.entries(src.colours || {})) { look.colours[k] = String(h).toLowerCase(); coloured = true; }
+      for (const [r, k] of Object.entries(src.regions || {})) if (k != null || !(r in look.regions) || !names.has(w)) look.regions[r] = k;
+      const hues = Object.entries(src.colours || {});
+      for (const [k, h] of hues) { look.colours[k] = hues.length === 1 && code || String(h).toLowerCase(); coloured = true; }
       Object.assign(look.finishes, src.finishes || {});
-      if (src.regions) coloured = true;
+      if (src.regions && !Object.keys(src.finishes || {}).length && !hues.length && !code && Object.values(src.regions).every(k => k == null) && finishByName(d, label)) empty = Object.keys(src.regions);      // only its name says what it is: below
+      else if (src.regions) {
+        coloured = true;
+        // a place without a colour although the name or the swatch has its code: stitching stayed as it was whatever was picked
+        const bare = !hues.length && code && !/body colou?r|body paint/i.test(label) ? Object.entries(src.regions).filter(([, k]) => k == null).map(([r]) => r) : [];
+        // half told (`partial`): the option names one of its list's places, and the bumper stayed as it was under Anodized Red but not under Black Plastic
+        const ks = [...new Set(Object.values(src.regions))];
+        if (d.geo[c]?.[w]?.partial && ks.length === 1 && ks[0] != null && names.has(w)) for (const r of regionsOf(c)) if (!(r in src.regions)) look.regions[r] = ks[0];
+        if (bare.length) { look.colours['w' + w] = code; for (const r of bare) look.regions[r] = 'w' + w; }
+      }
+      if (coloured || Object.keys(src.finishes || {}).length) told.set(w, {regions: [...new Set([...Object.keys(src.regions || {}), ...(src.regions && d.geo[c]?.[w]?.partial ? regionsOf(c) : [])])], keys: [...hues.map(([k]) => k), ...Object.keys(src.finishes || {})]});
     }
     for (const n of Object.keys(fx.wheelPaint?.colours || {})) painted.add(n);
     for (const [n, sp] of Object.entries(fx.wheelSurface?.specular || {})) {
       const hx = /#([0-9a-f]{6})/i.exec(label)?.[1] || sp?.high_spec;
-      if (HEX6.test(hx || '')) { shine.set(n, {hex: hx.toLowerCase(), own: Number(d.opts?.factory?.[c]) !== w}); coloured = true; }
+      if (HEX6.test(hx || '')) { shine.set(n, {hex: hx.toLowerCase(), own: Number(d.opts?.factory?.[c]) !== w}); coloured = true; told.set(w, {regions: [], keys: [n]}); }
     }
     Object.assign(look.meshPaint, fx.paint || {});
     for (const [asset, zm] of Object.entries(fx.partZoneMaps || {})) if (zm?.slots) look.partZones[asset] = zm.slots;
@@ -276,16 +318,20 @@ function makeLook(d, words, byCat, paint) {
     if (grp !== 'livery.liveries.patterns') for (const x of fx.decals || []) if (d.files.has(x.asset)) look.decals[grp === 'livery.liveries.body_livery' ? 'unshift' : 'push']({...x, group: grp});
     if (coloured) continue;
     // no colour in its data: by its name, on its category's regions
-    const fin = finishByName(d, label);
+    const fin = byName(d, c, label);
     let k = null;
     if (fin) { k = 'w' + w; look.colours[k] = fin.hex; if (fin.f) look.finishes[k] = fin.f; }
     else if (/secondary body paint/i.test(label)) k = LAYER.S;
     else if (/tertiary body paint/i.test(label)) k = LAYER.T;
-    else if (/primary body paint|·\s*painted\s*$|^painted$/i.test(label)) k = LAYER.P;
-    const rs = k ? regionsOf(c) : [];
+    else if (/primary body paint|·\s*painted\s*$|^painted$|^(.* · )?body colou?r · default$/i.test(label)) k = LAYER.P;
+    const rs = k ? empty || regionsOf(c) : [];
     for (const r of rs) look.regions[r] = k;
-    if (k && !rs.length && /^body\.roof/.test(grp) && /roof material/i.test(d.catLabel.get(c) || '')) look.meshKeys.roof = k;
+    const one = fin && (c === CALIPER ? CALIPER_KEY : /^wheel rim ([123]) (?:colou?r|paint type)$/i.exec(d.catLabel.get(c) || '')?.[1]) || null;      // lists that paint a colour and not a place
+    if (one) { if (!/paint type$/i.test(d.catLabel.get(c) || '')) look.colours[one] = fin.hex; if (fin.f) look.finishes[one] = fin.f; }
+    if (k) told.set(w, {regions: rs, keys: one ? [one] : [], near: !!fin?.near});
+    if (k && !rs.length && /^body\.roof/.test(grp) && /roof material/i.test(d.catLabel.get(c) || '')) { look.meshKeys.roof = k; told.get(w).keys.push(k); }
   }
+  for (const [w, t] of told) { const c = d.optCat.get(w) ?? catOf.get(w); t.blank = !hasColour(d, c, w, d.labels[w] || names.get(w)); }
   // a rim zone's highlight ("Specular Colour") is its colour only where the car gives that zone no paint of its own. It used to take the
   // paint's place whenever its word came later: zone 2 of the '90 Elegy stayed grey whatever was picked. One picked for the build tints the shine
   for (const [n, x] of shine) if (!painted.has(n)) look.colours[n] = x.hex; else if (x.own) look.specs[n] = x.hex;
@@ -361,12 +407,54 @@ export function partSpec(d, cat, w) {
   return hex ? {swatch: '#' + hex} : null;
 }
 
+const hex8 = w => (w >>> 0).toString(16).padStart(8, '0');
+// ---- why a pick doesn't look as it should: {word: reason}, for the page to say. Colours and finishes, and parts whose files are not here
+//   file    its 3D file isn't in the pack            data   this car's files don't know it
+//   wheel   the car's wheel is one piece             place  this car has no spot that takes this colour
+//   carrier only on a part that isn't on (sports seats, a roll cage)
+//   hue     the game's data gives no colour for it, only a name or a number: the stock colour stays
+//   near    only the colour's name is known: a near colour is shown
+//   flip    the paint changes its colour with the angle: shown in one colour
+const TINTED = /respray|colou?r|finish|stitch|caliper|livery|sticker|paint|tint/i;
+// needs: word -> the places (regions) its colour goes to; whether they are on this car only its loaded shapes know: `seated`
+function whys({d, words, catOf, names, look, told, lack, front, rear, fac}, needs) {
+  const out = {};
+  const one = new Set((d.parts.unfittedRims?.[RIMS] || []).map(x => x >>> 0));
+  for (const w of words) {
+    if (!names.has(w)) continue;
+    const c = d.optCat.get(w) ?? catOf.get(w), h = hex8(w), e = d.geo[c]?.[w], t = told.get(w), label = `${d.catLabel.get(c) || ''}`, grp = d.catGroup.get(c) || '';
+    if (c === RIMS || c === RIMS_REAR) { const x = c === RIMS ? front : rear; if (x != null && x !== Number(fac[c])) { if (one.has(x)) out[h] = 'wheel'; else if (!d.files.has(`rim_${x}.glb`)) out[h] = 'file'; } continue; }
+    if ((e?.pieces || []).some(p => p?.asset && !source(d, p.asset))) { out[h] = 'file'; continue; }
+    if (lack.includes(h)) { out[h] = (e?.effects?.decals || []).length ? 'file' : 'data'; continue; }
+    const m = d.paintMap.get(w);
+    if (m) { if (m[1] === 0 && /pearl|shift|flip/i.test(d.game.paint.fin?.[m[2]]?.[0] || '')) out[h] = 'flip'; continue; }
+    if (e?.pieces?.length || (e?.hide || []).length || (e?.effects?.decals || []).length || d.doorMap.has(w) || ['fit', 'tint', 'kit', 'zone', 'neon', 'bulb', 'hand'].some(k => d.game?.[k]?.[w] != null)) continue;
+    if (Number(fac[c]) === w || !TINTED.test(label) || /tint/i.test(label)) continue;
+    if (/wheels\./.test(grp) && !t) { if (!e) out[h] = 'hue'; continue; }
+    if (!t || t.blank) { out[h] = 'hue'; continue; }
+    if (!t.regions.length && !t.keys.length) { out[h] = /^wheels\./.test(grp) ? 'hue' : 'place'; continue; }
+    if (t.regions.length) needs[h] = t.regions; else if (look.meshKeys.roof && t.keys.includes(look.meshKeys.roof)) needs[h] = ['roof'];
+    if (c === CALIPER && !look.regions.calipers) { out[h] = 'place'; continue; }
+    if (t.near) out[h] = 'near';
+  }
+  return out;
+}
+// the reasons once the car is loaded. here: the places its shapes have; a colour with none of its own among them doesn't show
+export function seated(d, spec, here) {
+  const out = {...spec.why};
+  for (const [w, rs] of Object.entries(spec.needs)) if (!rs.some(r => here.has(r))) out[w] = rs.some(r => d.regs.zoned.has(r)) ? 'carrier' : 'place';
+  return out;
+}
+
 // ---- the whole spec. picks: [{cat, word, name}], paint: {hex, finish} | null (the preview colour)
-// -> {body, pieces, hidden, look, missing: [files not on this PC], unknown: [picks this car has no 3D data for]}
+// -> {body, pieces, hidden, look, missing: [files not on this PC], unknown: [picks this car has no 3D data for],
+//     why: {word: reason} (`whys`), needs: {word: [places]} (`seated`)}
 // donors: model -> the makeCar() data of a car that lends a part (a pick with 'from'), or null when its files are not here
 export function buildSpec(d, picks, paint = null, donors = {}) {
   const {words, byCat, names, lent} = resolveWords(d, picks), catOf = new Map([...byCat].map(([c, w]) => [w, c]));
-  const pieces = [], hidden = [], missing = new Set(), unknown = [], owners = {};       // owners: asset -> the part it is of
+  const told = new Map(), look = makeLook(d, words, byCat, paint, names, told);
+  const calipers = byCat.has(CALIPER) && look.colours[CALIPER_KEY];
+  const pieces = [], hidden = [], missing = new Set(), unknown = [], lack = [], owners = {};       // owners: asset -> the part it is of
   for (const w of words) {
     const c = d.optCat.get(w) ?? catOf.get(w), e = c != null ? d.geo[c]?.[w] : null;
     for (const p of e?.pieces || []) {
@@ -377,10 +465,11 @@ export function buildSpec(d, picks, paint = null, donors = {}) {
     }
     hidden.push(...(e?.hide || []));
     const G = d.game || {};
-    const known = d.optCat.has(w) || c === RIMS || c === RIMS_REAR || e || d.paintMap.has(w) || d.doorMap.has(w) || ['fit', 'tint', 'kit', 'zone', 'neon', 'bulb', 'hand'].some(k => G[k]?.[w] != null);
-    if (!known && names.has(w)) unknown.push(names.get(w) || w.toString(16).padStart(8, '0'));
+    const known = d.optCat.has(w) || c === RIMS || c === RIMS_REAR || e || d.paintMap.has(w) || d.doorMap.has(w) || told.get(w)?.regions.length || told.get(w)?.keys.length || ['fit', 'tint', 'kit', 'zone', 'neon', 'bulb', 'hand'].some(k => G[k]?.[w] != null);
+    const stickers = (e?.effects?.decals || []).filter(q => q?.asset);
+    if (!known && names.has(w)) { unknown.push(names.get(w) || hex8(w)); lack.push(hex8(w)); }
+    else if (names.has(w) && stickers.length && !e.pieces?.length && !stickers.some(q => d.files.has(q.asset))) lack.push(hex8(w));
   }
-  const look = makeLook(d, words, byCat, paint);
   for (const x of lent) lend(d, donors[x.from], x, {pieces, hidden, missing, unknown, look});
   // a ride height this car's own files say nothing of (it came with a suspension kit): its name holds the number
   for (const [w, n] of names) {
@@ -401,8 +490,10 @@ export function buildSpec(d, picks, paint = null, donors = {}) {
     for (const c of corners) pieces.push({src: {url: 'mm-hq/' + f}, mount: 'wheel_' + c, matrix: null, rim: c, asset: `rim_${w}`, rimWord: w});
   };
   addRim(front, ['lf', 'rf']); addRim(rear, ['lr', 'rr']);
+  if (calipers) for (const p of pieces) if (/^caliper_/.test(p.mount || '')) { look.partZones[p.asset] = {...look.partZones[p.asset], calipers: [CALIPER_ZONE]}; look.regions.calipers = CALIPER_KEY; }
+  const needs = {}, why = whys({d, words, catOf, names, look, told, lack, front, rear, fac}, needs);
   const rims = {f: {cat: RIMS, word: front ?? fac[RIMS]}, r: look.rimR != null ? {cat: RIMS_REAR, word: look.rimR} : {cat: RIMS, word: front ?? fac[RIMS]}};
-  return {body: {url: `mm-hq/${d.asset}.glb`}, pieces, hidden, look, missing: [...missing], unknown, owners, rims, on: byCat};
+  return {body: {url: `mm-hq/${d.asset}.glb`}, pieces, hidden, look, missing: [...missing], unknown, why, needs, owners, rims, on: byCat};
 }
 
 // the list a panel of the car's own body belongs to: the one whose parts take it off. null: no list changes it

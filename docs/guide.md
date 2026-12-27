@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.10.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.11.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -21,7 +21,7 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - **Car specs** shows the stock car's numbers and compares it with another car.
 
 ### The 3D view's background
-- **Background**, under the car: a tuning **workshop**, a small **garage** or plain **black**. Your choice is kept.
+- **Background**, under the car: a tuning **workshop** in the afternoon or in the evening, a small **garage** or plain **black**. Your choice is kept.
 - The workshop needs the most of a graphics card, black the least. On a phone or with little memory the garage comes first, and black takes over if the graphics memory runs out.
 - A long van or truck gets a larger garage.
 
@@ -162,11 +162,21 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 
 Run them inside Save Garage's `app` folder:
 
-    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour, test_plainstock)
+    python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour, test_plainstock, test_names)
     node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs savecar_builder/tests/zones.test.mjs
 
 ## Changes
 
+- **0.0.11** (27 December 2026): new backgrounds and truer colours in 3D.
+  - The workshop and the garage are made anew. The workshop has two lights, afternoon and evening, and a frame of lamps over the car, so that you see the part you change.
+  - A part is shown in exactly the code of its colour. Interior stitching and most brake caliper colours never showed before, and a bumper stayed as it was under Anodized Red.
+  - When the 3D can't show a pick, its row says why: the car has no spot for that colour, a file is missing, or the game's data gives no colour code. The share code holds the part all the same.
+  - 1,234 parts have a better name. "Paint Wear 141" is Red · #8A0B00, "Caliper 33" is Imponte · Red, and options called "Black Metal" that take the body's paint are called Painted. Colours known by name only have a swatch.
+  - Random builds no longer pick colours that the data has no value for.
+  - Colours look like the picked ones before every background: each room's own tint is taken out of the light on the car. Before black, purple looked nearly black.
+  - Small painted pieces such as the fuel door take the paint with the rest of the car. They had stayed grey. Rims and bodies have shade where parts meet.
+  - The edges of windows, lamps and handles are smooth in the workshop once the picture stands still.
+  - "Police part 3" has its name: the police spotlight on the windscreen pillar.
 - **0.0.10** (27 December 2026): fix. A car stands on the floor in 3D. With some parts it hung in the air, because the floor followed the lowest piece of the car and not its tyres.
 - **0.0.9** (27 December 2026): fix. 44 ready-made police cars wear the paint of their own department. They had kept that of the car they were made from: a Vice City Montagne was black, a Leonard County Lowline white. Seven of the Bison 1800 no longer have the lift, the snorkel and the coloured light of the Alpha Bison. **If you made a code for a police car from one of these before, make it again.**
 - **0.0.8** (27 December 2026): fix. In 3D every zone of a rim shows the colour picked for it. On many cars a zone kept the colour of its shine, whatever was picked. Codes were always right and need not be made again.

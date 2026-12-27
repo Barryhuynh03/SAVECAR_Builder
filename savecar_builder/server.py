@@ -26,8 +26,8 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.10'
-WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-fly.js', 'zones.js', 'viewer-legacy.js', 'backdrops.js')}}
+VERSION = '0.0.11'
+WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-fly.js', 'zones.js', 'viewer-legacy.js', 'backdrops.js', 'still.js', 'carlook.js', 'rimlook.js')}}
 
 if not os.path.isdir(ENGINE):
     print("Save Garage's engine folder was not found: %s" % ENGINE)
@@ -116,6 +116,11 @@ def clean(name):
 def part_name(word):
     w = word.lower()
     return clean(data.ALL['names'].get(w) or gm.NAME.get(w) or '')
+
+
+def first_name(word):
+    """The name before names.json bettered it: "Livery 12", "Windscreen Tint 3", which say what kind of part it is."""
+    return clean(data.WAS.get(word.lower())) or part_name(word)
 
 
 def dedupe_names(opts):
@@ -335,7 +340,7 @@ def place(name, word):
     at = paint.WHERE[word][0] if word in paint.WHERE else own_places(name).get(word)
     if at:
         return at
-    m = re.match(r'(Windscreen Tint|Window Tint \w+(?: Window)?|Rear Windscreen Tint) \d+$', part_name(word))
+    m = re.match(r'(Windscreen Tint|Window Tint \w+(?: Window)?|Rear Windscreen Tint) \d+$', first_name(word))
     if m:
         return m[1]
     x = part_owners().get(word)
@@ -347,7 +352,7 @@ def place(name, word):
 
 def spot(name, word):
     """place(), or for a part of no known list its name without the number: 'Tyre Aircraft 1' and 'Tyre Aircraft 3' are one spot."""
-    return place(name, word) or re.sub(r'[\s\d]+$', '', part_name(word))
+    return place(name, word) or re.sub(r'[\s\d]+$', '', first_name(word))
 
 
 def mended(car):
@@ -664,7 +669,7 @@ def model_extra(name, mh, more=True):
 
 def whole_livery(word):
     """Whether a part of the extra livery list is a full livery, which goes where the Mod shop's do, and not a sticker."""
-    return _slot_owner(word) == 'livery' or bool(re.match(r'Livery( Layer)? \d', part_name(word)))
+    return _slot_owner(word) == 'livery' or bool(re.match(r'Livery( Layer)? \d', first_name(word)))
 
 
 def fit_args(name, fits, donor=None):
@@ -909,8 +914,13 @@ def model_slots(name, more=True):
                 o.update(sg_ui.plate(UI_DIR, o['w']))
     for c in slots + extra:         # which coat of the car a "Painted" goes with: said in place of "(Mẫu 2)"
         for o in c['options']:
-            if o['w'] in unsold.COATS and o['name'].lower().startswith('painted'):
-                o['coat'] = unsold.COATS[o['w']]
+            coat = unsold.COATS.get(o['w']) or data.COATS.get(o['w'])
+            if coat and o['name'].lower().startswith('painted'):
+                o['coat'] = coat
+            if o['w'] in data.WAS:
+                o['was'] = data.WAS[o['w']]            # random builds go by it too
+            if o['w'] in data.CODES and '#' not in o['name']:
+                o['hex'] = data.CODES[o['w']]          # the page's swatch
     standouts = model_standouts(name, slots, extra)
     return {
         'slots': slots,

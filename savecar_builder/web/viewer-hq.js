@@ -4,7 +4,10 @@
 import * as THREE from 'three';
 import {Backdrops} from './backdrops.js';
 import {Flight} from './viewer-fly.js';
-import {makeCar, buildSpec, buildKey, panelCat, LAYER} from './hqspec.js';
+import {CarLook} from './carlook.js';
+import {RimLook} from './rimlook.js';
+import {Still} from './still.js';
+import {makeCar, buildSpec, buildKey, panelCat, seated, LAYER} from './hqspec.js';
 
 const VIEWS = {front34: [-0.62, 0.28, -1], side: [-1, 0.16, 0], rear34: [0.62, 0.28, 1], top: [0, 1, -0.001]};
 const getJson = async (url, optional = false) => {
@@ -100,11 +103,28 @@ export class HQView {
       this.failed = this.lostPieces(spec);
       this.strays = this.findStrays();
     }
-    this.now = {spec, data};
+    this.now = {spec, data}; this.surface();
     this.on.paint('#' + spec.look.colours[LAYER.P]);
     this.report(model, spec);
-    this.on.state('ready', {model, format: 'mm-hq', strays: this.strays || []});
+    this.on.state('ready', {model, format: 'mm-hq', strays: this.strays || [], why: seated(data, spec, this.places(spec.look))});
     return true;
+  }
+  // the surface of what is on show: shade, gloss and small painted pieces; never the picked colours
+  surface() { const v = this.viewer, root = v?.vehicle?.root; if (root) { this.rims.fit(root, v.renderer); this.body.fit(root, v.renderer, v.quality === 'simple'); } }
+  // the places of the car that take a colour: the zones that its visible shapes have (_color_24, as mmApplyLook reads it), by their names
+  places(look) {
+    const here = new Set(), root = this.viewer.vehicle.root;
+    root.traverseVisible(o => {
+      if (!o.isMesh) return;
+      for (const r of Object.keys(o.userData.mmRimRegions || {})) here.add(r);
+      const z = o.geometry?.getAttribute('_color_24'); if (!z) return;
+      let asset = null; for (let p = o; p && !asset; p = p.parent) asset = p.userData.mmAsset || null;
+      const has = o.userData.zonesHere ||= (() => { const s = new Set(); for (let i = 0; i < z.count; i++) s.add(Math.round((z.itemSize === 4 ? z.getW(i) : z.getZ(i)) * 255)); return s; })();
+      const own = new Set();
+      for (const [r, zs] of Object.entries(look.partZones[asset] || {})) for (const n of zs) { own.add(n); if (has.has(n)) here.add(r); }
+      for (const n of has) if (!own.has(n)) { if (look.zones[n]) here.add(look.zones[n]); else if (o.name.split('@')[1] === 'roof') here.add('roof'); }
+    });
+    return here;
   }
   // the viewer leaves out a piece whose file it can't read: counted here from what hangs on the car
   lostPieces(spec) {
@@ -185,9 +205,11 @@ export class HQView {
     seeThroughNeon(v);
     v.setSpin(this.spinning);
     this.flight = new Flight(v);
+    this.body = new CarLook(() => v.render()); this.rims = new RimLook();
     if (this.plain) return v;
     this.back = new Backdrops(v.renderer, v.scene, {onChange: () => this.viewer?.render()});
-    v.drawHook = (r, scene, camera) => this.drawBehind(camera);
+    v.drawHook = (r, scene, camera) => { this.still?.stop(); const done = this.drawBehind(camera); if (done) this.still?.kick(); return done; };
+    this.still = new Still(v, (camera, target) => this.back.render(camera, this.most, target));
     // a shader that doesn't compile leaves its part of the car out of the picture
     v.renderer.debug.onShaderError = (gl, program, vs, fs) => this.noBackdrops([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)].join('\n').trim());
     this.setBackdrop();
@@ -236,6 +258,7 @@ export class HQView {
     back.place(blob.position.x, y, blob.position.z, {x: width / 1.5, z: height / 1.25, y: (v.home ? v.home.target.y - y : 0.7) * 2});
     v.render();
   }
+  get most() { return this.viewer.quality === 'hd' ? 6e6 : 2.1e6; }      // pixels the workshop is drawn with
   drawBehind(camera) {
     const v = this.viewer, back = this.back;
     if (!v || !back) return null;
@@ -246,7 +269,7 @@ export class HQView {
       v.lights.visible = false;                                                                // the room lights the car
       for (const o of v.floor.children) o.visible = !!o.material.uniforms?.uSeg;                // of the viewer's floor only the glow of neon stays
       v.controls.maxPolarAngle = Math.PI / 2;                                                  // not from under the floor
-      return back.render(camera, v.quality === 'hd' ? 4.2e6 : 2.1e6);
+      return back.render(camera, this.most);
     } catch (e) { this.noBackdrops(e); return null; }
   }
   // 'simple', 'web' or 'hd', as Save Garage's viewer has them; the smoothing is set as a view is made, so it is made anew
@@ -265,7 +288,7 @@ export class HQView {
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }
-  dispose() { this.ctl?.abort(); this.flight?.stop(); this.flight = null; this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
+  dispose() { this.ctl?.abort(); this.still?.dispose(); this.still = null; this.rims?.dispose(); this.body?.dispose(); this.rims = this.body = null; this.flight?.stop(); this.flight = null; this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
   setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
   setCamera(name) {
     const v = this.viewer, d = VIEWS[name];

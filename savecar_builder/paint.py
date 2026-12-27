@@ -188,9 +188,14 @@ CLOTH = [re.compile(r'^interior %s textile colour$' % w) for w in ('primary', 's
 LOUD = ('donk', 'lowrider')
 
 
+# colours the game lists by name only, with the codes its files give them on every car (as HUES in web/hqspec.js); chrome is our own
+PLAIN = {'black': '1F1F1F', 'gray': '646464', 'white': 'E6E6E6', 'beige': 'BAB4A4', 'taupe': '9E8C77', 'brown': '826D58', 'yellow': 'D9A600', 'orange': 'E05707', 'red': 'BF0606',
+         'pink': 'DB2C7B', 'blue': '006CAB', 'lime': '6EB800', 'green': '0D5713', 'chrome': 'C8C8C8'}
+
+
 def _hex(n):
     m = re.search(r'#([0-9A-F]{6})', n)
-    return m[1] if m else {'black': '0D0D0D', 'white': 'FFFFFF', 'gray': '858585', 'chrome': 'C8C8C8', 'yellow': 'FFDA04'}.get(n.split(' (')[0].lower())
+    return m[1] if m else PLAIN.get(n.split(' (')[0].lower())
 
 
 def _near(options, name):

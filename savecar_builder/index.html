@@ -125,6 +125,7 @@
   .part-b{flex:1;min-width:0;border:0;background:none;text-align:left;padding:8px;border-radius:7px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
   .part-b:hover{background:var(--raise)}
   .part-b .t{font-weight:500}
+  .part-b .no3d{grid-column:1/-1;font-size:12px;color:var(--warn,#e0a94a)}
   .part-b .v{grid-column:1/-1;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .part.set .v{color:var(--accent)}
   .part .x{display:none;border:0;background:none;color:var(--mute);width:30px;height:30px;border-radius:7px;font-size:17px}
@@ -270,7 +271,7 @@
       <button class="btn small" id="btnHidden" hidden></button>
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
-      <label id="viewBgBox" title="Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất">Nền <select id="viewBg"><option value="light">Đen</option><option value="medium">Gara</option><option value="high">Xưởng</option></select></label>
+      <label id="viewBgBox" title="Đen nhẹ máy nhất, Xưởng đẹp nhất nhưng nặng nhất">Nền <select id="viewBg"><option value="light">Đen</option><option value="medium">Gara</option><option value="high">Xưởng, chiều</option><option value="night">Xưởng, tối</option></select></label>
       <label id="viewQBox" title="Mức Cao nét hơn, nhưng cần card đồ họa khỏe">Chất lượng <select id="viewQ"><option value="simple">Nhẹ</option><option value="web">Thường</option><option value="hd">Cao</option></select></label>
     </div>
   </div>
@@ -491,7 +492,7 @@ if (viewQ === 'hd' && kept3d(QLOAD)){ viewQ = 'web'; keep(QKEY, viewQ); }
 keep(QLOAD, null); $('#viewQ').value = viewQ;
 // what stands behind the car: the user's choice, else the workshop, or the lighter garage on a phone or with little memory
 const BKEY = 'cb_3d_backdrop';
-let viewBg = kept3d(BKEY); if (!['light', 'medium', 'high'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
+let viewBg = kept3d(BKEY); if (!['light', 'medium', 'high', 'night'].includes(viewBg)) viewBg = navigator.deviceMemory <= 4 || matchMedia('(pointer: coarse), (max-width: 720px)').matches ? 'medium' : 'high';
 $('#viewBg').value = viewBg;
 $('#viewBg').onchange = e => { cmpOff(); viewBg = e.target.value; keep(BKEY, viewBg); window.CarViewer3D && window.CarViewer3D.setBackdrop(viewBg); };
 $('#viewQ').onchange = e => { cmpOff(); viewQ = e.target.value; keep(QKEY, viewQ); window.CarViewer3D && window.CarViewer3D.setQuality(viewQ); };
@@ -519,7 +520,7 @@ function onViewer(ev){
   if (ev.state !== 'ready' && ev.state !== 'spin') cmpOff();
   renderHidden();
   if (ev.state !== 'spin') lastView = ev;
-  if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); }
+  if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); no3d = ev.why || {}; markRows(); }
   if (ev.state === 'spin'){ autoRot = ev.on; $('#btnRot').classList.toggle('on', autoRot); return; }
   $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops(); $('#viewQBox').hidden = !window.CarViewer3D.hasQuality();
   if (!cur) return;
@@ -719,7 +720,7 @@ const LABEL_VI = {
   'for front wheel radius adjustments':'Đường kính lốp trước','for rear wheel radius adjustments':'Đường kính lốp sau','for wheel radius and width adjustments':'Đường kính lốp','width of the wheel':'Bề rộng bánh','for front wheel width adjustments':'Bề rộng bánh trước','for rear wheel width adjustments':'Bề rộng bánh sau',
   'for spacing adjustments':'Đẩy bánh ra, vào','for front wheel spacing adjustment':'Đẩy bánh trước ra, vào','for rear wheel spacing adjustment':'Đẩy bánh sau ra, vào','change the offset for the rim center position (width)':'Độ sâu tâm mâm',
   'left fender':'Vè trái','right fender':'Vè phải','front doors':'Cửa trước','rear doors':'Cửa sau','side skirts':'Ốp hông','engine':'Động cơ','transmission':'Hộp số','boost':'Nitro','induction':'Nạp cưỡng bức','slot for adding forced induction (turbo, supercharger)':'Turbo, siêu nạp',
-  'police light set':'Bộ đèn chớp','roof light bar':'Đèn nóc','siren sound':'Tiếng còi','police scanner':'Bộ đàm police','plate reader':'Máy đọc biển số','cargo partition':'Vách ngăn cốp','police spec':'Chế độ Police Spec','bulletproof glass':'Kính chống đạn','run-flat tyres':'Lốp chống đạn','body armour':'Giáp thân xe',
+  'police light set':'Bộ đèn chớp','roof light bar':'Đèn nóc','siren sound':'Tiếng còi','police scanner':'Bộ đàm police','plate reader':'Máy đọc biển số','cargo partition':'Vách ngăn cốp','police spotlight':'Đèn rọi cột kính','police spec':'Chế độ Police Spec','bulletproof glass':'Kính chống đạn','run-flat tyres':'Lốp chống đạn','body armour':'Giáp thân xe',
   'livery':'Bộ tem','sunstrip':'Dải chắn nắng','plate design':'Nền biển số','plate frame':'Khung biển số','trim finish':'Màu viền','exhaust tip finish':'Màu đầu ống xả','hood finish':'Vật liệu nắp capo','mirror finish':'Vật liệu gương','roof finish':'Vật liệu nóc','spoiler finish':'Vật liệu cánh gió','front bumper finish':'Vật liệu cản trước','rear bumper finish':'Vật liệu cản sau',
   'interior stitching':'Chỉ may nội thất',
   'dirt pattern':'Kiểu bám bẩn','body wear':'Độ cũ thân xe','bodywork wear':'Độ cũ vỏ xe','engine wear':'Độ cũ máy','exhaust wear':'Độ cũ ống xả','interior wear':'Độ cũ nội thất','tire wear':'Độ mòn lốp','wheel wear':'Độ cũ mâm','truck bed wear':'Độ cũ thùng xe',
@@ -775,6 +776,8 @@ const stockText = it => it.data.none ? t('Không gắn · {n} lựa chọn', {n:
 const isStock = (it, w) => it.extra ? w === it.data.factory : (it.data.zin || []).includes(w);
 const optName = (it, w) => { const s = !it.extra && swap[it.id]; if (s && s.w === w) return lentText(s); const o = it.data.options.find(o => o.w === w); return o ? nameOf(o) : w; };
 const COAT = {P:'màu thân xe', S:'màu sơn thứ hai', T:'màu sơn thứ ba'};
+// the code of a colour listed by name only
+const codeOf = (it, w) => it.data.options.find(o => o.w === w)?.hex;
 const nameOf = o => o.coat ? o.name.replace(/ \(Mẫu #?\d+\)$/, '') + ' · ' + t(COAT[o.coat]) : o.name.replace(/Mẫu(?= #?\d)/g, t('Mẫu'));
 // a rim no Mod shop sells: the car it comes with, or that no car has it
 const wornTag = o => !o.worn ? '' : o.worn.length ? `<small>${esc(t('zin của {x}', {x: carName(o.worn[0])}))}</small>` : `<small class="risk" title="${esc(t('Mâm có trong file game nhưng chưa thấy xe nào của game gắn. Nhớ sao lưu save trước khi thử.'))}">${esc(t('chưa xe nào gắn'))}</small>`;
@@ -809,7 +812,7 @@ const secAt = s => { const i = ALWAYS_OPEN.indexOf(s); return i >= 0 ? i : s ===
 /* ---------- what the search found: key of the part -> {score, by: its options that fit, left: by which words} (web/find.js) ---------- */
 const hits = new Map();
 const tabName = it => t((ICON_CATS.find(c => c.id === it.cat) || {title: 'Khác'}).title), place = it => tabName(it) + ' ' + t(section(it));
-const HEX = /#([0-9A-F]{6})\b/i, swatch = n => { const m = HEX.exec(n || ''); return m ? `<i class="sw" style="background:#${m[1]}"></i>` : ''; };
+const HEX = /#([0-9A-F]{6})\b/i, swatch = (n, code) => { const c = HEX.exec(n || '')?.[1] || code; return c ? `<i class="sw" style="background:#${c}" title="#${c.toUpperCase()}"></i>` : ''; };
 // long lists of colours in groups, as one would look for a colour
 const HUES = [['c_black', 'Đen'], ['c_grey', 'Xám'], ['c_white', 'Trắng'], ['c_red', 'Đỏ'], ['c_orange', 'Cam'], ['c_yellow', 'Vàng'], ['c_green', 'Xanh lá'], ['c_blue', 'Xanh dương'], ['c_purple', 'Tím'], ['c_pink', 'Hồng'], ['c_brown', 'Nâu, be'], ['c_other', 'Màu khác']];
 function hue(n){        // as paint.py family() has them
@@ -825,11 +828,24 @@ const light = n => { const m = HEX.exec(n || ''); return m ? parseInt(m[1].slice
 const isColours = it => it.data.options.length > 40 && it.data.options.filter(o => HEX.test(o.name)).length > it.data.options.length * .6;
 
 
+// why the picture isn't what was picked (`whys` in web/hqspec.js), told on the part's row
+const UNSHOWN = {file: 'Thiếu file 3D của món này, vẫn có trong mã', data: 'Bộ 3D của xe này không có món này, vẫn có trong mã', wheel: 'Bánh xe này là một khối liền nên hình không thay mâm được, vẫn có trong mã',
+  place: 'Hình 3D của xe này không có chỗ nhận màu này, vẫn có trong mã', carrier: 'Màu này chỉ hiện trên món độ chưa gắn vào xe, vẫn có trong mã', hue: 'Game không ghi mã màu cho món này nên hình giữ màu zin, vẫn có trong mã',
+  near: 'Game chỉ ghi tên màu, hình hiện màu gần giống', flip: 'Sơn đổi màu theo góc nhìn, hình chỉ hiện một màu'};
+let no3d = {};
+const shapeNote = it => { const w = value(it); return !w || swap[it.id] || !no3d[w] ? '' : t(UNSHOWN[no3d[w]]); };
+function markRows(){
+  for (const el of document.querySelectorAll('#partList .part')){
+    const it = allItems().find(x => x.key === el.dataset.key), s = it ? shapeNote(it) : '', old = el.querySelector('.no3d');
+    if (old) old.remove();
+    if (s) el.querySelector('.part-b').append(Object.assign(document.createElement('span'), {className: 'no3d', textContent: s}));
+  }
+}
 const hitText = it => { const by = hits.get(it.key).by; return ' · ' + esc(by.length ? t('{n} khớp: {x}', {n: by.length, x: by.slice(0, 3).map(nameOf).join(', ')}) : tabName(it)); };
 function partHtml(it){
   const v = value(it), open = openPart === it.key;
   return `<div class="part ${v ? 'set' : ''}" data-key="${it.key}">
-    <div class="part-h"><button class="part-b" aria-expanded="${open}"><span class="t">${esc(title(it))}</span><span class="v">${v ? swatch(optName(it, v)) + esc(optName(it, v)) : esc(stockText(it))}${hits.has(it.key) ? hitText(it) : ''}</span></button><button class="hold ${kept.has(it.id) ? 'on' : ''}" aria-pressed="${kept.has(it.id)}" title="${esc(t('Giữ món này khi độ lại theo phong cách'))}">${t('Giữ')}</button><button class="x" aria-label="${esc(t('Trả {x} về zin', {x: title(it)}))}">×</button></div>
+    <div class="part-h"><button class="part-b" aria-expanded="${open}"><span class="t">${esc(title(it))}</span><span class="v">${v ? swatch(optName(it, v), codeOf(it, v)) + esc(optName(it, v)) : esc(stockText(it))}${hits.has(it.key) ? hitText(it) : ''}</span></button><button class="hold ${kept.has(it.id) ? 'on' : ''}" aria-pressed="${kept.has(it.id)}" title="${esc(t('Giữ món này khi độ lại theo phong cách'))}">${t('Giữ')}</button><button class="x" aria-label="${esc(t('Trả {x} về zin', {x: title(it)}))}">×</button></div>
     ${open ? pickerHtml(it) : ''}</div>`;
 }
 /* favourites: parts kept under a star, in the same file as the saved builds; they come first in every list */
@@ -866,7 +882,7 @@ function pickerHtml(it){
   return `<div class="pick">${opts.length > 10 ? `<input type="text" class="flt" placeholder="${t('Lọc {n} lựa chọn', {n: opts.length})}" aria-label="${t('Lọc lựa chọn')}" value="${esc(by)}">` : ''}
     ${kinds.length > 1 ? `<div class="kinds" role="group" aria-label="${t(col ? 'Nhóm màu' : 'Loại mâm')}">${[['', 'Tất cả'], ...kinds].map(([k, n]) => `<button type="button" data-kind="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${t(n)} <small>${k ? opts.filter(o => o.kind === k).length : opts.length}</small></button>`).join('')}</div>` : ''}
     <div class="opts"><button data-w="" class="${v ? '' : 'on'}"><span>${t(it.data.none ? 'Không gắn' : 'Giữ zin')}</span></button>${opts.map((o, i) =>
-      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}">${swatch(o.name)}<span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${wornTag(o)}${seenTag(o.w)}${star(o.w)}</button>`).join('')}</div>
+      `${kinds.length > 1 && o.kind !== (opts[i - 1] || {}).kind ? `<h4${now && o.kind !== now ? ' hidden' : ''}>${t(kinds.find(k => k[0] === o.kind)[1])}</h4>` : ''}<button data-w="${esc(o.w)}" ${o.kind ? `data-kind="${o.kind}" ${now && o.kind !== now ? 'hidden' : ''}` : ''} class="${v === o.w ? 'on' : ''}">${swatch(o.name, o.hex)}<span>${esc(nameOf(o))}</span>${isStock(it, o.w) ? `<small>${t('zin')}</small>` : ''}${wornTag(o)}${seenTag(o.w)}${star(o.w)}</button>`).join('')}</div>
     ${it.data.lend ? `<button class="btn small" data-lend>${t(swap[it.id] ? 'Tìm món vừa hơn' : 'Mượn từ xe khác')}</button>` : ''}</div>`;
 }
 /* parts of other cars: [{w, name, from, near, sure, off}]. off: metres it lands from its place */
@@ -961,6 +977,7 @@ function renderParts(keepScroll){
     const pk = box.querySelector(`.part[data-key="${was.key}"] .pick`), f = pk && pk.querySelector('.flt');
     if (f){ f.value = was.q; sift(pk); pk.querySelector('.opts').scrollTop = was.y; if (was.on){ f.focus({preventScroll: true}); f.setSelectionRange(was.at, was.at); } }
   }
+  markRows();
   box.scrollTop = keepScroll ? y : 0;
 }
 /* ---------- car specs, stance setups (carfacts.py) ---------- */

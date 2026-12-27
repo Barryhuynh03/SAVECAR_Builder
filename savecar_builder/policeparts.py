@@ -20,11 +20,13 @@ READERS = {'e367c789': 'Plate reader 1', '8d5b9a64': 'Plate reader 2', '02beeeee
 PARTITIONS = {'5fa720ac': 'Cargo partition 1', 'ae17f492': 'Cargo partition 1', 'd9610e9b': 'Cargo partition 1',
               '009a9996': 'Cargo partition 2', '76e54f28': 'Cargo partition 2', 'a395a305': 'Cargo partition 2'}
 # worn by police cars, purpose not known; several on one car, so each is a list of its own
-UNKNOWN = {'454727a6': 'Police part 3', '105dbed7': 'Police part 4', '342a056c': 'Police part 5', 'f9678be7': 'Sirens part 4',
+UNKNOWN = {'105dbed7': 'Police part 4', '342a056c': 'Police part 5', 'f9678be7': 'Sirens part 4',
            '857478c1': 'Sirens part 1', 'f673d53c': 'Sirens part 2', 'e32aaeaa': 'Sirens part 3', '384f43c5': 'Siren part 1'}
 KINDS = [(LIGHTS, 'Police light set', SETS), ('police_bar', 'Roof light bar', BARS), ('police_siren', 'Siren sound', SOUNDS),
          ('police_scanner', 'Police scanner', {'bae6a806': 'Police scanner'}), ('police_reader', 'Plate reader', READERS),
-         ('police_partition', 'Cargo partition', PARTITIONS)] + [('police_' + w, n, {w: n}) for w, n in UNKNOWN.items()]
+         ('police_partition', 'Cargo partition', PARTITIONS),
+          # the pillar lamp: Save Garage's one-click look "Police spotlight" (ui/app.js) names the word, its slot is `searchlight`
+          ('police_454727a6', 'Police spotlight', {'454727a6': 'Police spotlight'})] + [('police_' + w, n, {w: n}) for w, n in UNKNOWN.items()]
 # parts seen on police cars that players shared, besides those of the game's own police cars
 WORN = {'stanierg2': '02beeeee 5d95d924', 'montagne': '02beeeee 342a056c', 'buffalo6': '02beeeee 5d95d924 8d5b9a64', 'gauntlet4': 'f9678be7',
         'landstalker2': '454727a6 eceabcd5', 'granger': '454727a6 b7ec0dd7', 'ambulance2': '384f43c5 b7ec0dd7 f673d53c'}

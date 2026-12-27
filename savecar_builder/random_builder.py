@@ -701,14 +701,19 @@ def _part_soft_tags(opt):
     return PART_SOFT_TAGS.get(w) or ()
 
 
+# colours and materials the data has no value of: nobody can say what the car would look like
+BLANK = re.compile(r'^(indexed (palette colour|paint) \d+|default|textile palette assignment|palette (varies|unavailable)|paint source varies|surface mode \d+)( \(mẫu \d+\))?$')
+
+
 def _is_globally_safe(opt, allow_rust=False):
     tags = _part_tags(opt)
     if 'banned' in tags:    # 'non_car' is ignored: it is wrong on many car parts (see style_rules.py)
         return False
     name = (opt.get('name') or '').lower()
-    if _contains_any(name, GLOBAL_FORBID):
+    was = name + ' | ' + (opt.get('was') or '').lower()        # "Paint Wear 141" is a red now, and still wear
+    if _contains_any(was, GLOBAL_FORBID) or BLANK.match(name):
         return False
-    if not allow_rust and _contains_any(name, RUST_WORDS):
+    if not allow_rust and _contains_any(was, RUST_WORDS):
         return False
     return True
 

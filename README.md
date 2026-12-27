@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.10-ff6a3d" alt="Version 0.0.10">
+  <img src="https://img.shields.io/badge/version-0.0.11-ff6a3d" alt="Version 0.0.11">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -55,8 +55,9 @@ The 3D view has a place to stand in. Pick it under the car, at **Background**:
 
 | Background | What it is |
 |---|---|
-| **Workshop** | A tuning shop with lamps that show in the paint and a floor that mirrors the car. The finest, and the heaviest to draw |
-| **Garage** | A small home garage, for a normal PC |
+| **Workshop, afternoon** | A tuning shop with low sun through its windows, a frame of lamps over the car and a floor that mirrors it. The finest, and the heaviest to draw |
+| **Workshop, evening** | The same shop by its own lamps |
+| **Garage** | The garage of an old house, with open framing and sun on the floor, for a normal PC |
 | **Black** | Only the car and its reflections. The lightest |
 
 ## Stance, fit, factory builds and armour
@@ -212,6 +213,10 @@ If a feature from here goes into Save Garage or another project, please also lis
 - [GTA VI Explorer](https://six.mics.dev) by Mic Scripts: pictures of 24 vehicles, shown from that site
 - [GTA Wiki](https://gta.wiki): photos of police cars, shown from that site
 - [jeantimex/showroom](https://github.com/jeantimex/showroom) (MIT): ideas for the 3D rooms. The rooms themselves are our own
+- [Poly Haven](https://polyhaven.com) (CC0), the workshop's by way of [zuujis-cc0](https://github.com/zuujis-cc0): photographed surfaces of both rooms and most of the things in them
+- [Tripo Studio](https://studio.tripo3d.ai): more things in both rooms, and the body of the workshop's mechanic
+- [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) by Microsoft (MIT): the face the mechanic was made after and her way of standing
+- J. Jimenez and others, [Practical Realtime Strategies for Accurate Indirect Occlusion](https://www.iryoku.com/downloads/Practical-Realtime-Strategies-for-Accurate-Indirect-Occlusion.pdf) (2016): how light keeps its colour in a car's gaps
 - Every player who shared a car
 
 Licence: [GNU GPL v3](LICENSE) with the additional terms in [NOTICE](NOTICE). Not made, approved or endorsed by Rockstar Games or Take-Two Interactive.

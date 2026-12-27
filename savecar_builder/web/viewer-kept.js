@@ -51,6 +51,7 @@ export class KeptView extends HQView {
     // the body paint of the build (its list, 'Vehicle Paint Colour', has the colour in the name), else the configuration's
     const hex = (picks || []).map(p => p.cat === 'fdb508cb' && p.name.match(/#[0-9A-F]{6}/i)?.[0]).find(Boolean) || asm.paint;
     this.view().setPaint(this.paint?.hex || hex || null);
+    this.surface();
     if (hex) this.on.paint(hex.toLowerCase());
     const left = asm.files.length - files.length;
     this.on.status(`${model} · Mẫu 3D lấy từ Save Garage trên máy này` + (left ? ` · Thiếu ${left} chi tiết 3D` : ''));
