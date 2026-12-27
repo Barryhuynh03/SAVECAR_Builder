@@ -26,8 +26,8 @@ APP = os.path.dirname(HERE)
 ENGINE = os.environ.get('SG_ENGINE') or os.path.join(APP, 'engine')
 SCRIPT = os.path.join(HERE, 'make_car_code.py')
 UI_DIR = os.path.join(APP, 'ui')      # Save Garage's page: its 3D viewer and three.js are used from there
-VERSION = '0.0.11'
-WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-fly.js', 'zones.js', 'viewer-legacy.js', 'backdrops.js', 'still.js', 'carlook.js', 'rimlook.js')}}
+VERSION = '0.0.12'
+WEB_FILES = {'/viewer3d.js': 'viewer-hub.js', **{'/web/' + f: f for f in ('i18n.js', 'find.js', 'hqspec.js', 'viewer-hq.js', 'viewer-kept.js', 'viewer-part.js', 'viewer-pick.js', 'viewer-fly.js', 'zones.js', 'viewer-legacy.js', 'backdrops.js', 'still.js', 'carlook.js', 'rimlook.js', 'matlook.js', 'viewer-motion.js', 'viewer-rig.js', 'carrig.js', 'carphys.js', 'vendor/cannon-es.js')}}
 
 if not os.path.isdir(ENGINE):
     print("Save Garage's engine folder was not found: %s" % ENGINE)
@@ -1729,6 +1729,9 @@ class H(BaseHTTPRequestHandler):
         elif re.fullmatch(r'/web/backdrops/[a-z]+(\.glb|\.json|_lm\.webp)', path):          # the rooms behind a car
             p = os.path.join(HERE, 'web', 'backdrops', path[15:])
             return self.send_found(os.path.isfile(p) and p, {'b': 'model/gltf-binary', 'n': 'application/json', 'p': 'image/webp'}[p[-1]])
+        elif re.fullmatch(r'/web/materials/[a-z]+(_c)?\.webp', path):          # scans for web/matlook.js
+            p = os.path.join(HERE, 'web', 'materials', path[15:])
+            return self.send_found(os.path.isfile(p) and p, 'image/webp', 'max-age=86400')
         elif re.fullmatch(r'/web/famous/[a-z0-9_]+-[0-9a-f]{8}\.webp', path):
             p = os.path.join(HERE, 'web', 'famous', path[12:])
             return self.send_found(os.path.isfile(p) and p, 'image/webp', 'max-age=86400')

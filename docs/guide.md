@@ -1,6 +1,6 @@
 # SAVECAR_builder: guide
 
-**Version 0.0.11.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
+**Version 0.0.12.** Design a GTA VI car on your PC, see it in 3D, and take it into the game as a share code.
 
 SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-garage), the GTA VI save editor. You pick a car, change its parts by hand or let a style build it, and get an `SGV2` code. Save Garage imports that code into your save.
 
@@ -36,6 +36,11 @@ SAVECAR_builder is an add-on for [Save Garage](https://github.com/NotHGM/save-ga
 - Open a part in the list and the camera flies to it, and the part lights up for a moment. Colours, stance and places with nothing fitted yet work too.
 - Close the part and the camera goes back to where it was, unless you turned the car yourself.
 - **Follow part**, under the car, turns this on and off. Your choice is kept.
+
+### Springs and steering
+- **Steer**, under the car, turns the front wheels right, then left, then straight. The arms, dampers and the steering wheel move with them.
+- With another ride height or quick stance the body drops onto its new springs and settles. How soft depends on the kind of suspension the car has.
+- Both are only for looking and never go into a code. A system set to reduced motion skips the movement.
 
 ### Compare with stock
 - **Compare with stock**, under the car, shows the stock car on the left of a line and your build on the right. Drag the line, or use the arrow keys.
@@ -163,10 +168,14 @@ For a vehicle without files in `mm-hq`, SAVECAR_builder can show the model that 
 Run them inside Save Garage's `app` folder:
 
     python savecar_builder/tests/test_server.py      (also test_files, test_import, test_configs, test_more_parts, test_borrow, test_police, test_style_rules, test_kept, test_learn, test_paint, test_colours, test_studio, test_taste, test_policeparts, test_wide, test_codes, test_random, test_disk, test_carfacts, test_sliders, test_fits, test_armour, test_plainstock, test_names)
-    node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs savecar_builder/tests/zones.test.mjs
+    node --test savecar_builder/tests/hqspec.test.mjs savecar_builder/tests/find.test.mjs savecar_builder/tests/zones.test.mjs savecar_builder/tests/carrig.test.mjs
 
 ## Changes
 
+- **0.0.12** (27 December 2026): real materials, springs and steering in 3D.
+  - Tyres, seats, carpets and brake discs have scanned surfaces. Quality **Light** leaves them out. Picked colours stay as they are.
+  - The car stands on its own suspension: **Steer** turns the front wheels, and the body settles on its springs when the stance changes. Motorcycles have forks and a swing arm.
+  - The afternoon sun in the workshop no longer turns black tyres and dark paint brown.
 - **0.0.11** (27 December 2026): new backgrounds and truer colours in 3D.
   - The workshop and the garage are made anew. The workshop has two lights, afternoon and evening, and a frame of lamps over the car, so that you see the part you change.
   - A part is shown in exactly the code of its colour. Interior stitching and most brake caliper colours never showed before, and a bumper stayed as it was under Anodized Red.

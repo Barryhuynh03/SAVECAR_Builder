@@ -268,6 +268,7 @@
       <button class="btn small" id="btnRot">Xoay</button>
       <button class="btn small" id="btnFly" title="Mở một món trong danh sách thì camera bay tới món đó">Bám món</button>
       <button class="btn small" id="btnCmp" title="Đặt xe zin cạnh xe đang độ, kéo qua lại để xem khác gì" disabled>So với zin</button>
+      <button class="btn small" id="btnSteer" aria-pressed="false" title="Bẻ bánh trước: phải, trái, rồi thẳng lại. Chỉ để xem" hidden>Bẻ lái</button>
       <button class="btn small" id="btnHidden" hidden></button>
       <label title="Chỉ để xem, không vào mã">Sơn thử <input type="color" id="paintCol" value="#cc2222">
         <select id="paintFin" aria-label="Bề mặt sơn thử"><option value="gloss">Bóng</option><option value="metallic">Ánh kim</option><option value="matte">Mờ</option><option value="chrome">Chrome</option></select></label>
@@ -461,7 +462,7 @@ const said = new Map();
 function say(id, key, vals){ said.set(id, [key, vals]); $(id).textContent = key ? t(key, vals) : ''; }
 
 /* ---------- 3D viewer ---------- */
-const NO_3D = id => id === 'police_spec' || id.startsWith('armour_');      // nothing to draw
+const NO_3D = id => id === 'police_spec' || id === 'police_siren' || id.startsWith('armour_');      // nothing to draw
 const activeWords = () => [...Object.values(pick), ...Object.entries(fit).filter(([k]) => !NO_3D(k)).map(([, w]) => w), ...Object.values(swap).map(x => x.w)].filter(Boolean);
 function activeSelections(){
   const out = [];
@@ -522,7 +523,7 @@ function onViewer(ev){
   if (ev.state !== 'spin') lastView = ev;
   if (ev.state !== 'spin'){ strays = ev.state === 'ready' && ev.strays || []; renderNotes(); no3d = ev.why || {}; markRows(); }
   if (ev.state === 'spin'){ autoRot = ev.on; $('#btnRot').classList.toggle('on', autoRot); return; }
-  $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops(); $('#viewQBox').hidden = !window.CarViewer3D.hasQuality();
+  $('#viewBgBox').hidden = !window.CarViewer3D.hasBackdrops(); $('#viewQBox').hidden = !window.CarViewer3D.hasQuality(); $('#btnSteer').hidden = ev.state !== 'ready' || !window.CarViewer3D.steers();
   if (!cur) return;
   const bad = ev.state === 'missing' || ev.state === 'error';
   $('#stageEmpty').classList.toggle('hidden', !bad);
@@ -652,6 +653,8 @@ for (const k of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(k, ()
 $('#cmpBar').onkeydown = e => { const d = {ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100}[e.key]; if (d){ e.preventDefault(); cmpAt(+$('#cmp').dataset.at + d); } };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cmp').hidden && !document.querySelector('dialog[open]')){ cmpOff(); $('#btnCmp').focus(); } });
 new ResizeObserver(() => { if (!$('#cmp').hidden) cmpOff(); }).observe($('.stage'));      // the car stands elsewhere in a window of another size
+let steered = 0;      // 1 right, -1 left
+$('#btnSteer').onclick = () => { cmpOff(); steered = steered ? steered > 0 ? -1 : 0 : 1; $('#btnSteer').classList.toggle('on', !!steered); $('#btnSteer').setAttribute('aria-pressed', !!steered); window.CarViewer3D?.setSteer(steered); };
 $('#btnRot').onclick = () => { cmpOff(); autoRot = !autoRot; $('#btnRot').classList.toggle('on', autoRot); window.CarViewer3D && window.CarViewer3D.setAutoRotate(autoRot); };
 $('#paintCol').oninput = $('#paintFin').onchange = () => window.CarViewer3D && window.CarViewer3D.setPreviewPaint($('#paintCol').value, $('#paintFin').value);
 

@@ -25,6 +25,8 @@ What comes from others:
   savecar_builder/plainstock.py        the ordinary stock builds of 27 cars, picked by RH-J3 for vice-versa-app (GPL-3.0). Changed: only the
                                        part words are kept
   savecar_builder/armour.py            what the parts do: LeeXDA21 and RH-J3, in Save Garage
+  savecar_builder/web/vendor/          cannon-es 0.20.0 (MIT, its licence is beside it), the physics engine
+  savecar_builder/web/materials/       made from scans of ambientCG (CC0)
   photos of police cars                shown from GTA Wiki (gta.wiki) and not copied
 
 Grand Theft Auto and its vehicle and part names belong to Rockstar Games / Take-Two Interactive, who have nothing to do

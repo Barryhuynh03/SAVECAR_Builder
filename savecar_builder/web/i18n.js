@@ -222,6 +222,8 @@ Bấm để đổi màu sơn|Click to change the paint|Haz clic para cambiar la 
 Đổi màu sơn|Change paint|Cambiar pintura|更换车漆|Trocar pintura|Changer la peinture
 Bám món|Follow part|Seguir pieza|跟随部件|Seguir peça|Suivre la pièce
 Mở một món trong danh sách thì camera bay tới món đó|Open a part in the list and the camera flies to it|Abre una pieza de la lista y la cámara va hasta ella|在列表中打开部件时，镜头会移到该部件|Abra uma peça na lista e a câmera vai até ela|Ouvrez une pièce de la liste et la caméra s'en approche
+Bẻ lái|Steer|Girar ruedas|转向|Esterçar|Braquer
+Bẻ bánh trước: phải, trái, rồi thẳng lại. Chỉ để xem|Turns the front wheels: right, left, then straight. For viewing only|Gira las ruedas delanteras: derecha, izquierda y rectas. Solo para ver|转动前轮:右、左、回正,仅供观看|Vira as rodas da frente: direita, esquerda e retas. Só para ver|Braque les roues avant : droite, gauche, puis droit. Pour l'aperçu seulement
 So với zin|Compare with stock|Comparar con la de serie|与原厂对比|Comparar com original|Comparer à l'origine
 Đặt xe zin cạnh xe đang độ, kéo qua lại để xem khác gì|Puts the stock car next to your build. Drag to see what changed|Pone el coche de serie junto a tu versión. Arrastra para ver los cambios|将原厂车与你的改装并排，拖动查看差别|Coloca o carro original ao lado do seu. Arraste para ver o que mudou|Place la voiture d'origine à côté de la vôtre. Faites glisser pour voir les différences
 Xe zin|Stock|De serie|原厂|Original|D'origine

@@ -6,6 +6,8 @@ import {Backdrops} from './backdrops.js';
 import {Flight} from './viewer-fly.js';
 import {CarLook} from './carlook.js';
 import {RimLook} from './rimlook.js';
+import {MatLook} from './matlook.js';
+import {Motion} from './viewer-motion.js';
 import {Still} from './still.js';
 import {makeCar, buildSpec, buildKey, panelCat, seated, LAYER} from './hqspec.js';
 
@@ -103,14 +105,14 @@ export class HQView {
       this.failed = this.lostPieces(spec);
       this.strays = this.findStrays();
     }
-    this.now = {spec, data}; this.surface();
+    this.now = {spec, data}; this.surface(); this.motion.attach(spec);
     this.on.paint('#' + spec.look.colours[LAYER.P]);
     this.report(model, spec);
     this.on.state('ready', {model, format: 'mm-hq', strays: this.strays || [], why: seated(data, spec, this.places(spec.look))});
     return true;
   }
   // the surface of what is on show: shade, gloss and small painted pieces; never the picked colours
-  surface() { const v = this.viewer, root = v?.vehicle?.root; if (root) { this.rims.fit(root, v.renderer); this.body.fit(root, v.renderer, v.quality === 'simple'); } }
+  surface() { const v = this.viewer, root = v?.vehicle?.root; if (root) { this.rims.fit(root, v.renderer); this.body.fit(root, v.renderer, v.quality === 'simple'); if (v.quality !== 'simple') this.mats.fit(root); } }
   // the places of the car that take a colour: the zones that its visible shapes have (_color_24, as mmApplyLook reads it), by their names
   places(look) {
     const here = new Set(), root = this.viewer.vehicle.root;
@@ -159,7 +161,7 @@ export class HQView {
     return [...out.values()];
   }
   // ---- for a click on the car (viewer-pick.js)
-  scene() { const v = this.viewer; return v?.vehicle ? {root: v.vehicle.root, scene: v.scene, camera: v.camera, canvas: v.renderer.domElement, render: () => v.render(), moving: this.spinning || !!this.flight?.moving} : null; }
+  scene() { const v = this.viewer; return v?.vehicle ? {root: v.vehicle.root, scene: v.scene, camera: v.camera, canvas: v.renderer.domElement, render: () => v.render(), moving: this.spinning || !!this.flight?.moving || !!this.motion?.moving} : null; }
   // the part of the build that a node of the scene stands for: {cat, word, from}, words as the page has them
   partOf(p) {
     const {spec, data} = this.now || {}, hex = n => n == null ? '' : (Number(n) >>> 0).toString(16).padStart(8, '0');
@@ -205,7 +207,8 @@ export class HQView {
     seeThroughNeon(v);
     v.setSpin(this.spinning);
     this.flight = new Flight(v);
-    this.body = new CarLook(() => v.render()); this.rims = new RimLook();
+    this.body = new CarLook(() => v.render()); this.rims = new RimLook(); this.mats = new MatLook(() => v.render());
+    this.motion = new Motion(v, this.flight, () => this.back); this.motion.held = this.motion.steer = this.on.steer?.() || 0;
     if (this.plain) return v;
     this.back = new Backdrops(v.renderer, v.scene, {onChange: () => this.viewer?.render()});
     v.drawHook = (r, scene, camera) => { this.still?.stop(); const done = this.drawBehind(camera); if (done) this.still?.kick(); return done; };
@@ -288,7 +291,7 @@ export class HQView {
     this.dispose();
     if (again) this.request(); else this.on.status('Trình duyệt hết bộ nhớ đồ họa. Hãy tải lại trang.');
   }
-  dispose() { this.ctl?.abort(); this.still?.dispose(); this.still = null; this.rims?.dispose(); this.body?.dispose(); this.rims = this.body = null; this.flight?.stop(); this.flight = null; this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
+  dispose() { this.ctl?.abort(); this.still?.dispose(); this.still = null; this.motion?.dispose(); this.motion = null; for (const x of [this.rims, this.body, this.mats]) x?.dispose(); this.rims = this.body = this.mats = null; this.flight?.stop(); this.flight = null; this.back?.dispose(); this.back = null; this.viewer?.dispose(); this.viewer = null; this.shown = null; this.stage = ''; }
   setSpin(on) { this.spinning = !!on; this.viewer?.setSpin(this.spinning); }
   setCamera(name) {
     const v = this.viewer, d = VIEWS[name];

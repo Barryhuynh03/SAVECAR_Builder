@@ -3,7 +3,7 @@
 <p align="center"><b>Pick a GTA VI car. Pick a style. Get a build that looks like someone planned it.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.0.11-ff6a3d" alt="Version 0.0.11">
+  <img src="https://img.shields.io/badge/version-0.0.12-ff6a3d" alt="Version 0.0.12">
   <img src="https://img.shields.io/badge/licence-GPL--3.0-5fd39a" alt="Licence GPL-3.0">
   <img src="https://img.shields.io/badge/needs-Save%20Garage%201.59%2B-b3b8c2" alt="Needs Save Garage 1.59 or later">
   <img src="https://img.shields.io/badge/languages-6-b3b8c2" alt="6 languages">
@@ -21,7 +21,17 @@ SAVECAR_builder is a free add-on for [Save Garage](https://github.com/NotHGM/sav
 
 All seven builds are the tool's own, made with one press each.
 
-## New in 0.0.5: work on the car itself
+## New in 0.0.12: a car that stands on its own suspension
+
+<p align="center"><img src="docs/images/suspension.gif" alt="A green Vectre in the workshop turns its front wheels right and left, then rises on an off-road lift, drops to the lowest stance and settles on its springs" width="90%"></p>
+
+- **Real springs.** Change the stance and the body comes down on its new springs and settles, soft on an old cruiser, stiff on a race car. A physics engine works it out.
+- **Steering.** Press **Steer** and the front wheels turn, with the arms, dampers and steering wheel that belong to them. Motorcycles have forks and a swing arm.
+- **Real surfaces.** Tyres, seats, carpets and brake discs wear photo-scanned materials. The colours you pick stay exactly as picked.
+
+It is all for looking: nothing of it goes into your code.
+
+## Work on the car itself
 
 You don't have to know what a part is called. Point at it.
 
@@ -216,6 +226,8 @@ If a feature from here goes into Save Garage or another project, please also lis
 - [Poly Haven](https://polyhaven.com) (CC0), the workshop's by way of [zuujis-cc0](https://github.com/zuujis-cc0): photographed surfaces of both rooms and most of the things in them
 - [Tripo Studio](https://studio.tripo3d.ai): more things in both rooms, and the body of the workshop's mechanic
 - [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) by Microsoft (MIT): the face the mechanic was made after and her way of standing
+- [ambientCG](https://ambientcg.com) (CC0): the scans of rubber, leather, carpet and metal on tyres, seats and brake discs
+- [cannon-es](https://github.com/pmndrs/cannon-es) (MIT): the physics of a car's body on its springs
 - J. Jimenez and others, [Practical Realtime Strategies for Accurate Indirect Occlusion](https://www.iryoku.com/downloads/Practical-Realtime-Strategies-for-Accurate-Indirect-Occlusion.pdf) (2016): how light keeps its colour in a car's gaps
 - Every player who shared a car
 

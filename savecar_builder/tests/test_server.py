@@ -138,7 +138,7 @@ class TestRoutes(Base):
             self.assertEqual(self.req(p)[0], 404, p)
 
     def test_own_scripts(self):
-        for p in ('/viewer3d.js', '/web/viewer-hq.js', '/web/hqspec.js', '/web/viewer-legacy.js'):
+        for p in ('/viewer3d.js', '/web/viewer-hq.js', '/web/hqspec.js', '/web/viewer-legacy.js', '/web/viewer-motion.js', '/web/vendor/cannon-es.js'):
             self.assertEqual(self.req(p)[0], 200, p)
         self.assertEqual(self.req('/web/package.json')[0], 404)
 
@@ -149,6 +149,13 @@ class TestRoutes(Base):
             self.assertTrue(body)
         for p in ('nothing.glb', '../hqspec.js', '%2e%2e/hqspec.js', 'garage.py', ''):
             self.assertEqual(self.req('/web/backdrops/' + p)[0], 404, p)
+
+    def test_scans_laid_on_a_car(self):
+        for p in ('rubber', 'rubber_c', 'leather', 'carpet', 'disc', 'disc_c'):
+            s, body, h = self.req('/web/materials/%s.webp' % p)
+            self.assertEqual((s, h['Content-Type'], body[8:12]), (200, 'image/webp', b'WEBP'), p)
+        for p in ('nothing.webp', '../hqspec.js', ''):
+            self.assertEqual(self.req('/web/materials/' + p)[0], 404, p)
 
     def test_mm_hq_alias_and_etag(self):
         s, body, h = self.req('/mm-hq/car.glb')

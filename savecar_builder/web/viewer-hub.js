@@ -39,7 +39,7 @@ class CarViewer {
     this.on = {
       status: (t, d) => this.setStatus(t, d), state: (s, x) => this.emit(s, x),
       quality: () => this.quality, lowered: q => { this.quality = q; this.backdrop = 'light'; this.emit('quality', {quality: q}); },
-      backdrop: () => this.backdrop,
+      backdrop: () => this.backdrop, steer: () => this.steer || 0,
       paint: hex => { const el = document.getElementById('paintCol'); if (el && !this.paint) el.value = hex; },
       spin: on => { this.spin = on; this.emit('spin', {on}); }};
   }
@@ -76,7 +76,7 @@ class CarViewer {
     const view = this.live(); if (!view) return null;
     const mine = this.asked, keep = [this.words, this.named], paint = view.paint;
     let pic = null;
-    view.flight.stop(); this.picker.clear();
+    view.flight.stop(); view.motion?.still(); this.picker.clear();
     view.paint = null;                                        // a colour tried on is not the stock car's
     try { if (await this.put(words, named) && mine === this.asked && this.live() === view) pic = view.shot(); }
     finally { if (view.paint === null) view.paint = paint; }
@@ -191,6 +191,9 @@ class CarViewer {
   setCamera(name) { if (this.active === 'hq' || this.active === 'kept') this[this.active].setCamera(name); else if (this.active === 'old') this.old.setCamera(name); }
   // what stands behind the car; the old viewer has none
   setBackdrop(kind) { this.backdrop = kind; this.hq?.setBackdrop(); this.kept?.setBackdrop(); }
+  // the front wheels, for looking: 1 right, -1 left, 0 straight; and whether those of the car on show can be turned
+  setSteer(to) { this.steer = to; const m = this.hq?.motion; if (m) { if (this.active === 'hq') m.steerTo(to); else m.held = m.steer = to; } }
+  steers() { return this.active === 'hq' && !!this.hq.motion?.steers; }
   hasBackdrops() { return this.hasQuality() && !this[this.active].plain; }
   hasQuality() { return this.active === 'hq' || this.active === 'kept'; }
   setQuality(q) { this.quality = q; this.hq?.setQuality(q); this.kept?.setQuality(q); }
